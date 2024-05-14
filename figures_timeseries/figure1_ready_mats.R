@@ -9,7 +9,6 @@ library(Kendall)
 library(RColorBrewer)
 library(caTools)
 
-
 col2alpha <- function(col, alpha) {
   col_rgb <- col2rgb(col)/255
   rgb(col_rgb[1], col_rgb[2], col_rgb[3], alpha = alpha)
@@ -141,7 +140,7 @@ dwdweimean<-apply(dwdall*simdat$repha,1,sum,na.rm=T)/sum(simdat$repha)
 
 getwd()
 col<-brewer.pal(n=3,"Dark2")
-png("counter_obs_trota.png",width=20,height = 10,res=300,pointsize=12,units="cm")
+png("figures_timeseries/counter_obs_trota.png",width=20,height = 10,res=300,pointsize=12,units="cm")
 par(las=1,mar=c(3,5,0.5,0.5))
 plot(1901:2021,1901:2021,type="n",ylim=c(0,160),xlab="",ylab="mean annaual number days PAW<40 [%]")
 lines(1901:2021,obsweimean,col=col[1],lty=2)
@@ -178,7 +177,7 @@ ycf <- c(apply(rbind(cfweimean,c(cfweimeanCRv3_W5E5,NA,NA),c(cfweimeanGSWP3_W5E5
          rev(apply(rbind(cfweimean,c(cfweimeanCRv3_W5E5,NA,NA),c(cfweimeanGSWP3_W5E5,NA,NA),
                          c(cfweimeanCRv3,NA,NA,NA,NA,NA,NA)),2,min,na.rm=T)))
 #Figure 1 a, c
-png("test_counterobs_trota6122.png",width=17,height=20,res=300,pointsize=11,units="cm")
+png("figures_timeseries/test_counterobs_trota6122.png",width=17,height=20,res=300,pointsize=11,units="cm")
 par(las=0,mar=c(0.25,5,0.5,0),mfrow=c(2,1))
 
 plot(1901:2022,1901:2022,type="n",ylim=c(0,160),xlab="",ylab=expression(paste(italic(D[paw40])," [",days %*% year^-1,"]")),axes=F)
@@ -356,7 +355,7 @@ mean(wgattrmod)
 write.table(data.frame(wgebv=as.integer(names(wgattr)),attri1221=round(as.numeric(wgattr),digits=2),
                        meandwd1221=round(as.numeric(wgattrdwd),digits=2),meanmod1221=round(as.numeric(wgattrmod),digits=2),
                        perc1221=round(as.numeric(wgattr)/as.numeric(wgattrmod)*100,digits=2)),
-            "wgebv_attr1221.txt",row.names = F,sep=";")
+            "out/wgebv_attr1221.txt",row.names = F,sep=";")
 
 # Attributionsmap 2018
 str(obsall)
@@ -388,7 +387,7 @@ mean(wgattrmod)
 write.table(data.frame(wgebv=as.integer(names(wgattr)),attri18=round(as.numeric(wgattr),digits=2),
                        meandwd18=round(as.numeric(wgattrdwd),digits=2),meanmod18=round(as.numeric(wgattrmod),digits=2),
                        perc18=round(as.numeric(wgattr)/as.numeric(wgattrmod)*100,digits=2)),
-            "wgebv_attr2018.txt",row.names = F,sep=";")
+            "out/wgebv_attr2018.txt",row.names = F,sep=";")
 
 
 #5 year drought
@@ -430,4 +429,4 @@ wgattrdwd<-tapply(dwdall[58,-indinf]*simdat$repha[-indinf],simdat$wgeb[-indinf],
 write.table(data.frame(wgebv=as.integer(names(wgattrdwd)),y2018=round(as.numeric(wgattrdwd),digits=2),
                        meandwd6190=round(as.numeric(wgdwd6190),digits=2),factor18=round(as.numeric(wgattrdwd)/as.numeric(wgdwd6190),digits=2),
                        maxrume6190=round(as.numeric(maxrume6190),digits=2),rumelast5=round(as.numeric(wgrumedwd),digits=2)),
-            "wgebv_dwd6122.txt",row.names = F,sep=";")
+            "out/wgebv_dwd6122.txt",row.names = F,sep=";")
