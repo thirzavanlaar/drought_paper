@@ -275,7 +275,7 @@ lines(1961:2022, dwdweimean, lwd = 1.5, lty = 2)
 y1 <- apply(
   rbind(ycf_old[indtrend], rev(ycf_old[122:length(ycf_old)])[indtrend]), 2, mean)
 x <- 1961:2021
-mod1 <- lm(ycf_mean ~ x, )
+mod1 <- lm(ycf_mean ~ x)
 # plot(mod1, id.n=15, labels.id=x)
 lines(1961:2021, predict(mod1), lty = 3, lwd = 2, col = "red")
 lkendall <- MannKendall(ycf_mean)
