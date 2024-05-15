@@ -209,35 +209,34 @@ printout <- function(x) {
 }
 
 xobs <- c(1901:2021, rev(1901:2021))
-yobs <- c(
-  apply(
-    rbind(obsweimean,
-          c(obsweimeanCRv3_W5E5, NA, NA),
-          c(obsweimeanGSWP3_W5E5, NA, NA),
-          c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, max, na.rm = T),
-  rev(apply(
-    rbind(obsweimean,
-          c(obsweimeanCRv3_W5E5, NA, NA),
-          c(obsweimeanGSWP3_W5E5, NA, NA),
-          c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, min, na.rm = T))
+yobs <- rbind(
+  obsweimean,
+  c(obsweimeanCRv3_W5E5, NA, NA),
+  c(obsweimeanGSWP3_W5E5, NA, NA),
+  c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA)
+)
+# define this to check consistency with the expressions below
+yobs_midrange <- apply(rbind(
+  apply(yobs, 2, min, na.rm = T),
+  apply(yobs, 2, max, na.rm = T)
+), 2, mean)
+yobs_mean <- apply(yobs, 2, mean, na.rm = T)
+yobs_range <- c(
+      apply(yobs, 2, max, na.rm = T),
+  rev(apply(yobs, 2, min, na.rm = T))
 )
 
 xcf <- c(1901:2021, rev(1901:2021))
-ycf <- c(
-  apply(
-    rbind(cfweimean,
-          c(cfweimeanCRv3_W5E5, NA, NA),
-          c(cfweimeanGSWP3_W5E5, NA, NA),
-          c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, max, na.rm = T),
-  rev(apply(
-    rbind(cfweimean,
-          c(cfweimeanCRv3_W5E5, NA, NA),
-          c(cfweimeanGSWP3_W5E5, NA, NA),
-          c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, min, na.rm = T))
+ycf <- rbind(
+  cfweimean,
+  c(cfweimeanCRv3_W5E5, NA, NA),
+  c(cfweimeanGSWP3_W5E5, NA, NA),
+  c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)
+)
+ycf_mean <- apply(ycf, 2, mean, na.rm = T)
+ycf_range <- c(
+      apply(ycf, 2, max, na.rm = T),
+  rev(apply(ycf, 2, min, na.rm = T))
 )
 
 # Figure 1 a, c
@@ -249,12 +248,12 @@ plot(1901:2022, 1901:2022, type = "n", ylim = c(0, 160), xlab = "",
      ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),
      axes = F)
 axis(2)
-polygon(xcf, ycf, # Linienzug des Polygons
+polygon(xcf, ycf_range, # Linienzug des Polygons
   density = -1, # Ein negativer Wert zum Fuellen von Farbe
   col = col2alpha(cols[2], 0.5),
   border = col2alpha(cols[2], 0.5)
 )
-polygon(xobs, yobs, # Linienzug des Polygons
+polygon(xobs, yobs_range, # Linienzug des Polygons
   density = -1, # Ein negativer Wert zum Fuellen von Farbe
   col = col2alpha(cols[1], 0.5),
   border = col2alpha(cols[1], 0.5)
@@ -266,13 +265,14 @@ lines(1961:2022, dwdweimean, lwd = 1.5, lty = 2)
 y1 <- apply(
   rbind(ycf[indtrend], rev(ycf[122:length(ycf)])[indtrend]), 2, mean)
 x <- 1961:2021
+# use ycf_mean instead of y1
 mod1 <- lm(y1 ~ x)
 lines(1961:2021, predict(mod1), lty = 3, lwd = 2, col = "red")
 lkendall <- MannKendall(y1)
 textli1 <- paste0("trend counterfactual ", printout(lkendall$sl))
 
 y2 <- apply(
-  rbind(yobs[indtrend], rev(yobs[122:length(yobs)])[indtrend]), 2, mean)
+  rbind(yobs_range[indtrend], rev(yobs_range[122:length(yobs_range)])[indtrend]), 2, mean)
 x <- 1961:2021
 mod2 <- lm(y2 ~ x)
 lines(1961:2021, predict(mod2), lty = 3, lwd = 2, col = "blue")
