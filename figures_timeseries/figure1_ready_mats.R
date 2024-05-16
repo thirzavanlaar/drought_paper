@@ -292,11 +292,11 @@ textli2 <- paste0("trend obsclim ", printout(lkendall$sl))
 y3 <- dwdweimean[1:61]
 x3 <- 1961:2021
 mod3 <- lm(y3 ~ x3)
-mod3_no2018 <- lm(y3 ~ x3, subset = x3 != 2018)
 lines(1961:2021, predict(mod3), lty = 2, lwd = 2)
 lkendall <- MannKendall(y3)
-# for comparison: summary(MannKendall(y3[-58]))
-# also the fitted values for both models:
+################################ for comparison:
+# summary(MannKendall(y3[-58]))
+# mod3_no2018 <- lm(y3 ~ x3, subset = x3 != 2018)
 # fit_mod3_no2018 <- append(predict(mod3_no2018), 45.36, after=57)
 # plot(y3 ~ x3)
 # lines(1961:2021, predict(mod3))
@@ -318,7 +318,7 @@ legend(1960, 160, c("range obsclim", "range counterclim", "obs-DWD"),
 )
 
 xcf <- c(1901:2021, rev(1901:2021))
-ycf <- c(
+ycf_range_ma <- c(
   runmean(
     apply(
       rbind(obsweimean - cfweimean,
@@ -368,7 +368,7 @@ axis(1)
 axis(2)
 abline(v = c(1976, 2003, 2018), lty = 2)
 abline(h = runmean(mattr, 10)[which(1901:2021 %in% c(1976, 2003, 2018))], lty = 2)
-polygon(xcf, ycf, # Linienzug des Polygons
+polygon(xcf, ycf_range_ma, # Linienzug des Polygons
   density = -1, # Ein negativer Wert zum Fuellen von Farbe
   col = col2alpha(colat, 0.5),
   border = col2alpha(colat, 0.5)

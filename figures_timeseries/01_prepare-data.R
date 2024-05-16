@@ -142,7 +142,6 @@ obsweimean <- data.frame(
 )
 saveRDS(obsweimean, file = 'data/obsweimean.rds')
 
-
 # loading DWD days (number days below 40% NFK)bwi3run/outlist_dwd6122_day40_",quv[i],".rds"
 dwd1 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_1_7000.rds")
 dwd2 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_7001_14000.rds")
