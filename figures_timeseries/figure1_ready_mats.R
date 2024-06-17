@@ -209,35 +209,45 @@ printout <- function(x) {
 }
 
 xobs <- c(1901:2021, rev(1901:2021))
-yobs <- c(
-  apply(
-    rbind(obsweimean,
-          c(obsweimeanCRv3_W5E5, NA, NA),
-          c(obsweimeanGSWP3_W5E5, NA, NA),
-          c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, max, na.rm = T),
-  rev(apply(
-    rbind(obsweimean,
-          c(obsweimeanCRv3_W5E5, NA, NA),
-          c(obsweimeanGSWP3_W5E5, NA, NA),
-          c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, min, na.rm = T))
+yobs <- rbind(
+  obsweimean,
+  c(obsweimeanCRv3_W5E5, NA, NA),
+  c(obsweimeanGSWP3_W5E5, NA, NA),
+  c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA)
+)
+# define this to check consistency with the expressions below
+yobs_midrange <- apply(rbind(
+  apply(yobs, 2, min, na.rm = T),
+  apply(yobs, 2, max, na.rm = T)
+), 2, mean)
+yobs_mean <- apply(yobs, 2, mean, na.rm = T)[indtrend]
+yobs_range <- c(
+      apply(yobs, 2, max, na.rm = T),
+  rev(apply(yobs, 2, min, na.rm = T))
 )
 
 xcf <- c(1901:2021, rev(1901:2021))
-ycf <- c(
+ycf <- rbind(
+  cfweimean,
+  c(cfweimeanCRv3_W5E5, NA, NA),
+  c(cfweimeanGSWP3_W5E5, NA, NA),
+  c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)
+)
+ycf_mean <- apply(ycf, 2, mean, na.rm = T)[indtrend]
+ycf_range <- c(
+      apply(ycf, 2, max, na.rm = T),
+  rev(apply(ycf, 2, min, na.rm = T))
+)
+
+ycf_old <- c(
   apply(
-    rbind(cfweimean,
-          c(cfweimeanCRv3_W5E5, NA, NA),
-          c(cfweimeanGSWP3_W5E5, NA, NA),
-          c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, max, na.rm = T),
+    rbind(cfweimean, c(cfweimeanCRv3_W5E5, NA, NA), c(cfweimeanGSWP3_W5E5, NA, NA),
+          c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)),
+    2, max, na.rm = T),
   rev(apply(
-    rbind(cfweimean,
-          c(cfweimeanCRv3_W5E5, NA, NA),
-          c(cfweimeanGSWP3_W5E5, NA, NA),
-          c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)
-  ), 2, min, na.rm = T))
+    rbind(cfweimean, c(cfweimeanCRv3_W5E5, NA, NA), c(cfweimeanGSWP3_W5E5, NA, NA),
+          c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA)),
+    2, min, na.rm = T))
 )
 
 # Figure 1 a, c
@@ -249,34 +259,34 @@ plot(1901:2022, 1901:2022, type = "n", ylim = c(0, 160), xlab = "",
      ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),
      axes = F)
 axis(2)
-polygon(xcf, ycf, # Linienzug des Polygons
+polygon(xcf, ycf_range, # Linienzug des Polygons
   density = -1, # Ein negativer Wert zum Fuellen von Farbe
   col = col2alpha(cols[2], 0.5),
   border = col2alpha(cols[2], 0.5)
 )
-polygon(xobs, yobs, # Linienzug des Polygons
+polygon(xobs, yobs_range, # Linienzug des Polygons
   density = -1, # Ein negativer Wert zum Fuellen von Farbe
   col = col2alpha(cols[1], 0.5),
   border = col2alpha(cols[1], 0.5)
 )
 # lines(1961:2022,trota$V2,lwd=1.5,lty=2)
-
 lines(1961:2022, dwdweimean, lwd = 1.5, lty = 2)
 
 y1 <- apply(
-  rbind(ycf[indtrend], rev(ycf[122:length(ycf)])[indtrend]), 2, mean)
+  rbind(ycf_old[indtrend], rev(ycf_old[122:length(ycf_old)])[indtrend]), 2, mean)
 x <- 1961:2021
-mod1 <- lm(y1 ~ x)
+mod1 <- lm(ycf_mean ~ x)
+# plot(mod1, id.n=15, labels.id=x)
 lines(1961:2021, predict(mod1), lty = 3, lwd = 2, col = "red")
-lkendall <- MannKendall(y1)
+lkendall <- MannKendall(ycf_mean)
 textli1 <- paste0("trend counterfactual ", printout(lkendall$sl))
 
 y2 <- apply(
-  rbind(yobs[indtrend], rev(yobs[122:length(yobs)])[indtrend]), 2, mean)
+  rbind(yobs_range[indtrend], rev(yobs_range[122:length(yobs_range)])[indtrend]), 2, mean)
 x <- 1961:2021
-mod2 <- lm(y2 ~ x)
+mod2 <- lm(yobs_mean ~ x)
 lines(1961:2021, predict(mod2), lty = 3, lwd = 2, col = "blue")
-lkendall <- MannKendall(y2)
+lkendall <- MannKendall(yobs_mean)
 textli2 <- paste0("trend obsclim ", printout(lkendall$sl))
 
 y3 <- dwdweimean[1:61]
@@ -284,6 +294,14 @@ x3 <- 1961:2021
 mod3 <- lm(y3 ~ x3)
 lines(1961:2021, predict(mod3), lty = 2, lwd = 2)
 lkendall <- MannKendall(y3)
+################################ for comparison:
+# summary(MannKendall(y3[-58]))
+# mod3_no2018 <- lm(y3 ~ x3, subset = x3 != 2018)
+# fit_mod3_no2018 <- append(predict(mod3_no2018), 45.36, after=57)
+# plot(y3 ~ x3)
+# lines(1961:2021, predict(mod3))
+# lines(1961:2021, fit_mod3_no2018)
+
 textli3 <- paste0("trend observed ", printout(lkendall$sl))
 
 segments(1901, 155, 1905, 155, col = "red", lty = 3)
@@ -300,7 +318,7 @@ legend(1960, 160, c("range obsclim", "range counterclim", "obs-DWD"),
 )
 
 xcf <- c(1901:2021, rev(1901:2021))
-ycf <- c(
+ycf_range_ma <- c(
   runmean(
     apply(
       rbind(obsweimean - cfweimean,
@@ -350,7 +368,7 @@ axis(1)
 axis(2)
 abline(v = c(1976, 2003, 2018), lty = 2)
 abline(h = runmean(mattr, 10)[which(1901:2021 %in% c(1976, 2003, 2018))], lty = 2)
-polygon(xcf, ycf, # Linienzug des Polygons
+polygon(xcf, ycf_range_ma, # Linienzug des Polygons
   density = -1, # Ein negativer Wert zum Fuellen von Farbe
   col = col2alpha(colat, 0.5),
   border = col2alpha(colat, 0.5)
