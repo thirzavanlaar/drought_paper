@@ -355,7 +355,7 @@ dev.off()
 # wgebrepha<-sapply(wgebv,function(x)return(sum(simdat$repha[simdat$wgeb==x])))
 # sum(wgebrepha)
 
-wscenday <- readRDS("wscenday_fig3_original.rds")
+wscenday <- readRDS("data/wscenday_fig3_original.rds")
 
 analy.rp.rl <- function(x, y) {
   returnlevel <- seq(0, 365, 0.1)
