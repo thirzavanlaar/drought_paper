@@ -72,6 +72,7 @@ cfweimean <- data.frame(
   GSWP3_W5E5 = c(cfweimeanGSWP3_W5E5, NA, NA)
 )
 saveRDS(cfweimean, file = 'data/cfweimean.rds')
+write.csv(cfweimean, file = 'data/cfweimean.csv', row.names = F)
 
 # 4 obsclim
 obs1 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_1_7000.rds")
@@ -141,6 +142,7 @@ obsweimean <- data.frame(
   GSWP3_W5E5 = c(obsweimeanGSWP3_W5E5, NA, NA)
 )
 saveRDS(obsweimean, file = 'data/obsweimean.rds')
+write.csv(obsweimean, file = 'data/obsweimean.csv', row.names = F)
 
 # loading DWD days (number days below 40% NFK)bwi3run/outlist_dwd6122_day40_",quv[i],".rds"
 dwd1 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_1_7000.rds")
@@ -151,6 +153,14 @@ dwd5 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_28001_35000.rds")
 dwd6 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_35001_42000.rds")
 dwd7 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_42001_48503.rds")
 dwdall <- cbind(dwd1, dwd2, dwd3, dwd4, dwd5, dwd6, dwd7)
-weimean <- apply(dwdall * simdat$repha, 1, sum, na.rm = T) / sum(simdat$repha)
+
+weimean <- apply(
+  dwdall * matrix(rep(simdat$repha, length(dwdall[, 1])),
+                  nrow = length(dwdall[, 1]), byrow = T),
+  1,
+  sum,
+  na.rm = T) / sum(simdat$repha)
+
 dwdweimean <- data.frame(value=weimean)
 saveRDS(dwdweimean, file = 'data/dwdweimean.rds')
+write.csv(dwdweimean, file = 'data/dwdweimean.csv', row.names = F)
