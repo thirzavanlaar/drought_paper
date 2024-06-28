@@ -4,3 +4,8 @@
 .Ruserdata
 
 data/
+
+*.png
+*.rds
+*.nc
+*.nc4
