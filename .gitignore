@@ -7,3 +7,6 @@ data/
 out/
 
 *.png
+*.rds
+*.nc
+*.nc4
