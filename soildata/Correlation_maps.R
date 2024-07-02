@@ -18,9 +18,6 @@ gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
 #plot(gerpolyWGS)
 
 
-
-
-
 climsoil<-read.table("../climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
 climsoil<-climsoil[order(climsoil$id2),]
 ###############################################################
@@ -167,9 +164,6 @@ dis <- function(loc1,loc2) {
 gracelonlat<-xyFromCell(copygrace,seq(1,ncell(copygrace)))
 somolonlat<-xyFromCell(copysomo,seq(1,ncell(copysomo)))
 
-lonlat_grace$lon[lonGRACE]
-lonlat_grace$lat[latGRACE]  #has to be reverse
-
 longraceAR<-lonlat_grace$lon[lonGRACE]
 latgraceAR<-lonlat_grace$lat[latGRACE]  #has to be reverse
 
@@ -177,7 +171,7 @@ latgraceAR<-lonlat_grace$lat[latGRACE]  #has to be reverse
 
 
 dis.somo<-sapply(seq(1,ncell(copysomo)),findall_somo_grace)
-str(dis.somo)
+
 
 
 
@@ -186,32 +180,18 @@ str(dis.somo)
 tssomo<-array(NA,dim = c(time=length(datvek),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek,lonGsomo,latGsomo))
 for (i in seq(along=lonGsomo)){
   for (j in seq(along=latGsomo)){
-  tsx<-c(t(somo_l1[,,i,j]))*100+c(t(somo_l2[,,i,j]))*200+c(t(somo_l3[,,i,j]))*200
-  if(all(is.na(tsx))) next
-  indNA<-which(is.na(tsx))
-  tsx<-tsx[-indNA]
-  ztsx<-(tsx-mean(tsx))/sd(tsx)
-  tssomo[,i,j]<-ztsx
-      }
+    tsx<-c(t(somo_l1[,,i,j]))*100+c(t(somo_l2[,,i,j]))*200+c(t(somo_l3[,,i,j]))*200
+    if(all(is.na(tsx))) next
+    indNA<-which(is.na(tsx))
+    tsx<-tsx[-indNA]
+    ztsx<-(tsx-mean(tsx))/sd(tsx)
+    tssomo[,i,j]<-ztsx
+  }
 }
-
-str(tssomo)
-length(datvek)
-hist(tssomo)
-plot(tssomo[,40,30])
-
-
 
 #dis.4c<-sapply(seq(1,length(climsoil$id2)),findall_4c_somo)
 #saveRDS(dis.4c,"soildata/indexlist_distance_4c_somo.rds")
-
 dis.4c <- readRDS("soildata/indexlist_distance_4c_somo.rds")
-str(dis.4c)
-somolonlat[dis.4c[1:10],]
-climsoil[1:10,c("lon","lat")]
-
-
-
 
 ts4c<-array(NA,dim = c(time=length(datvek),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek,lonGsomo,latGsomo))
 indexsomo<-0
@@ -225,7 +205,7 @@ for (j in seq(along=latGsomo)){
     ztsx<-(tsx-mean(tsx,na.rm=T))/sd(tsx,na.rm=T)
     ts4c[,i,j]<-ztsx
   }
-print(i)
+  print(i)
 }
 
 
@@ -234,10 +214,6 @@ print(i)
 #mod<-summary(lm(tssomo[,40,30]~ts4c[,40,30])) # error occurs here
 #str(mod)
 #mod$r.squared
-
-#plot(tssomo[,40,30],ts4c[,40,30])
-
-#str(somomap)
 
 r2somo.4c<-matrix(NA,nrow=length(lonGsomo),ncol=length(latGsomo))
 for (i in seq(along=lonGsomo)){
@@ -251,7 +227,7 @@ for (i in seq(along=lonGsomo)){
   }
   print(i)
 }
-hist(r2somo.4c)
+
 
 reg4csomo<-copysomo
 values(reg4csomo) <- t(r2somo.4c)
@@ -283,7 +259,6 @@ eleg <- c(16.5, 17, 47.3, 54.3)
 plg = list(ext=eleg,title = expression(bold("R?")))
 
 
-
 png("soildata/corrmap_day_annu_somo_4c.png",width = 25,height = 8,units = "cm",
     res=300,pointsize = 10)
 par(las=1,mfrow=c(1,2))
@@ -298,7 +273,6 @@ plot(reg4csomoamin,range=c(0,1),col=rev(tim.colors()),grid=T,ext=e,mar=c(2,2,1,1
 dev.off()
 
 
-lonGsomo
 ilon1<-order(abs(lonGsomo-13))[1]
 ilat1<-order(abs(latGsomo-52))[1]
 ilon2<-order(abs(lonGsomo-8))[1]
@@ -358,28 +332,12 @@ for (i in seq(along=longraceAR)){
 }
 
 
-hist(tsgrace)
-plot(tsgrace[,15,15],type="l")
-str(copygrace)
-
-
-
-
 #dis.4c.grace<-sapply(seq(1,length(climsoil$id2)),findall_4c_grace)
 #saveRDS(dis.4c.grace,"soildata/indexlist_distance_4c_grace.rds")
-
 dis.4c.grace <- readRDS("soildata/indexlist_distance_4c_grace.rds")
-str(dis.4c.grace)
-gracelonlat[dis.4c.grace[1:10],]
-climsoil[1:10,c("lon","lat")]
 
 
-
-str(c4all)
-#str(apply(c4all,2,mean))
-str(somolonlat)
 indtime<-which(datvek %in% dv.grace)
-
 ts4c.grace<-array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
 indexgrace<-0
 for (j in seq(along=latgraceAR)){
@@ -396,14 +354,10 @@ for (j in seq(along=latgraceAR)){
 }
 
 
-plot(dv.grace,tsgrace[,15,33-15],ylim=c(-3,3))
-lines(dv.grace,ts4c.grace[,15,15])
+# is this mod stuff used somewhere?
 mod<-summary(lm(tsgrace[,15,15]~ts4c.grace[,15,15]))
 mod
 mod$r.squared
-
-plot(tsgrace[,15,33-15],ts4c.grace[,15,15])
-
 
 
 r2grace.4c<-matrix(NA,nrow=length(longraceAR),ncol=length(latgraceAR))
@@ -444,7 +398,7 @@ for (i in seq(along=longraceAR)){
   print(i)
 }
 
-hist(r2grace.4c.amin)
+
 
 reg4cgraceamin<-x.grace
 values(reg4cgraceamin) <- t(r2grace.4c.amin)
@@ -453,9 +407,6 @@ values(copygrace3)<-NA
 values(copygrace3)[!is.na(values(testmask2))]<-values(reg4cgraceamin)[!is.na(values(testmask2))]
 plot(copygrace3,col=rev(tim.colors()))
 
-e <- c(5.5, 15.5, 47, 55)
-eleg <- c(16.5, 17, 47.3, 54.3)
-plg = list(ext=eleg,title = expression(bold("R?")))
 
 png("soildata/corrmap_day_annu_grace_4c.png",width = 25,height = 8,units = "cm",
     res=300,pointsize = 10)
@@ -471,7 +422,6 @@ plot(copygrace3,range=c(0,1),col=rev(tim.colors()),grid=T,ext=e,mar=c(2,2,1,1),
 dev.off()
 
 
-lonGsomo
 ilon1<-order(abs(longraceAR-13))[1]
 ilat1<-order(abs(latgraceAR-52))[1]
 ilon2<-order(abs(longraceAR-8))[1]
@@ -515,8 +465,6 @@ lines(2003:2020,tapply(ts4c.grace[,ilon2,33-ilat2],year.grace,min,na.rm=T),col="
 dev.off()
 
 
-#save.image("c:/Users/gutsch/Documents/drought_study/soildata/soildatavalidation_corrmap.Rdata")
-#load("c:/Users/gutsch/Documents/drought_study/soildata/soildatavalidation_corrmap.Rdata")
 ##################################################################################
 ################################################################################
 ## SoMo GRACE
@@ -535,22 +483,14 @@ for (i in seq(along=longraceAR)){
 }
 
 
-hist(tsgrace)
-plot(tsgrace[,15,15],type="l")
-str(copygrace)
+
 
 gracelonlat<-xyFromCell(copygrace,seq(1,ncell(copygrace)))
 
 
 dis.4c.grace<-sapply(seq(1,length(climsoil$id2)),findall_somo_grace) # is this correct?
-str(dis.4c.grace)
-gracelonlat[dis.4c.grace[1:10],]
-climsoil[1:10,c("lon","lat")]
 
-#dis.somo<-readRDS("c:/Users/gutsch/Documents/drought_study/soildata/indexlist_distance_somo_grace.rds")
-str(dis.somo)
 
-str(tssomo)
 indtime<-which(datvek %in% dv.grace)
 lonlat.unique<-list(xuni=unique(somolonlat[,1])[order(unique(somolonlat[,1]),decreasing = F)],yuni=unique(somolonlat[,2])[order(unique(somolonlat[,2]),decreasing = T)])
 tssomo.grace<-array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
@@ -571,13 +511,11 @@ for (j in seq(along=latgraceAR)){
 }
 
 
-plot(dv.grace,tsgrace[,15,33-15],ylim=c(-3,3))
-lines(dv.grace,tssomo.grace[,15,15])
+
 mod<-summary(lm(tsgrace[,15,15]~tssomo.grace[,15,15]))
 mod
 mod$r.squared
 
-plot(tsgrace[,15,33-15],ts4c.grace[,15,15])
 
 
 
@@ -602,8 +540,6 @@ values(regsomograce) <- t(r2grace.somo)
 copygrace4<-regsomograce
 values(copygrace4)<-NA
 values(copygrace4)[!is.na(values(testmask2))]<-values(regsomograce)[!is.na(values(testmask2))]
-plot(copygrace4,col=rev(tim.colors()))
-
 
 #annual minimum
 
@@ -620,7 +556,6 @@ for (i in seq(along=longraceAR)){
   print(i)
 }
 
-hist(r2grace.somo.amin)
 
 regsomograceamin<-x.grace
 values(regsomograceamin) <- t(r2grace.somo.amin)
@@ -629,9 +564,6 @@ values(copygrace5)<-NA
 values(copygrace5)[!is.na(values(testmask2))]<-values(regsomograceamin)[!is.na(values(testmask2))]
 plot(copygrace5,col=rev(tim.colors()))
 
-e <- c(5.5, 15.5, 47, 55)
-eleg <- c(16.5, 17, 47.3, 54.3)
-plg = list(ext=eleg,title = expression(bold("R?")))
 
 png("soildata/corrmap_day_annu_grace_somo.png",width = 25,height = 8,units = "cm",
     res=300,pointsize = 10)
@@ -647,7 +579,6 @@ plot(copygrace5,range=c(0,1),col=rev(tim.colors()),grid=T,ext=e,mar=c(2,2,1,1),
 dev.off()
 
 
-lonGsomo
 ilon1<-order(abs(longraceAR-13))[1]
 ilat1<-order(abs(latgraceAR-52))[1]
 ilon2<-order(abs(longraceAR-8))[1]
@@ -690,6 +621,3 @@ lines(2003:2020,tapply(tsgrace[,ilon2,ilat2],year.grace,min,na.rm=T))
 lines(2003:2020,tapply(tssomo.grace[,ilon2,33-ilat2],year.grace,min,na.rm=T),col="red")
 dev.off()
 
-
-#save.image("c:/Users/gutsch/Documents/drought_study/soildata/soildatavalidation_corrmap.Rdata")
-#load("c:/Users/gutsch/Documents/drought_study/soildata/soildatavalidation_corrmap.Rdata")
