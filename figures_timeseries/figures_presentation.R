@@ -1,6 +1,6 @@
 rm(list=ls())
 #setwd("/home/thirza/Documents/Waldspektrum/drought_paper/drought_paper/figures_timeseries")
-simdat<-read.table("climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
+simdat<-read.table("../climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
 simdat<-simdat[order(simdat$id2),]
 
 str(simdat)
@@ -141,7 +141,21 @@ str(dwdall)
 #dwdweimean<-apply(dwdall*simdat$repha,1,sum,na.rm=T)/sum(simdat$repha)
 dwdweimean<-apply(dwdall*matrix(rep(simdat$repha,length(dwdall[,1])),nrow = length(dwdall[,1]),byrow = T),1,sum,na.rm=T)/sum(simdat$repha)
 
-#plot(1961:2022,dwdweimean,type="l")
+
+
+#loading DWD till 2023
+dwd231<-readRDS("../data/dwd6123_bwi3/outlist_day40_1_7000.rds")
+dwd232<-readRDS("../data/dwd6123_bwi3/outlist_day40_7001_14000.rds")
+dwd233<-readRDS("../data/dwd6123_bwi3/outlist_day40_14001_21000.rds")
+dwd234<-readRDS("../data/dwd6123_bwi3/outlist_day40_21001_28000.rds")
+dwd235<-readRDS("../data/dwd6123_bwi3/outlist_day40_28001_35000.rds")
+dwd236<-readRDS("../data/dwd6123_bwi3/outlist_day40_35001_42000.rds")
+dwd237<-readRDS("../data/dwd6123_bwi3/outlist_day40_42001_48503.rds")
+dwd23all<-cbind(dwd231,dwd232,dwd233,dwd234,dwd235,dwd236,dwd237)
+
+
+#dwdweimean<-apply(dwdall*simdat$repha,1,sum,na.rm=T)/sum(simdat$repha)
+dwdweimean_23<-apply(dwd23all*matrix(rep(simdat$repha,length(dwd23all[,1])),nrow = length(dwd23all[,1]),byrow = T),1,sum,na.rm=T)/sum(simdat$repha)
 
 
 #############################################################################################################################
@@ -164,6 +178,11 @@ counterclim_data$minimum <- apply(counterclim_data, 1, min, na.rm=TRUE)
 # dwd
 dwd_data <- cbind(1961:2022,dwdweimean)
 colnames(dwd_data) <- c('year', 'dwd')
+
+# dwd 2023
+dwd_data_23 <- cbind(1961:2023,dwdweimean_23)
+colnames(dwd_data_23) <- c('year', 'dwd')
+
 
 # attribution
 attribution_data <- obsclim_data - counterclim_data
@@ -197,6 +216,7 @@ rm(obsCRv3_1,obsCRv3_2,obsCRv3_3,obsCRv3_4,obsCRv3_5,obsCRv3_6,obsCRv3_7)
 rm(obsGSWP3_W5E5_1,obsGSWP3_W5E5_2,obsGSWP3_W5E5_3,obsGSWP3_W5E5_4,obsGSWP3_W5E5_5,obsGSWP3_W5E5_6,obsGSWP3_W5E5_7)
 
 rm(dwd1,dwd2,dwd3,dwd4,dwd5,dwd6,dwd7)
+rm(dwd231,dwd232,dwd233,dwd234,dwd235,dwd236,dwd237)
 
 #################################################################################################################################
 ### Make figure 1
@@ -224,9 +244,17 @@ polygon(c(x_axis, rev(x_axis)), c(obsclim_data$maximum, rev(obsclim_data$minimum
 #lines(x_axis,counterclim_data$minimum,lwd=1,col='darkblue')
 
 lines(1961:2022,dwdweimean,lwd=1.5,col="black",lty=2)
+lines(1961:2023,dwdweimean_23,lwd=1.5,col="red",lty=2)
 
-legend(1900,150,c("range obsclim","range counterclim","obs-DWD"),pch=c(15,15,NA),
-        col=c(col2alpha(mycols['darkblue'], 0.5),col2alpha(mycols['lightblue'], 0.5),"black"),lty=c(NA,NA,2),lwd = c(NA,NA,2),bty="n",pt.cex = 2,cex=0.8)
+abline(v=c(2018),lty=2)
+points(c(2018),dwd_data[which(1961:2021 %in% c(2018)),2],pch=19,col=mycols["orange"])
+abline(v=c(2003),lty=2)
+points(c(2003),dwd_data[which(1961:2021 %in% c(2003)),2],pch=19,col=mycols["orange"])
+abline(v=c(1976),lty=2)
+points(c(1976),dwd_data[which(1961:2021 %in% c(1976)),2],pch=19,col=mycols["orange"])
+
+legend(1900,150,c("range obsclim","range counterclim","obs-DWD",'DWD 2023'),pch=c(15,15,NA),
+        col=c(col2alpha(mycols['darkblue'], 0.5),col2alpha(mycols['lightblue'], 0.5),"black",'red'),lty=c(NA,NA,2,2),lwd = c(NA,NA,2,2),bty="n",pt.cex = 2,cex=0.8)
 
 dev.off()
 
@@ -269,6 +297,70 @@ legend(1900,30,c("range obsclim-counterclim","10-year running mean","annual mean
        col=c(col2alpha(mycols['green'], 0.5),"black","grey50"),lty=c(NA,2,1),lwd = c(NA,2,2),bty="n",pt.cex = 2,cex=0.8)
 
 dev.off()
+
+## Figure 1 - first only timeseries
+
+x_axis <- 1901:2021
+
+png("figures_timeseries/figure1_complete.png",width=20,height=15,res=300,pointsize=11,units="cm")
+par(mar=c(1,5,0.25,0),mfrow = c(2, 1))
+#par(mfrow = c(2, 1), shareX = TRUE)
+plot(1901:2023,1901:2023,type="n",ylim=c(0,160),xlab="",ylab=expression(paste(italic(D[paw40])," [",days %*% year^-1,"]")),axes=F,xaxt='n')
+#axis(1, labels = F)
+axis(2)
+
+polygon(c(x_axis, rev(x_axis)), c(counterclim_data$maximum, rev(counterclim_data$minimum)),lty=0,density = -1,col = col2alpha(mycols['lightblue'], 0.5))
+polygon(c(x_axis, rev(x_axis)), c(obsclim_data$maximum, rev(obsclim_data$minimum)),lty=0,col = col2alpha(mycols['darkblue'], 0.5))
+lines(1961:2022,dwdweimean,lwd=1.5,col="black",lty=2)
+lines(1961:2023,dwdweimean_23,lwd=1.5,col="red",lty=2)
+
+abline(v=c(2018),lty=2)
+text(2018,147,"2018",pos=2,cex=0.9)
+points(c(2018),dwd_data[which(1961:2021 %in% c(2018)),2],pch=19,col=mycols["orange"])
+abline(v=c(2003),lty=2)
+text(2003,147,"2003",pos=2,cex=0.9)
+points(c(2003),dwd_data[which(1961:2021 %in% c(2003)),2],pch=19,col=mycols["orange"])
+abline(v=c(1976),lty=2)
+text(1976,147,"1976",pos=2,cex=0.9)
+points(c(1976),dwd_data[which(1961:2021 %in% c(1976)),2],pch=19,col=mycols["orange"])
+
+legend(1900,150,c("range obsclim","range counterclim","obs-DWD",'DWD 2023'),pch=c(15,15,NA),
+       col=c(col2alpha(mycols['darkblue'], 0.5),col2alpha(mycols['lightblue'], 0.5),"black",'red'),lty=c(NA,NA,2,2),lwd = c(NA,NA,2,2),bty="n",pt.cex = 2,cex=0.8)
+
+# panel 2
+par(mar=c(3,5,0.25,0))
+plot(1901:2023,1901:2023,type="n",ylim=c(0,30),xlab="",ylab=expression(paste("Attributed ",italic(D[paw40])," [",days %*% year^-1,"]")),axes=F,tck = 0.5)
+axis(1)
+axis(2)
+
+lines(x_axis[1:119],attribution_data$avg[1:119],lwd=0.5,col='grey50')
+polygon(c(x_axis, rev(x_axis)), c(attribution_data$max_runmean, rev(attribution_data$min_runmean)),lty=0,col = col2alpha(mycols['green'], 0.5))
+lines(x_axis,attribution_data$runmean,lwd=1.0,col='black',lty=2)
+lines(x_axis[1:119],attribution_data$avg[1:119],lwd=0.5,col='grey50')
+
+lines(x_axis,rep(attribution_data$runmean[which(1901:2021 %in% c(2018))], 121),lty=2)
+abline(v=c(2018),lty=2)
+points(c(2018),attribution_data$runmean[which(1901:2021 %in% c(2018))],pch=19,col=mycols["orange"])
+#text(2018,25,"2018",pos=2,cex=0.9)
+text(1905,18.5,"18 days",pos=3,cex=0.9)
+
+lines(x_axis,rep(attribution_data$runmean[which(1901:2021 %in% c(2003))], 121),lty=2)
+abline(v=c(2003),lty=2)
+points(c(2003),attribution_data$runmean[which(1901:2021 %in% c(2003))],pch=19,col=mycols["orange"])
+#text(2003,25,"2003",pos=2,cex=0.9)
+text(1905,11,"10 days",pos=3,cex=0.9) #was 11, why is it now 10?
+
+lines(x_axis,rep(attribution_data$runmean[which(1901:2021 %in% c(1976))], 121),lty=2)
+abline(v=c(1976),lty=2)
+points(c(1976),attribution_data$runmean[which(1901:2021 %in% c(1976))],pch=19,col=mycols["orange"])
+#text(1976,25,"1976",pos=2,cex=0.9)
+text(1905,4.5,"4 days",pos=3,cex=0.9)
+
+legend(1900,30,c("range obsclim-counterclim","10-year running mean","annual mean"),pch=c(15,NA,NA),
+       col=c(col2alpha(mycols['green'], 0.5),"black","grey50"),lty=c(NA,2,1),lwd = c(NA,2,2),bty="n",pt.cex = 2,cex=0.8)
+
+dev.off()
+
 
 
 
