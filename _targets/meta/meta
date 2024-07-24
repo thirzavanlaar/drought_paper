@@ -1,3 +1,10 @@
 name|type|data|command|depend|seed|path|time|size|bytes|format|repository|iteration|parent|children|seconds|warnings|error
 data|stem|a004b0d094c9d3b7|87f5902ed953433b|2c530c1562a7fbd1|33550471||t19928.614114412s|4f581a6df98fdde8|1745|rds|local|vector|||0.005||
 model|stem|ab0e9bfa214c17a4|693e4c90d947b5eb|08d07034591bb29c|808688450||t19928.6141145314s|809d88ef48c68ced|108|rds|local|vector|||0.002||
+calculate_wmean_dwd|function|3986aebdae08b4bf
+write_out_file|function|44afbf00fc79be28
+calculate_wmean_counterfactuals|function|4396cf8f39364048
+calculate_wmean_observed|function|c872bab2ae002485
+cf_weighted_mean|stem|e13433a1a040ad70|47778b6ab04b605a|f4aacf11671833d1|-941773296||t19928.6339175964s|f981746af16fe48c|3820|rds|local|vector|||1.341||
+dwd_weighted_mean|stem|9cf4efafc427a9f6|0c53b218bf4fc0bb|c3d68aa75b6abe90|1007509956||t19928.6339224555s|9bbc5d8aa4b4614a|635|rds|local|vector|||0.412||
+obs_weighted_mean|stem|84d941345dd4a3b4|49521251bcfc53bf|1aa648711bfe00a5|436151411||t19928.6339352321s|cc2fbef611d0d8c8|3552|rds|local|vector|||1.101||
