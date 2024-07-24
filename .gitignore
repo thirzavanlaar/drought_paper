@@ -8,3 +8,6 @@ out/
 
 *.png
 ipynb/
+*.rds
+*.nc
+*.nc4
