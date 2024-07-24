@@ -53,6 +53,7 @@ fitGumbel <- function(x, simyear) {
       mle_trend <- fevd(
         x = ts, data = ams_df, location.fun = ~date, scale.fun = ~date,
         units = "1/year", method = "MLE", type = "Gumbel"
+        # units = "1/year", method = "MLE", type = "GEV"
       )
     },
     silent = T
@@ -74,10 +75,12 @@ fitGumbel <- function(x, simyear) {
 #   rl<-return.level(x$fevd, return.period=rp)[length(x$data$date),]
 #   return(rl)
 # }
-returnlevel <- seq(0, 365, 0.1)
+# returnlevel <- seq(0, 365, 0.1)
+returnlevel <- seq(0, 365)
 
 analy.rp.rl <- function(x) {
-  returnlevel <- seq(0, 365, 0.1)
+  # returnlevel <- seq(0, 365, 0.1)
+  returnlevel <- seq(0, 365)
   rpv <- rep(NA, length(returnlevel))
   v <- make.qcov(x$fevd, vals = list(
     mu1 = c(min(x$data$date), mean(x$data$date), max(x$data$date)),
@@ -88,6 +91,7 @@ analy.rp.rl <- function(x) {
   cdfdistrE <- try(
     {
       pevd(returnlevel, loc = locE, scale = scaleE, shape = 0)
+      # pevd(returnlevel, loc = locE, scale = scaleE, shape = 1.309823e-01)
     },
     silent = T
   )
@@ -102,6 +106,19 @@ str(outdwd)
 rl.dwdwei <- analy.rp.rl(outdwd)
 str(rl.dwdwei)
 plot(rl.dwdwei[, 2], returnlevel, xlim = c(0, 1000))
+plot(rl.dwdwei[, 2], returnlevel)
+
+
+dwd_gumbel <- fitGumbel(dwdweimean, seq(1961, 2022))
+gumbel_rl <- analy.rp.rl(outdwd)
+
+dwd_gev <- fitGumbel(dwdweimean, seq(1961, 2022))
+gev_rl <- analy.rp.rl(outdwd)
+
+plot(gev_rl[, 2], returnlevel, type='l', xlim=c(0, 1000))
+lines(gumbel_rl[, 2], returnlevel, col='red')
+
+# compare e.g.  gev_rl[101, 2] and gumbel_rl[101, 2]
 
 # 4 counterfactuals
 # x<-obsweimean
@@ -116,6 +133,12 @@ cf7 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_42001_48503.rds")
 str(cf1)
 cfall <- cbind(cf1, cf2, cf3, cf4, cf5, cf6, cf7)
 str(cfall)
+
+# this seems to be wrong: compare
+# a <- matrix(1:12, nrow=3, ncol=4, byrow=T)
+# b <- matrix(rep(c(1, 1, 2, 1), length(a[, 1])), nrow=length(a[, 1]), byrow=T)
+# a * b
+# a * c(1, 1, 2, 1)
 
 cfweimean <- apply(cfall * simdat$repha, 1, sum, na.rm = T) / sum(simdat$repha)
 
@@ -311,7 +334,7 @@ round(rp_maxeventcf - rp_maxeventobs, digits = 0)
 delta18 <- expression(paste(Delta, "18 days"))
 delta18year <- expression(paste(Delta, "497 years"))
 
-png("figure2_factual_cf_returnperiods_levels.png", width = 13, height = 9, res = 300, pointsize = 11, units = "cm")
+# png("figure2_factual_cf_returnperiods_levels.png", width = 13, height = 9, res = 300, pointsize = 11, units = "cm")
 par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
 plot(returnlevel, returnlevel,
   type = "n", xlim = c(0, 1000), ylim = c(0, 200), xlab = "return period [year]",
@@ -344,7 +367,7 @@ legend("bottomright", c("mean+range factual", "mean+range counterfactual", "obse
   bty = "n", lty = c(1, 1, 1),
   col = c(col2alpha(cols[1], 0.5), col2alpha(cols[2], 0.5), "black"), pch = c(15, 15, NA), pt.cex = 2, cex = 0.9
 )
-dev.off()
+# dev.off()
 
 
 ##################################################################################
