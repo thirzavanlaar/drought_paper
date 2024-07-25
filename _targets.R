@@ -9,7 +9,7 @@ library(tarchetypes) # Load other packages as needed.
 
 # Set target options:
 tar_option_set(
-  packages = c("tibble") # Packages that your targets need for their tasks.
+  packages = c("tibble", "fitdistrplus") # Packages that your targets need for their tasks.
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
@@ -46,6 +46,8 @@ tar_option_set(
 
 # Run the R scripts in the R/ folder with your custom functions:
 tar_source("R/data_preprocessing.R")
+tar_source("R/distribution_comparison.R")
+tar_source("R/historical_return_periods.R")
 # tar_source("other_functions.R") # Source other scripts as needed.
 
 # Replace the target list below with your own:
@@ -53,6 +55,19 @@ tar_plan(
   # Calculate daily weighted means of Germany-wide data.
   cf_weighted_mean = calculate_wmean_counterfactuals(),
   obs_weighted_mean = calculate_wmean_observed(),
-  dwd_weighted_mean = calculate_wmean_dwd()
+  dwd_weighted_mean = calculate_wmean_dwd(),
+  # Compare fit of different distributions to historical data.
+  tar_target(compare_cf,
+             plot_comparison(
+               dataset=cf_weighted_mean$era5,
+               filename='_targets/user/figures/cf_compare_plot.png')),
+  tar_target(compare_obs,
+             plot_comparison(
+               dataset=obs_weighted_mean$era5,
+               filename='_targets/user/figures/obs_compare_plot.png')),
+  # Calculate return periods for historical data.
+  dwd_return_periods = calculate_return_periods(dwd_weighted_mean),
+  cf_return_periods = calculate_return_periods(cf_weighted_mean),
+  obs_return_periods = calculate_return_periods(obs_weighted_mean)
 )
 
