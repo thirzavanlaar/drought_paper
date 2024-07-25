@@ -44,13 +44,12 @@ tar_option_set(
   # Set other options as needed.
 )
 
-# Run the R scripts in the R/ folder with your custom functions:
+# R source code.
 tar_source("R/data_preprocessing.R")
 tar_source("R/distribution_comparison.R")
 tar_source("R/historical_return_periods.R")
-# tar_source("other_functions.R") # Source other scripts as needed.
 
-# Replace the target list below with your own:
+# Target list.
 tar_plan(
   # Calculate daily weighted means of Germany-wide data.
   cf_weighted_mean = calculate_wmean_counterfactuals(),
@@ -68,6 +67,19 @@ tar_plan(
   # Calculate return periods for historical data.
   dwd_return_periods = calculate_return_periods(dwd_weighted_mean),
   cf_return_periods = calculate_return_periods(cf_weighted_mean),
-  obs_return_periods = calculate_return_periods(obs_weighted_mean)
+  obs_return_periods = calculate_return_periods(obs_weighted_mean),
+  max_events = get_extremes(
+    dwd=dwd_weighted_mean,
+    cf=cf_weighted_mean,
+    obs=obs_weighted_mean),
+  tar_target(return_periods_plot_all_sims,
+             plot_return_periods(
+               dwd=dwd_return_periods,
+               cf=cf_return_periods,
+               obs=obs_return_periods,
+               max_events=max_events,
+               filename='_targets/user/figures/return_periods.png'
+             ))
+  
 )
 
