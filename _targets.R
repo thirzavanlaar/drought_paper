@@ -9,7 +9,8 @@ library(tarchetypes) # Load other packages as needed.
 
 # Set target options:
 tar_option_set(
-  packages = c("tibble", "fitdistrplus") # Packages that your targets need for their tasks.
+  # Packages that your targets need for their tasks.
+  packages = c("tibble", "fitdistrplus", "tidyverse", "RColorBrewer")
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
@@ -79,7 +80,55 @@ tar_plan(
                obs=obs_return_periods,
                max_events=max_events,
                filename='_targets/user/figures/return_periods.png'
-             ))
-  
+             )),
+  # Calculate return periods for historical and future scenarios.
+  tar_file_read(wscenday, "data/wscenday_fig3_original.rds", readRDS(!!.x)),
+  Ihist = which(seq(1901, 2022) %in% seq(2014, by = -1, length.out = 114)),
+  Issp = which(seq(2015, 2099) %in% seq(2099, by = -1, length.out = 85)),
+  sim_names = c('one', 'two', 'three', 'four', 'five'),
+  return_periods_hist = calculate_return_periods(
+    t(wscenday[1:5, Ihist]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp26 = calculate_return_periods(
+    t(wscenday[6:10, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp45 = calculate_return_periods(
+    t(wscenday[11:15, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp70 = calculate_return_periods(
+    t(wscenday[16:20, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp85 = calculate_return_periods(
+    t(wscenday[21:25, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  tar_target(scenario_return_periods,
+             plot_scenario_return_periods(
+               list(
+                 "historical"=return_periods_hist,
+                 "ssp26"=return_periods_ssp26,
+                 "ssp45"=return_periods_ssp45,
+                 "ssp70"=return_periods_ssp70,
+                 "ssp85"=return_periods_ssp85
+               ),
+               filename='_targets/user/figures/scenario_return_periods.png')
+    ),
 )
+
+
+
+
+
+
+
+
 
