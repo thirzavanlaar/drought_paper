@@ -58,8 +58,6 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   yoc <- c(return_levels[maxallobs <= 1000], rev(return_levels[minallobs <= 1000]))
   xcf <- c(maxallcf[maxallcf <= 1000], rev(minallcf[minallcf <= 1000]))
   xoc <- c(maxallobs[maxallobs <= 1000], rev(minallobs[minallobs <= 1000]))
-  # round(maxlevelobs - maxlevelcf, digits = 0)
-  # round(rp_maxeventcf - rp_maxeventobs, digits = 0)
   
   png(filename = filename)
   par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
@@ -101,4 +99,74 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
 col2alpha <- function(col, alpha) {
   col_rgb <- col2rgb(col) / 255
   rgb(col_rgb[1], col_rgb[2], col_rgb[3], alpha = alpha)
+}
+
+plot_scenario_return_periods <- function(datasets, filename) {
+  # datasets : list with the five different sets of simulations
+  # (historical, SSP26, SSP45, SSP70, SSP85).
+  return_levels <- seq(1, 365)
+  sim_names <- c('one', 'two', 'three', 'four', 'five')
+  allhist <- datasets[['historical']][sim_names]
+  allssp26 <- datasets[['ssp26']][sim_names]
+  allssp45 <- datasets[['ssp45']][sim_names]
+  allssp70 <- datasets[['ssp70']][sim_names]
+  allssp85 <- datasets[['ssp85']][sim_names]
+  
+  maxhist <- apply(do.call(cbind, allhist), 1, max, na.rm=T)
+  medhist <- apply(do.call(cbind, allhist), 1, median, na.rm=T)
+  minhist <- apply(do.call(cbind, allhist), 1, min, na.rm=T)
+  xhist <- c(maxhist[maxhist <= 1000], rev(minhist[minhist <= 1000]))
+  maxfut <- apply(
+    do.call(cbind, c(allssp26, allssp45, allssp70, allssp85)),
+    1, max, na.rm=T)
+  med26 <- apply(do.call(cbind, allssp26), 1, median, na.rm=T)
+  med45 <- apply(do.call(cbind, allssp45), 1, median, na.rm=T)
+  med70 <- apply(do.call(cbind, allssp70), 1, median, na.rm=T)
+  med85 <- apply(do.call(cbind, allssp85), 1, median, na.rm=T)
+  minfut <- apply(
+    do.call(cbind, c(allssp26, allssp45, allssp70, allssp85)),
+    1, min, na.rm=T)
+  xfut <- c(maxfut[maxfut <= 1000], rev(minfut[minfut <= 1000]))
+  # xcf <- c(maxallcf, rev(minallcf))
+  # 
+  yhist <- c(return_levels[maxhist <= 1000], rev(return_levels[minhist <= 1000]))
+  yfut <- c(return_levels[maxfut <= 1000], rev(return_levels[minfut <= 1000]))
+  
+  colgrey <- "#808080"
+  colfut <- brewer.pal(4, "Dark2")
+  polcol <- "#99ffcc"
+  cols <- c("#1f77b4", "#ff7f0e")
+  
+  png(filename=filename, width = 14, height = 10, res = 300, pointsize = 12, units = "cm")
+  par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
+  plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 370), xlab = "return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")))
+  polygon(xfut, yfut,
+          density = -1,
+          col = col2alpha(polcol, 0.5),
+          border = col2alpha(polcol, 0.5)
+  )
+  polygon(xhist, yhist,
+          density = -1,
+          col = col2alpha(cols[1], 0.5),
+          border = col2alpha(cols[1], 0.5)
+  )
+  # lines(rl.obsweiallmean[, 2], return_levels, col = "black", lwd = 2)
+  lines(medhist, return_levels, col = cols[1], lwd = 2)
+  lines(med26, return_levels, col = colfut[1], lwd = 2)
+  lines(med45, return_levels, col = colfut[2], lwd = 2)
+  lines(med70, return_levels, col = colfut[3], lwd = 2)
+  lines(med85, return_levels, col = colfut[4], lwd = 2)
+  abline(h = 365, lty = 3)
+  text(600, 375, "maximum = 365 days", pos = 4, cex = 0.8)
+  # abline(h = maxlevelobs, lwd = 1, lty = 3)
+  # abline(v = rp_maxeventobs, lwd = 1, lty = 3)
+  # points(rp_maxeventobs, maxlevelobs, pch = 16)
+  text(360, 140, "2018", pos = 2, cex = 0.8)
+  legend("bottomright", c("mean factual"), bty = "n", col = "black", lty = 1, cex = 0.8, lwd = 2)
+  legend("topleft", c("range SSPs 126-585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median+range historic"),
+         bty = "n", lty = c(NA, 1, 1, 1, 1, 1), lwd = 2,
+         col = c(col2alpha(polcol, 0.5), colfut, col2alpha(cols[1], 0.5)), pch = c(15, NA, NA, NA, NA, 15), pt.cex = 2, cex = 0.8
+  )
+  dev.off()
+  
 }
