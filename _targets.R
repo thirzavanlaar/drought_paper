@@ -113,13 +113,15 @@ tar_plan(
   ),
   tar_target(scenario_return_periods,
              plot_scenario_return_periods(
-               list(
+               datasets=list(
+                 "obs"=obs_return_periods,
                  "historical"=return_periods_hist,
                  "ssp26"=return_periods_ssp26,
                  "ssp45"=return_periods_ssp45,
                  "ssp70"=return_periods_ssp70,
                  "ssp85"=return_periods_ssp85
                ),
+               max_events=max_events,
                filename='_targets/user/figures/scenario_return_periods.png')
     ),
 )
