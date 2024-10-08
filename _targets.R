@@ -49,6 +49,7 @@ tar_option_set(
 tar_source("R/data_preprocessing.R")
 tar_source("R/distribution_comparison.R")
 tar_source("R/historical_return_periods.R")
+tar_source("R/create_tables.R")
 
 # Target list.
 tar_plan(
@@ -124,6 +125,16 @@ tar_plan(
                max_events=max_events,
                filename='_targets/user/figures/scenario_return_periods.png')
     ),
+  # Read future data (move this up and use it to make new wscenday?)
+  ssp126_data = read_ssp126(),
+  ssp245_data = read_ssp245(),
+  ssp370_data = read_ssp370(),
+  ssp585_data = read_ssp585(),
+  hist_data = read_hist(),
+  # Generate input for table 1
+  table1_avgs = create_avg_table1(ssp126_data, ssp245_data,ssp370_data,ssp585_data),
+  table1_stds = create_std_table1(ssp126_data, ssp245_data,ssp370_data,ssp585_data),
+  table1_maxs = create_max_table1(ssp126_data, ssp245_data,ssp370_data,ssp585_data),
 )
 
 
