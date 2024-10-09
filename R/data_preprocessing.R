@@ -275,6 +275,8 @@ read_hist <- function() {
   colnames(hist_data) <- c('gfdl', 'ipsl', 'mpi', 'mri', 'uke')
   hist_data$maximum <- apply(hist_data, 1, max, na.rm=TRUE)
   hist_data$minimum <- apply(hist_data, 1, min, na.rm=TRUE)
+  
+  return(hist_data)
 }
 
 
