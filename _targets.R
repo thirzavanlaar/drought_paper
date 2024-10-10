@@ -122,6 +122,7 @@ tar_plan(
                  "ssp70"=return_periods_ssp70,
                  "ssp85"=return_periods_ssp85
                ),
+               dwd_return_periods,
                max_events=max_events,
                filename='_targets/user/figures/scenario_return_periods.png')
     ),
