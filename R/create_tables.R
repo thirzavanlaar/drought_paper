@@ -26,19 +26,15 @@ create_avg_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585) {
   #Hist
   hist_means <- colMeans(hist_data)
   df_avg[nrow(df_avg) + 1,] = c("Hist", min(hist_means), max(hist_means))
-  
   #SSP126
   ssp126_means <- colMeans(ssp126)
   df_avg[nrow(df_avg) + 1,] = c("SSP126", min(ssp126_means), max(ssp126_means))
-  
   #SSP245
   ssp245_means <- colMeans(ssp245)
   df_avg[nrow(df_avg) + 1,] = c("SSP245", min(ssp245_means), max(ssp245_means))
-  
   #SSP370
   ssp370_means <- colMeans(ssp370)
   df_avg[nrow(df_avg) + 1,] = c("SSP370", min(ssp370_means), max(ssp370_means))
-  
   #SSP585
   ssp585_means <- colMeans(ssp585)
   df_avg[nrow(df_avg) + 1,] = c("SSP585", min(ssp585_means), max(ssp585_means))
@@ -54,19 +50,15 @@ create_std_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585) {
   #Hist
   hist_std <- apply(hist_data, 2, sd, na.rm=TRUE)
   df_std[nrow(df_std) + 1,] = c("Hist", min(hist_std), max(hist_std))
-  
   #SSP126
   ssp126_std <- apply(ssp126, 2, sd, na.rm=TRUE)
   df_std[nrow(df_std) + 1,] = c("SSP126", min(ssp126_std), max(ssp126_std))
-  
   #SSP245
   ssp245_std <- apply(ssp245, 2, sd, na.rm=TRUE)
   df_std[nrow(df_std) + 1,] = c("SSP245", min(ssp245_std), max(ssp245_std))
-  
   #SSP370
   ssp370_std <- apply(ssp370, 2, sd, na.rm=TRUE)
   df_std[nrow(df_std) + 1,] = c("SSP370", min(ssp370_std), max(ssp370_std))
-  
   #SSP585
   ssp585_std <- apply(ssp585, 2, sd, na.rm=TRUE)
   df_std[nrow(df_std) + 1,] = c("SSP585", min(ssp585_std), max(ssp585_std))
@@ -81,19 +73,15 @@ create_max_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585) {
   #Hist
   hist_max <- apply(hist_data, 2, max, na.rm=TRUE)
   df_max[nrow(df_max) + 1,] = c("Hist", min(hist_max), max(hist_max))
-  
   #SSP126
   ssp126_max <- apply(ssp126, 2, max, na.rm=TRUE)
   df_max[nrow(df_max) + 1,] = c("SSP126", min(ssp126_max), max(ssp126_max))
-  
   #SSP245
   ssp245_max <- apply(ssp245, 2, max, na.rm=TRUE)
   df_max[nrow(df_max) + 1,] = c("SSP245", min(ssp245_max), max(ssp245_max))
-  
   #SSP370
   ssp370_max <- apply(ssp370, 2, max, na.rm=TRUE)
   df_max[nrow(df_max) + 1,] = c("SSP370", min(ssp370_max), max(ssp370_max))
-  
   #SSP585
   ssp585_max <- apply(ssp585, 2, max, na.rm=TRUE)
   df_max[nrow(df_max) + 1,] = c("SSP585", min(ssp585_max), max(ssp585_max))
@@ -155,7 +143,6 @@ create_dwd_values <- function(dwd_data, threshold) {
   dwd_avg <- mean(dwd_data)
   dwd_std <- sd(dwd_data)
   dwd_max <- max(dwd_data)
-  
   dwd_gt18 <- length(which(dwd_data>=threshold))
   
   dwd_values <- data.frame(average=dwd_avg,
@@ -177,15 +164,44 @@ print_table1 <- function(table1_avgs, table1_stds, table1_maxs, table1_gt18, all
   print(table1_gt18, digits=0)
   print(all_dwd_values)
   #print(round(table1_stds, digits=0))
-  
+  #print(mydf, digits = 0)
 }
 
 
+create_table2_rp <- function(datasets) {
+  #  #TODO for now, should be inputvar:
+  benchmark_rl <- 149 #drought days
+  
+  df_rp <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five"))))
+  for (i in seq(1, length(datasets))){
+    scenario_name <- names(datasets)[i]
+    scenario_list <- c()
+    dataset <- datasets[[i]]
+    for (j in seq(1,length(dataset)-1)) {
+      rl <- dataset[[j]][benchmark_rl]
+      scenario_list[length(scenario_list)+1] <- rl
+    }
+    df_rp[nrow(df_rp) + 1,] <- c(scenario_name, scenario_list)
+  }
+  return(df_rp)
+}
 
-
-#print(mydf, digits = 0)
-
-
-create_table_2 <- function() {
-  # Recreate table 2 from manuscript
+create_table2_rl <- function(datasets) {
+  # #TODO for now, should be inputvars:
+  benchmark_rp <- 276 #years
+  
+  df_rl <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five"))))
+  
+  for (i in seq(1, length(datasets))){
+    scenario_name <- names(datasets)[i]
+    scenario_list <- c()
+    dataset <- datasets[[i]]
+    for (j in seq(1,length(dataset)-1)) {
+      target.index <- which(abs(dataset[[j]] - benchmark_rp) == min(abs(dataset[[j]] - benchmark_rp)))
+      #return_periods_hist[[i]][target.index]
+      scenario_list[length(scenario_list)+1] <- target.index
+    }
+    df_rl[nrow(df_rl) + 1,] <- c(scenario_name, scenario_list)
+  }
+  return(df_rl)
 }

@@ -17,7 +17,9 @@ create_gt18_table1|function|eac8f694e1ed48c9|||||||||||||||
 create_max_table1|function|c4970ce40cf3e55d|||||||||||||||
 create_std_table1|function|a18892f6bb89a0e3|||||||||||||||
 create_table_1|function|1b4f8897476ed11d|||||||||||||||
-create_table_2|function|aa14bdc81a65f8cb|||||||||||||||
+create_table_2|function|90771cc2525d8228|||||||||||||||
+create_table2_rl|function|4c2c94ffc1e0f205|||||||||||||||
+create_table2_rp|function|7be98bd8d6120104|||||||||||||||
 data|stem|a004b0d094c9d3b7|87f5902ed953433b|2c530c1562a7fbd1|33550471||t19928.614114412s|4f581a6df98fdde8|1745|rds|local|vector|||0.005||
 dgumbel|function|d81e804936b1244b|||||||||||||||
 dwd_return_periods|stem|4830f1d18f8171bd|4267e8698a72b015|3526f618d93b785b|-1727674349||t20004.2950117475s|e4acddc0b4ec38ad|2886|rds|local|vector|||0.031|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
@@ -71,6 +73,9 @@ table1_gt18|stem|4d3e7273fb77c2aa|5b254c402e77f46b|f22c854505da9fbd|-1954239367|
 table1_maxs|stem|42e93486637047ce|cbef0b78052bccf3|52caf8c29519b98e|-1310072002||t20005.5641790372s|fdc655b22da11a88|290|rds|local|vector|||0.013||
 table1_stds|stem|f9297bf84543a174|62812b41cdd91677|3e9bf4348fc3f52f|1027865025||t20005.5847113333s|aad6b6763da02644|282|rds|local|vector|||0.013||
 table1_values|stem|9fe4f2a21fbac8f0|2569b0d2d84aa049|ce2719cde33b90ef|-441201525||t20004.624331681s|42e429e60361e54e|178|rds|local|vector|||0.001||
+table2_easyreading|stem|dfafa2bd5a64b197|ffe5645a87d1959d|20297940b39b2404|-882259625||t20006.574134168s||256|rds|local|vector|||0.003||could not find function create_table_2
+table2_rl|stem|16355b5a54e417eb|e5136d3014d6df78|6d6663aea03af61e|-1132525877||t20006.6893320729s|d6632e4f4afa34bf|257|rds|local|vector|||0.016||
+table2_rp|stem|6944de03bb5f7040|1c6a2561308633cf|62b258a83ecbdc03|180655799||t20006.6893318067s|b252084a240eec72|455|rds|local|vector|||0.01||
 threshold_2018|stem|88adbf3ff7018370|2557fc3fdaeb8678|fe49a47d5f0d0c84|-2034898831||t20005.3744679304s|a33fb1da66f6e09f|55|rds|local|vector|||0||
 write_out_file|function|44afbf00fc79be28|||||||||||||||
 wscenday|stem|96d2dd7c6f34319f|3a1f9f451d1fe68a|c98969cf3f74f7c4|364805714||t19999.6838054602s|dd2083f241f1bd45|17451|rds|local|vector|||0.001||

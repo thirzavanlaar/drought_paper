@@ -144,6 +144,21 @@ tar_plan(
   table1_gt18 = create_gt18_table1(hist_short, ssp126_short, ssp245_short,ssp370_short,ssp585_short, threshold_2018),
   all_dwd_values = create_dwd_values(dwd_weighted_mean, threshold_2018),
   table1_easyreading = print_table1(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values),
+  # Generate input for table 2
+  table2_rp = create_table2_rp(datasets=list(
+    "historical"=return_periods_hist,
+    "ssp26"=return_periods_ssp26,
+    "ssp45"=return_periods_ssp45,
+    "ssp70"=return_periods_ssp70,
+    "ssp85"=return_periods_ssp85
+  )),
+  table2_rl = create_table2_rl(datasets=list(
+    "historical"=return_periods_hist,
+    "ssp26"=return_periods_ssp26,
+    "ssp45"=return_periods_ssp45,
+    "ssp70"=return_periods_ssp70,
+    "ssp85"=return_periods_ssp85
+  )), 
 )
 
 
