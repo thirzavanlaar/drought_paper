@@ -36,6 +36,13 @@ get_extremes <- function(dwd, cf, obs) {
   return (list('dwd'=maxlevel, 'cf'=maxlevelcf, 'obs'=maxlevelobs))
 }
 
+get_return_period_extreme_dwd <- function(dwd, maxevents) {
+  maxlevel <- max_events[['dwd']]
+  rp_maxevent <- dwd[round(maxlevel)]
+  
+  return(rp_maxevent)
+}
+
 
 plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   
@@ -101,7 +108,7 @@ col2alpha <- function(col, alpha) {
   rgb(col_rgb[1], col_rgb[2], col_rgb[3], alpha = alpha)
 }
 
-plot_scenario_return_periods <- function(datasets, max_events, filename) {
+plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   # datasets : list with the five different sets of simulations
   # (historical, SSP26, SSP45, SSP70, SSP85).
   return_levels <- seq(1, 365)
@@ -112,8 +119,8 @@ plot_scenario_return_periods <- function(datasets, max_events, filename) {
   allssp70 <- datasets[['ssp70']][sim_names]
   allssp85 <- datasets[['ssp85']][sim_names]
   obs <- datasets[['obs']]
-  maxlevelobs <- max_events[['obs']]
-  rp_maxeventobs <- obs[['all']][round(maxlevelobs)]
+  maxlevel <- max_events[['dwd']]
+  rp_maxevent <- dwd[round(maxlevel)]
   
   maxhist <- apply(do.call(cbind, allhist), 1, max, na.rm=T)
   medhist <- apply(do.call(cbind, allhist), 1, median, na.rm=T)
@@ -153,7 +160,7 @@ plot_scenario_return_periods <- function(datasets, max_events, filename) {
           col = col2alpha(cols[1], 0.5),
           border = col2alpha(cols[1], 0.5)
   )
-  lines(obs[['all']], return_levels, col = "black", lwd = 2)
+  #lines(obs[['all']], return_levels, col = "black", lwd = 2)
   lines(medhist, return_levels, col = cols[1], lwd = 2)
   lines(med26, return_levels, col = colfut[1], lwd = 2)
   lines(med45, return_levels, col = colfut[2], lwd = 2)
@@ -161,11 +168,11 @@ plot_scenario_return_periods <- function(datasets, max_events, filename) {
   lines(med85, return_levels, col = colfut[4], lwd = 2)
   abline(h = 365, lty = 3)
   text(600, 375, "maximum = 365 days", pos = 4, cex = 0.8)
-  abline(h = maxlevelobs, lwd = 1, lty = 3)
-  abline(v = rp_maxeventobs, lwd = 1, lty = 3)
-  points(rp_maxeventobs, maxlevelobs, pch = 16)
+  abline(h = maxlevel, lwd = 1, lty = 3)
+  abline(v = rp_maxevent, lwd = 1, lty = 3)
+  points(rp_maxevent, maxlevel, pch = 16)
   text(360, 140, "2018", pos = 2, cex = 0.8)
-  legend("bottomright", c("mean factual"), bty = "n", col = "black", lty = 1, cex = 0.8, lwd = 2)
+  legend("bottomright", c("Observed DWD"), bty = "n", col = "black", lty = 1, cex = 0.8, lwd = 2)
   legend("topleft", c("range SSPs 126-585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median+range historic"),
          bty = "n", lty = c(NA, 1, 1, 1, 1, 1), lwd = 2,
          col = c(col2alpha(polcol, 0.5), colfut, col2alpha(cols[1], 0.5)), pch = c(15, NA, NA, NA, NA, 15), pt.cex = 2, cex = 0.8
