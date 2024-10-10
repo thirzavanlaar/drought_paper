@@ -18,8 +18,8 @@ create_max_table1|function|c4970ce40cf3e55d|||||||||||||||
 create_std_table1|function|a18892f6bb89a0e3|||||||||||||||
 create_table_1|function|1b4f8897476ed11d|||||||||||||||
 create_table_2|function|90771cc2525d8228|||||||||||||||
-create_table2_rl|function|4c2c94ffc1e0f205|||||||||||||||
-create_table2_rp|function|7be98bd8d6120104|||||||||||||||
+create_table2_rl|function|9b100eeccc093cde|||||||||||||||
+create_table2_rp|function|408d2dde55708805|||||||||||||||
 data|stem|a004b0d094c9d3b7|87f5902ed953433b|2c530c1562a7fbd1|33550471||t19928.614114412s|4f581a6df98fdde8|1745|rds|local|vector|||0.005||
 dgumbel|function|d81e804936b1244b|||||||||||||||
 dwd_return_periods|stem|4830f1d18f8171bd|4267e8698a72b015|3526f618d93b785b|-1727674349||t20004.2950117475s|e4acddc0b4ec38ad|2886|rds|local|vector|||0.031|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
@@ -28,6 +28,7 @@ future_data|stem||9f6f49145b5260b3|cc17fa0a6862b248|329572187||t20004.2827677309
 get_data|function|b1393883d9340080|||||||||||||||
 get_extremes|function|8ec7f056bfe21ab7|||||||||||||||
 get_nr_days|function|e0d971bc3663ca49|||||||||||||||
+get_return_period_extreme_dwd|function|cd71c9fc9dba9182|||||||||||||||
 hist_data|stem|7bd510ea5331dd62|39de6fd7d8e36c2d|34fcd4cfd9bf1131|-1357513901||t20005.4518621512s|6a1281427d536ffa|4984|rds|local|vector|||4.697||
 hist_short|stem|b29578b8786a2a37|f3b4099db672f351|1d7f5a154b9cb037|1413537552||t20005.4646359712s|036fe98a67a03e9c|2543|rds|local|vector|||0||
 Ihist|stem|ff24e8c9bde4d32c|081fae56ff0a708b|2c530c1562a7fbd1|-212699186||t19999.6838053676s|d02663377696f29b|222|rds|local|vector|||0||
@@ -56,6 +57,7 @@ return_periods_ssp26|stem|7cd3b7bdadff7332|f8bd55f7afc076c3|05b619738060ad47|-58
 return_periods_ssp45|stem|33500a75882b0dc5|e81b2e8b5b49fee6|05b619738060ad47|680114672||t20000.6666980986s|f8afefd692be1670|16237|rds|local|vector|||0.03|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
 return_periods_ssp70|stem|ee2f0770dd4f6200|8697b774a46a5cbe|05b619738060ad47|681303695||t20000.666698712s|e44e8c798b280a42|16494|rds|local|vector|||0.028|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
 return_periods_ssp85|stem|711f19760ac303ee|e1507820a2f6dc67|05b619738060ad47|-39479526||t20000.6666957375s|8e50f795e1a19348|16943|rds|local|vector|||0.031|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
+rp_dwd_max|stem|13ef05a884995e4d|3cbd26ad11fed930|9702a11c018208ff|2027690105||t20006.7233631249s|a33fb1da66f6e09f|55|rds|local|vector|||0||
 scenario_return_periods|stem|3a39381abc19e9d4|077a4f3ab4ce56b1|24402f9e99762d57|1064849985||t20006.7127007783s|988429bb6428792b|83|rds|local|vector|||0.185||
 sim_names|stem|bdb45395ce2d7278|2cdb82ee7a17804f|2c530c1562a7fbd1|119296443||t19999.6838054023s|d22c29dc585b97b0|78|rds|local|vector|||0||
 ssp126_data|stem|2c90b080cf8d5452|3bdcceef21552756|c2658aa7a3b1b1c1|1757608903||t20004.2950113193s|e35c775794807fa1|3748|rds|local|vector|||2.935||
@@ -74,8 +76,8 @@ table1_maxs|stem|42e93486637047ce|cbef0b78052bccf3|52caf8c29519b98e|-1310072002|
 table1_stds|stem|f9297bf84543a174|62812b41cdd91677|3e9bf4348fc3f52f|1027865025||t20005.5847113333s|aad6b6763da02644|282|rds|local|vector|||0.013||
 table1_values|stem|9fe4f2a21fbac8f0|2569b0d2d84aa049|ce2719cde33b90ef|-441201525||t20004.624331681s|42e429e60361e54e|178|rds|local|vector|||0.001||
 table2_easyreading|stem|dfafa2bd5a64b197|ffe5645a87d1959d|20297940b39b2404|-882259625||t20006.574134168s||256|rds|local|vector|||0.003||could not find function create_table_2
-table2_rl|stem|16355b5a54e417eb|e5136d3014d6df78|6d6663aea03af61e|-1132525877||t20006.6893320729s|d6632e4f4afa34bf|257|rds|local|vector|||0.016||
-table2_rp|stem|6944de03bb5f7040|1c6a2561308633cf|62b258a83ecbdc03|180655799||t20006.6893318067s|b252084a240eec72|455|rds|local|vector|||0.01||
+table2_rl|stem|d8e41dad15be791a|2809a01c1edc2684|a2e5e1012a248680|-1132525877||t20006.7233639004s|a75bf8e321dc4133|256|rds|local|vector|||0.013||
+table2_rp|stem|85bc0fb1599768b7|55b6fa4995b6613f|753e391a155cf42b|180655799||t20006.7233636805s|9b52574c68e170c1|460|rds|local|vector|||0.014||
 threshold_2018|stem|88adbf3ff7018370|2557fc3fdaeb8678|fe49a47d5f0d0c84|-2034898831||t20005.3744679304s|a33fb1da66f6e09f|55|rds|local|vector|||0||
 write_out_file|function|44afbf00fc79be28|||||||||||||||
 wscenday|stem|96d2dd7c6f34319f|3a1f9f451d1fe68a|c98969cf3f74f7c4|364805714||t19999.6838054602s|dd2083f241f1bd45|17451|rds|local|vector|||0.001||

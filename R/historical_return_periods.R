@@ -36,7 +36,7 @@ get_extremes <- function(dwd, cf, obs) {
   return (list('dwd'=maxlevel, 'cf'=maxlevelcf, 'obs'=maxlevelobs))
 }
 
-get_return_period_extreme_dwd <- function(dwd, maxevents) {
+get_return_period_extreme_dwd <- function(dwd, max_events) {
   maxlevel <- max_events[['dwd']]
   rp_maxevent <- dwd[round(maxlevel)]
   

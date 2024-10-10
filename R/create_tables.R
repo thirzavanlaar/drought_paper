@@ -168,17 +168,14 @@ print_table1 <- function(table1_avgs, table1_stds, table1_maxs, table1_gt18, all
 }
 
 
-create_table2_rp <- function(datasets) {
-  #  #TODO for now, should be inputvar:
-  benchmark_rl <- 149 #drought days
-  
+create_table2_rp <- function(datasets, reference_rl) {
   df_rp <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five"))))
   for (i in seq(1, length(datasets))){
     scenario_name <- names(datasets)[i]
     scenario_list <- c()
     dataset <- datasets[[i]]
     for (j in seq(1,length(dataset)-1)) {
-      rl <- dataset[[j]][benchmark_rl]
+      rl <- dataset[[j]][reference_rl]
       scenario_list[length(scenario_list)+1] <- rl
     }
     df_rp[nrow(df_rp) + 1,] <- c(scenario_name, scenario_list)
@@ -186,10 +183,7 @@ create_table2_rp <- function(datasets) {
   return(df_rp)
 }
 
-create_table2_rl <- function(datasets) {
-  # #TODO for now, should be inputvars:
-  benchmark_rp <- 276 #years
-  
+create_table2_rl <- function(datasets, reference_rp) {
   df_rl <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five"))))
   
   for (i in seq(1, length(datasets))){
@@ -197,7 +191,7 @@ create_table2_rl <- function(datasets) {
     scenario_list <- c()
     dataset <- datasets[[i]]
     for (j in seq(1,length(dataset)-1)) {
-      target.index <- which(abs(dataset[[j]] - benchmark_rp) == min(abs(dataset[[j]] - benchmark_rp)))
+      target.index <- which(abs(dataset[[j]] - reference_rp) == min(abs(dataset[[j]] - reference_rp)))
       #return_periods_hist[[i]][target.index]
       scenario_list[length(scenario_list)+1] <- target.index
     }
