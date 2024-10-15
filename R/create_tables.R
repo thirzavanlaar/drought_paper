@@ -1,13 +1,24 @@
 
 make_ssp_short <- function(dataset) {
   data <- subset(dataset, select = -c(maximum, minimum))
-  data <- tail(data, n=62) # last 62 rows -> #TODO update for longer length of dwd
+  data <- tail(data, n=62) # last 63 rows 
   return(data)
 }
 
+make_ssp_short_new <- function(ssp_data) {
+  for (i in seq(1:length(ssp_data))) {
+    print(i)
+    ssp_data[[i]] <- tail(ssp_data[[i]], n=63)
+  }
+  return(ssp_data)
+}
+
+
+
+
 make_hist_short <- function(dataset) {
   data <- subset(dataset, select = -c(maximum, minimum))
-  data <- data[1:62,] # first 62 rows -> #TODO update for longer length of dwd
+  data <- data[1:62,] # first 63 rows 
   return(data)
 }
 
@@ -19,77 +30,74 @@ get_nr_days <- function(year, dwd_data) {
   return(nr_days)
 }
 
-create_avg_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585) {
+create_avg_table1 <- function(hist_data, ssp_data_short) {
   # empty df to fill:
   df_avg <- data.frame(matrix(ncol=3,nrow=0, dimnames=list(NULL, c("Scenario", "min_mean", "max_mean"))))
   
   #Hist
   hist_means <- colMeans(hist_data)
   df_avg[nrow(df_avg) + 1,] = c("Hist", min(hist_means), max(hist_means))
+  #SSPs
+  for (i in seq(1, length(ssp_data_short))) {
+    mean_values <- colMeans(ssp_data_short[[i]])
+    scenario_name <- names(ssp_data_short)[i]
+    df_avg[nrow(df_avg) + 1,] = c(scenario_name, min(mean_values), max(mean_values))
+  }
+  
   #SSP126
-  ssp126_means <- colMeans(ssp126)
-  df_avg[nrow(df_avg) + 1,] = c("SSP126", min(ssp126_means), max(ssp126_means))
-  #SSP245
-  ssp245_means <- colMeans(ssp245)
-  df_avg[nrow(df_avg) + 1,] = c("SSP245", min(ssp245_means), max(ssp245_means))
-  #SSP370
-  ssp370_means <- colMeans(ssp370)
-  df_avg[nrow(df_avg) + 1,] = c("SSP370", min(ssp370_means), max(ssp370_means))
-  #SSP585
-  ssp585_means <- colMeans(ssp585)
-  df_avg[nrow(df_avg) + 1,] = c("SSP585", min(ssp585_means), max(ssp585_means))
+  #ssp126_means <- colMeans(ssp126)
+  #df_avg[nrow(df_avg) + 1,] = c("SSP126", min(ssp126_means), max(ssp126_means))
   
   return(df_avg)
 }
 
 
-create_std_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585) {
+create_std_table1 <- function(hist_data, ssp_data_short) {
   # empty df to fill:
   df_std <- data.frame(matrix(ncol=3,nrow=0, dimnames=list(NULL, c("Scenario", "min_sd", "max_sd"))))
   
   #Hist
   hist_std <- apply(hist_data, 2, sd, na.rm=TRUE)
   df_std[nrow(df_std) + 1,] = c("Hist", min(hist_std), max(hist_std))
-  #SSP126
-  ssp126_std <- apply(ssp126, 2, sd, na.rm=TRUE)
-  df_std[nrow(df_std) + 1,] = c("SSP126", min(ssp126_std), max(ssp126_std))
-  #SSP245
-  ssp245_std <- apply(ssp245, 2, sd, na.rm=TRUE)
-  df_std[nrow(df_std) + 1,] = c("SSP245", min(ssp245_std), max(ssp245_std))
-  #SSP370
-  ssp370_std <- apply(ssp370, 2, sd, na.rm=TRUE)
-  df_std[nrow(df_std) + 1,] = c("SSP370", min(ssp370_std), max(ssp370_std))
-  #SSP585
-  ssp585_std <- apply(ssp585, 2, sd, na.rm=TRUE)
-  df_std[nrow(df_std) + 1,] = c("SSP585", min(ssp585_std), max(ssp585_std))
+  #SSPs
+  for (i in seq(1, length(ssp_data_short))) {
+    std_values <- apply(ssp_data_short[[i]], 2, sd, na.rm=TRUE)
+    scenario_name <- names(ssp_data_short)[i]
+    df_std[nrow(df_std) + 1,] = c(scenario_name, min(std_values), max(std_values))
+  }
   
   return(df_std)
 }
 
-create_max_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585) {
+create_max_table1 <- function(hist_data, ssp_data_short) {
   # empty df to fill:
   df_max <- data.frame(matrix(ncol=3,nrow=0, dimnames=list(NULL, c("Scenario", "min_max", "max_max"))))
   
   #Hist
   hist_max <- apply(hist_data, 2, max, na.rm=TRUE)
   df_max[nrow(df_max) + 1,] = c("Hist", min(hist_max), max(hist_max))
-  #SSP126
-  ssp126_max <- apply(ssp126, 2, max, na.rm=TRUE)
-  df_max[nrow(df_max) + 1,] = c("SSP126", min(ssp126_max), max(ssp126_max))
-  #SSP245
-  ssp245_max <- apply(ssp245, 2, max, na.rm=TRUE)
-  df_max[nrow(df_max) + 1,] = c("SSP245", min(ssp245_max), max(ssp245_max))
-  #SSP370
-  ssp370_max <- apply(ssp370, 2, max, na.rm=TRUE)
-  df_max[nrow(df_max) + 1,] = c("SSP370", min(ssp370_max), max(ssp370_max))
-  #SSP585
-  ssp585_max <- apply(ssp585, 2, max, na.rm=TRUE)
-  df_max[nrow(df_max) + 1,] = c("SSP585", min(ssp585_max), max(ssp585_max))
+  #SSPs
+  for (i in seq(1, length(ssp_data_short))) {
+    max_values <- apply(ssp_data_short[[i]], 2, max, na.rm=TRUE)
+    scenario_name <- names(ssp_data_short)[i]
+    df_max[nrow(df_max) + 1,] = c(scenario_name, min(max_values), max(max_values))
+  }
   
   return(df_max)
 }
 
-create_gt18_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585, threshold) {
+create_gt18_table1 <- function(hist_data, ssp_data_short, threshold) {
+  column_names <- c("gfdl", "ipsl", "mpi", "mri", "uke", "nr_models")
+  gt18 <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, column_names)))
+  
+  for (i in seq(1, length(ssp_data_short))) {
+    ssp_data_short[[i]][ssp_data_short[[i]] < threshold] <- 0
+    ssp_data_short[[i]][ssp_data_short[[i]] >= threshold] <- 1
+    summary_values <- apply(ssp_data_short[[i]], 2, sum)
+    summary_values <- as.data.frame(t(summary_values))
+    summary_values$nr_models <- length(which(summary_values>0))
+    gt18[i,] <- summary_values
+  }
   
   #Hist
   hist_data[hist_data < threshold] <- 0
@@ -97,41 +105,8 @@ create_gt18_table1 <- function(hist_data, ssp126, ssp245, ssp370, ssp585, thresh
   hist_summary <- apply(hist_data, 2, sum) #count gt18 per model
   hist_summary <- as.data.frame(t(hist_summary))
   hist_summary$nr_models <- length(which(hist_summary>0)) #nr of models with gt18>0
-  
-  #SSP126
-  ssp126[ssp126 < threshold] <- 0
-  ssp126[ssp126 >= threshold] <- 1
-  ssp126_summary <- apply(ssp126, 2, sum) #count gt18 per model
-  ssp126_summary <- as.data.frame(t(ssp126_summary))
-  ssp126_summary$nr_models <- length(which(ssp126_summary>0)) #nr of models with gt18>0
-  
-  #SSP245
-  ssp245[ssp245 < threshold] <- 0
-  ssp245[ssp245 >= threshold] <- 1
-  ssp245_summary <- apply(ssp245, 2, sum) #count gt18 per model
-  ssp245_summary <- as.data.frame(t(ssp245_summary))
-  ssp245_summary$nr_models <- length(which(ssp245_summary>0)) #nr of models with gt18>0
-  
-  #SSP370
-  ssp370[ssp370 < threshold] <- 0
-  ssp370[ssp370 >= threshold] <- 1
-  ssp370_summary <- apply(ssp370, 2, sum) #count gt18 per model
-  ssp370_summary <- as.data.frame(t(ssp370_summary))
-  ssp370_summary$nr_models <- length(which(ssp370_summary>0)) #nr of models with gt18>0
-  
-  #SSP585
-  ssp585[ssp585 < threshold] <- 0
-  ssp585[ssp585 >= threshold] <- 1
-  ssp585_summary <- apply(ssp585, 2, sum) #count gt18 per model
-  ssp585_summary <- as.data.frame(t(ssp585_summary))
-  ssp585_summary$nr_models <- length(which(ssp585_summary>0)) #nr of models with gt18>0
-  
-  gt18 <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, names(ssp126_summary))))
-  gt18[1,] <- ssp126_summary
-  gt18[2,] <- ssp245_summary
-  gt18[3,] <- ssp370_summary
-  gt18[4,] <- ssp585_summary
   gt18[5,] <- hist_summary
+  
   gt18$scenario <- c("SSP126","SSP245","SSP370","SSP585","Hist")
   
   return(gt18)

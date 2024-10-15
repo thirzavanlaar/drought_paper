@@ -127,22 +127,16 @@ tar_plan(
                filename='_targets/user/figures/scenario_return_periods.png')
     ),
   # Read future data (move this up and use it to make new wscenday?)
-  ssp126_data = read_ssp126(),
-  ssp245_data = read_ssp245(),
-  ssp370_data = read_ssp370(),
-  ssp585_data = read_ssp585(),
+  ssp_data = read_ssp_data(),
   hist_data = read_hist(),
-  ssp126_short = make_ssp_short(ssp126_data),
-  ssp245_short = make_ssp_short(ssp245_data),
-  ssp370_short = make_ssp_short(ssp370_data),
-  ssp585_short = make_ssp_short(ssp585_data),
+  ssp_data_short = make_ssp_short_new(ssp_data),
   hist_short = make_hist_short(hist_data),
   # Generate input for table 1
-  table1_avgs = create_avg_table1(hist_short, ssp126_short, ssp245_short,ssp370_short,ssp585_short),
-  table1_stds = create_std_table1(hist_short, ssp126_short, ssp245_short,ssp370_short,ssp585_short),
-  table1_maxs = create_max_table1(hist_short, ssp126_short, ssp245_short,ssp370_short,ssp585_short),
+  table1_avgs = create_avg_table1(hist_short, ssp_data_short),
+  table1_stds = create_std_table1(hist_short, ssp_data_short),
+  table1_maxs = create_max_table1(hist_short, ssp_data_short),
   threshold_2018 = get_nr_days(2018, dwd_weighted_mean),
-  table1_gt18 = create_gt18_table1(hist_short, ssp126_short, ssp245_short,ssp370_short,ssp585_short, threshold_2018),
+  table1_gt18 = create_gt18_table1(hist_short, ssp_data_short, threshold_2018),
   all_dwd_values = create_dwd_values(dwd_weighted_mean, threshold_2018),
   table1_easyreading = print_table1(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values),
   # Generate input for table 2

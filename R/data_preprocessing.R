@@ -198,6 +198,50 @@ calculate_wmean_dwd <- function() {
 }
 
 
+read_ssp_data <- function() {
+  models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
+  
+  # SSP126
+  ssp126_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp126_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp126_data[[model]] <- data
+  }
+  
+  # SSP245
+  ssp245_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp245_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp245_data[[model]] <- data
+  }
+  
+  # SSP370
+  ssp370_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp370_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp370_data[[model]] <- data
+  }
+  
+  # SSP585
+  ssp585_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp585_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp585_data[[model]] <- data
+  }
+  
+  ssp_data <- list("ssp126"=ssp126_data, 
+                   "ssp245"=ssp245_data,
+                   "ssp370"=ssp370_data,
+                   "ssp585"=ssp585_data)
+  return(ssp_data)
+}
+
+
+
 
 read_ssp126 <- function() {
   ssp126_gfdl <- get_data("data/ssp126_gfdl/","outlist_day40_")
