@@ -144,22 +144,23 @@ print_table1 <- function(table1_avgs, table1_stds, table1_maxs, table1_gt18, all
 
 
 create_table2_rp <- function(datasets, reference_rl) {
-  df_rp <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five"))))
+  df_rp <- data.frame(matrix(ncol=7,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five","median"))))
   for (i in seq(1, length(datasets))){
     scenario_name <- names(datasets)[i]
     scenario_list <- c()
     dataset <- datasets[[i]]
     for (j in seq(1,length(dataset)-1)) {
-      rl <- dataset[[j]][reference_rl]
-      scenario_list[length(scenario_list)+1] <- rl
+      rp <- as.numeric(dataset[[j]][reference_rl])
+      scenario_list[length(scenario_list)+1] <- rp
     }
-    df_rp[nrow(df_rp) + 1,] <- c(scenario_name, scenario_list)
+    median_value <- median(scenario_list)
+    df_rp[nrow(df_rp) + 1,] <- c(scenario_name, scenario_list, median_value)
   }
   return(df_rp)
 }
 
 create_table2_rl <- function(datasets, reference_rp) {
-  df_rl <- data.frame(matrix(ncol=6,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five"))))
+  df_rl <- data.frame(matrix(ncol=7,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five","median"))))
   
   for (i in seq(1, length(datasets))){
     scenario_name <- names(datasets)[i]
@@ -170,7 +171,13 @@ create_table2_rl <- function(datasets, reference_rp) {
       #return_periods_hist[[i]][target.index]
       scenario_list[length(scenario_list)+1] <- target.index
     }
-    df_rl[nrow(df_rl) + 1,] <- c(scenario_name, scenario_list)
+    median_value <- median(scenario_list)
+    df_rl[nrow(df_rl) + 1,] <- c(scenario_name, scenario_list, median_value)
   }
+  
+  #df_rl$row_median <- apply(df_rl, 1, median, na.rm=TRUE)
   return(df_rl)
 }
+
+
+

@@ -95,7 +95,7 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   # text(870, 140, "2018", col = "red3", pos = 2, cex = 0.8)
   # text(250, 140, delta18, pos = 4, cex = 0.8)
   # text(460, 143, delta18year, pos = 4, cex = 0.8)
-  legend("bottomright", c("mean+range factual", "mean+range counterfactual", "observed DWD 1961-2022"),
+  legend("bottomright", c("mean+range factual", "mean+range counterfactual", "observed DWD 1961-2023"),
          bty = "n", lty = c(1, 1, 1),
          col = c(col2alpha(cols[1], 0.5), col2alpha(cols[2], 0.5), "black"), pch = c(15, 15, NA), pt.cex = 2, cex = 0.9
   )
