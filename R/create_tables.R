@@ -1,27 +1,16 @@
 
-make_ssp_short <- function(dataset) {
-  data <- subset(dataset, select = -c(maximum, minimum))
-  data <- tail(data, n=62) # last 63 rows 
-  return(data)
-}
-
-make_ssp_short_new <- function(ssp_data) {
-  for (i in seq(1:length(ssp_data))) {
-    print(i)
+make_ssp_short <- function(ssp_data) {
+  for (i in seq(1:length(ssp_data))) { #change this to an apply or so?
     ssp_data[[i]] <- tail(ssp_data[[i]], n=63)
   }
   return(ssp_data)
 }
 
-
-
-
 make_hist_short <- function(dataset) {
   data <- subset(dataset, select = -c(maximum, minimum))
-  data <- data[1:62,] # first 63 rows 
+  data <- data[1:63,] # first 63 rows 
   return(data)
 }
-
 
 get_nr_days <- function(year, dwd_data) {
   nr_years <- length(dwd_data)
@@ -43,10 +32,6 @@ create_avg_table1 <- function(hist_data, ssp_data_short) {
     scenario_name <- names(ssp_data_short)[i]
     df_avg[nrow(df_avg) + 1,] = c(scenario_name, min(mean_values), max(mean_values))
   }
-  
-  #SSP126
-  #ssp126_means <- colMeans(ssp126)
-  #df_avg[nrow(df_avg) + 1,] = c("SSP126", min(ssp126_means), max(ssp126_means))
   
   return(df_avg)
 }
@@ -175,7 +160,6 @@ create_table2_rl <- function(datasets, reference_rp) {
     df_rl[nrow(df_rl) + 1,] <- c(scenario_name, scenario_list, median_value)
   }
   
-  #df_rl$row_median <- apply(df_rl, 1, median, na.rm=TRUE)
   return(df_rl)
 }
 

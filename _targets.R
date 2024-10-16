@@ -85,8 +85,6 @@ tar_plan(
   # Calculate return periods for historical and future scenarios.
   ssp_data = read_ssp_data(),
   hist_data = read_hist(),
-  ssp_data_short = make_ssp_short_new(ssp_data),
-  hist_short = make_hist_short(hist_data),
   wscenday = make_new_wscenday(hist_data, ssp_data), # change into something like tar_file_write?
   #tar_file_read(wscenday, "data/wscenday_fig3_new.rds", readRDS(!!.x)),
   
@@ -133,6 +131,8 @@ tar_plan(
                filename='_targets/user/figures/scenario_return_periods.png')
     ),
   # Generate input for table 1
+  ssp_data_short = make_ssp_short(ssp_data),
+  hist_short = make_hist_short(hist_data),
   table1_avgs = create_avg_table1(hist_short, ssp_data_short),
   table1_stds = create_std_table1(hist_short, ssp_data_short),
   table1_maxs = create_max_table1(hist_short, ssp_data_short),
