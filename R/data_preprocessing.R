@@ -1,16 +1,22 @@
 
-get_data <- function(folder, file_start) {
+get_data <- function(folder, file_start, spatial_average=TRUE) {
   simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
   simdat <- simdat[order(simdat$id2), ]
-  file_endings = c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
+  file_endings <- c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
   
   
   data_all = c()
   for (ending in file_endings){
-    data = readRDS(paste0(folder, file_start, ending))
-    data_all = cbind(data_all, data)
+    data <- readRDS(paste0(folder, file_start, ending))
+    data_all <- cbind(data_all, data)
   }
-  mean_of_plots = apply(data_all*matrix(rep(simdat$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(simdat$repha)
+  
+  if (spatial_average) {
+    mean_of_plots <- apply(data_all*matrix(rep(simdat$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(simdat$repha)
+    return(mean_of_plots)
+  } else {
+      return(data_all)
+    }
 }
 
 calculate_wmean_counterfactuals <- function() {
@@ -271,3 +277,6 @@ make_new_wscenday <- function(hist_data, ssp_data) {
   
   return(t(all_data))
 }
+
+
+

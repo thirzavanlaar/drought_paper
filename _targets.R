@@ -50,6 +50,7 @@ tar_source("R/data_preprocessing.R")
 tar_source("R/distribution_comparison.R")
 tar_source("R/historical_return_periods.R")
 tar_source("R/create_tables.R")
+tar_source("R/return_period_maps.R")
 
 # Target list.
 tar_plan(
