@@ -175,13 +175,13 @@ calculate_wmean_dwd <- function() {
   simdat <- simdat[order(simdat$id2), ]
   
   # loading DWD days (number days below 40% NFK)bwi3run/outlist_dwd6122_day40_",quv[i],".rds"
-  dwd1 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_1_7000.rds")
-  dwd2 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_7001_14000.rds")
-  dwd3 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_14001_21000.rds")
-  dwd4 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_21001_28000.rds")
-  dwd5 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_28001_35000.rds")
-  dwd6 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_35001_42000.rds")
-  dwd7 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_42001_48503.rds")
+  dwd1 <- readRDS("data/dwd6123_bwi3/outlist_day40_1_7000.rds")
+  dwd2 <- readRDS("data/dwd6123_bwi3/outlist_day40_7001_14000.rds")
+  dwd3 <- readRDS("data/dwd6123_bwi3/outlist_day40_14001_21000.rds")
+  dwd4 <- readRDS("data/dwd6123_bwi3/outlist_day40_21001_28000.rds")
+  dwd5 <- readRDS("data/dwd6123_bwi3/outlist_day40_28001_35000.rds")
+  dwd6 <- readRDS("data/dwd6123_bwi3/outlist_day40_35001_42000.rds")
+  dwd7 <- readRDS("data/dwd6123_bwi3/outlist_day40_42001_48503.rds")
   dwdall <- cbind(dwd1, dwd2, dwd3, dwd4, dwd5, dwd6, dwd7)
   
   weimean <- apply(
@@ -198,70 +198,48 @@ calculate_wmean_dwd <- function() {
 }
 
 
-
-read_ssp126 <- function() {
-  ssp126_gfdl <- get_data("data/ssp126_gfdl/","outlist_day40_")
-  ssp126_ipsl <- get_data("data/ssp126_ipsl/","outlist_day40_")
-  ssp126_mri <- get_data("data/ssp126_mri/","outlist_day40_")
-  ssp126_mpi <- get_data("data/ssp126_mpi/","outlist_day40_")
-  ssp126_uke <- get_data("data/ssp126_uke/","outlist_day40_")
+read_ssp_data <- function() {
+  models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
   
-  # make df with timeseries
-  ssp126_data <- data.frame(ssp126_gfdl, ssp126_ipsl, ssp126_mpi, ssp126_mri, ssp126_uke)
-  colnames(ssp126_data) <- c('gfdl', 'ipsl', 'mpi', 'mri', 'uke')
-  ssp126_data$maximum <- apply(ssp126_data, 1, max, na.rm=TRUE)
-  ssp126_data$minimum <- apply(ssp126_data, 1, min, na.rm=TRUE)
+  # SSP126
+  ssp126_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp126_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp126_data[[model]] <- data
+  }
   
-  return(ssp126_data)
+  # SSP245
+  ssp245_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp245_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp245_data[[model]] <- data
+  }
+  
+  # SSP370
+  ssp370_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp370_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp370_data[[model]] <- data
+  }
+  
+  # SSP585
+  ssp585_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    path <- paste0("data/ssp585_",model,"/")
+    data <- get_data(path, "outlist_day40_")
+    ssp585_data[[model]] <- data
+  }
+  
+  ssp_data <- list("ssp126"=ssp126_data, 
+                   "ssp245"=ssp245_data,
+                   "ssp370"=ssp370_data,
+                   "ssp585"=ssp585_data)
+  return(ssp_data)
 }
 
-read_ssp245 <- function() {
-  ssp245_gfdl <- get_data("data/ssp245_gfdl/","outlist_day40_")
-  ssp245_ipsl <- get_data("data/ssp245_ipsl/","outlist_day40_")
-  ssp245_mri <- get_data("data/ssp245_mri/","outlist_day40_")
-  ssp245_mpi <- get_data("data/ssp245_mpi/","outlist_day40_")
-  ssp245_uke <- get_data("data/ssp245_uke/","outlist_day40_")
-  
-  # make df with timeseries
-  ssp245_data <- data.frame(ssp245_gfdl, ssp245_ipsl, ssp245_mpi, ssp245_mri, ssp245_uke)
-  colnames(ssp245_data) <- c('gfdl', 'ipsl', 'mpi', 'mri', 'uke')
-  ssp245_data$maximum <- apply(ssp245_data, 1, max, na.rm=TRUE)
-  ssp245_data$minimum <- apply(ssp245_data, 1, min, na.rm=TRUE)
-  
-  return(ssp245_data)
-}
-  
-read_ssp370 <- function() {
-  ssp370_gfdl <- get_data("data/ssp370_gfdl/","outlist_day40_")
-  ssp370_ipsl <- get_data("data/ssp370_ipsl/","outlist_day40_")
-  ssp370_mri <- get_data("data/ssp370_mri/","outlist_day40_")
-  ssp370_mpi <- get_data("data/ssp370_mpi/","outlist_day40_")
-  ssp370_uke <- get_data("data/ssp370_uke/","outlist_day40_")
-  
-  # make df with timeseries
-  ssp370_data <- data.frame(ssp370_gfdl, ssp370_ipsl, ssp370_mpi, ssp370_mri, ssp370_uke)
-  colnames(ssp370_data) <- c('gfdl', 'ipsl', 'mpi', 'mri', 'uke')
-  ssp370_data$maximum <- apply(ssp370_data, 1, max, na.rm=TRUE)
-  ssp370_data$minimum <- apply(ssp370_data, 1, min, na.rm=TRUE)
-  
-  return(ssp370_data)
-}
-
-read_ssp585 <- function() {
-  ssp585_gfdl <- get_data("data/ssp585_gfdl/","outlist_day40_")
-  ssp585_ipsl <- get_data("data/ssp585_ipsl/","outlist_day40_")
-  ssp585_mri <- get_data("data/ssp585_mri/","outlist_day40_")
-  ssp585_mpi <- get_data("data/ssp585_mpi/","outlist_day40_")
-  ssp585_uke <- get_data("data/ssp585_uke/","outlist_day40_")
-  
-  # make df with timeseries
-  ssp585_data <- data.frame(ssp585_gfdl, ssp585_ipsl, ssp585_mpi, ssp585_mri, ssp585_uke)
-  colnames(ssp585_data) <- c('gfdl', 'ipsl', 'mpi', 'mri', 'uke')
-  ssp585_data$maximum <- apply(ssp585_data, 1, max, na.rm=TRUE)
-  ssp585_data$minimum <- apply(ssp585_data, 1, min, na.rm=TRUE)
-  
-  return(ssp585_data)
-}
 
 read_hist <- function() {
   hist_gfdl <- get_data("data/hist_gfdl/","outlist_day40_")
@@ -279,4 +257,17 @@ read_hist <- function() {
   return(hist_data)
 }
 
-
+make_new_wscenday <- function(hist_data, ssp_data) {
+  
+  all_data <- hist_data[,1:5]
+  nr_of_nans <- length(hist_data[[1]])-length(ssp_data[[1]][[1]])
+  
+  extension <- rep(NA,nr_of_nans)
+  
+  for (i in seq(1, length(ssp_data))) {
+    ssp_data_long <- lapply(ssp_data[[i]], c, extension)
+    all_data <- cbind(all_data,ssp_data_long)
+  }
+  
+  return(t(all_data))
+}
