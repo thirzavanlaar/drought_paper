@@ -58,6 +58,7 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   maxallcf <- apply(do.call(cbind, cf), 1, max)
   minallcf <- apply(do.call(cbind, cf), 1, min)
 
+  rp_maxevent <- dwd[round(maxlevel)]
   rp_maxeventobs <- obs[['all']][round(maxlevelobs)]
   rp_maxeventcf <- cf[['all']][round(maxlevelcf)]
   
@@ -85,12 +86,22 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   lines(dwd, return_levels, lwd = 2)
   lines(cf[['all']], return_levels, col = cols[2], lwd = 2)
   lines(obs[['all']], return_levels, col = cols[1], lwd = 2)
-  abline(h = maxlevelobs, lwd = 1, lty = 3)
-  abline(v = rp_maxeventobs, lwd = 1, lty = 3)
-  abline(h = maxlevelcf, lwd = 1, lty = 3)
-  abline(v = rp_maxeventcf, lwd = 1, lty = 3)
-  points(rp_maxeventobs, maxlevelobs, pch = 16)
-  points(rp_maxeventcf, maxlevelcf, pch = 16)
+  abline(h = maxlevel, lwd = 1, lty = 3)
+  abline(v = rp_maxevent, lwd = 1, lty = 3)
+  # points on horizontal return level line
+  points(cf[['all']][maxlevel], return_levels[maxlevel], pch = 16)
+  points(obs[['all']][maxlevel], return_levels[maxlevel], pch = 16)
+  #print(paste0("cf return period for 149 days return level: ", cf[['all']][maxlevel]))
+  #print(paste0("obs return period for 149 days return level: ", obs[['all']][maxlevel]))
+  
+  # points on vertical return period line
+  rl_obs_maxevent <- which(abs(obs[['all']] - rp_maxevent) == min(abs(obs[['all']] - rp_maxevent)))
+  rl_cf_maxevent <- which(abs(cf[['all']] - rp_maxevent) == min(abs(cf[['all']] - rp_maxevent)))
+  points(rp_maxevent, rl_obs_maxevent, pch = 16)
+  points(rp_maxevent, rl_cf_maxevent, pch = 16)
+  #print(paste0("cf return level for 160 years return period: ", rl_cf_maxevent))
+  #print(paste0("obs return level for 160 years return period: ", rl_obs_maxevent))
+  
   # text(280, 158, "2018", col = "navyblue", pos = 2, cex = 0.8)
   # text(870, 140, "2018", col = "red3", pos = 2, cex = 0.8)
   # text(250, 140, delta18, pos = 4, cex = 0.8)
