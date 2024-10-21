@@ -7,10 +7,24 @@
 library(targets)
 library(tarchetypes) # Load other packages as needed.
 
+#library(Kendall)
+#library(gridGraphics)
+#library(reshape2)
+#library(stringr)
+
+
 # Set target options:
 tar_option_set(
   # Packages that your targets need for their tasks.
-  packages = c("tibble", "fitdistrplus", "tidyverse", "RColorBrewer", "dplyr")
+  packages = c("tibble", 
+               "fitdistrplus", 
+               "tidyverse", 
+               "RColorBrewer", 
+               "caTools",
+               "terra",
+               "dplyr",
+               "plyr",
+               "sf")
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
@@ -49,10 +63,16 @@ tar_option_set(
 tar_source("R/data_preprocessing.R")
 tar_source("R/distribution_comparison.R")
 tar_source("R/historical_return_periods.R")
+tar_source("R/preprocessing_maps.R")
+tar_source("R/create_map.R")
+tar_source("R/panels_figure1.R")
 tar_source("R/create_tables.R")
 
 # Target list.
 tar_plan(
+  ##################
+  ### Figure 2/3 ###
+  ##################
   # Calculate daily weighted means of Germany-wide data.
   cf_weighted_mean = calculate_wmean_counterfactuals(),
   obs_weighted_mean = calculate_wmean_observed(),
@@ -130,6 +150,40 @@ tar_plan(
                max_events=max_events,
                filename='_targets/user/figures/scenario_return_periods.png')
     ),
+
+  ################
+  ### Figure 1 ###
+  ################
+  # Add min and max to timeseries and compute attribution
+  obs_min_max = add_min_max(obs_weighted_mean),
+  cf_min_max = add_min_max(cf_weighted_mean),
+  attribution_weighted_mean = calculate_wmean_attribution(obs_min_max, cf_min_max),
+  save_data_fig1 = write_to_rds(obs_min_max, cf_min_max, dwd_weighted_mean, attribution_weighted_mean),
+  # Create dataframes for maps
+  input_map_dwd = create_map_dwd(),
+  input_map_obsclim = create_map_obsclim(),
+  input_map_counterclim = create_map_counterclim(),
+  input_map_attribution = create_map_attribution(input_map_obsclim, input_map_counterclim),
+  # Create maps out of dataframes
+  b3_ecke_raum = calculate_b3_ecke_raum(),
+  tar_target(map_dwd,
+             create_map_object(
+               input_data=input_map_dwd,
+               b3_ecke_raum=b3_ecke_raum,
+               var_to_merge="traeck",
+               var_out="mean_Dpaw40", 
+               store_data=TRUE, 
+               filename="plot_input/map_dwd.rds")),
+  tar_target(map_attribution,
+             create_map_object(
+               input_data=input_map_attribution,
+               b3_ecke_raum=b3_ecke_raum,
+               var_to_merge="names",
+               var_out="diff",
+               store_data=TRUE, 
+               filename="plot_input/map_attribution.rds")),
+  # now run Plot_fig1.R separately
+
   # Generate input for table 1
   ssp_data_short = make_ssp_short(ssp_data),
   hist_short = make_hist_short(hist_data),

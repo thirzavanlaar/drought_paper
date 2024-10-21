@@ -10,12 +10,8 @@ rm(list = ls())
 
 library(terra)
 library(ggplot2)
-library(plyr)
-library(dplyr)
-library(reshape2)
-library(stringr)
-library(tidyterra)
 library(RColorBrewer)
+library(sf)
 
 #------------------------------#
 #### parameters and vectors ####
@@ -54,67 +50,80 @@ m=1
 obsclim_data <- list()
 
 for (m in 1:length(models)) {
-  obsclim_list <- list.files(paste0("C:/Users/maxto/Desktop/Hiwi-Arbeit/drought/data/Dpaw40/obsclim/", models[m]), full.names =TRUE)
+  m<-1
+  obsclim_list <- list.files(paste0("../data/obsclim", models[m]), full.names =TRUE)
   obsclim_list <- str_sort(obsclim_list, numeric = TRUE)
 
-files.list <- list()
-for (i in 1:length(obsclim_list)) {
-  raw <- readRDS(obsclim_list[i])
-  raw <- as.data.frame(raw)
-  raw <- raw[118,]
-  colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
-  raw <- t(raw)
-  raw <- data.frame(names = row.names(raw), raw)
-  files.list[[i]] <-raw
+  files.list <- list()
+  for (i in 1:length(obsclim_list)) {
+    raw <- as.data.frame(readRDS(obsclim_list[i]))
+    subset_raw <- raw[115:119,] # to get average over 2015-2019
+    raw <- as.data.frame(colMeans(subset_raw[sapply(subset_raw, is.numeric)]))
+    raw <- t(raw)
+    colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
+    raw <- t(raw)
+    raw <- data.frame(names = row.names(raw), raw)
+    colnames(raw) <- c("names", "X118")
+    files.list[[i]] <-raw
+  }
+
+  files.list <- ldply(files.list)
+  files.list$model <- models[m]
+  obsclim_data[[m]] <- files.list
 }
-
-files.list <- ldply(files.list)
-
-files.list$model <- models[m]
-
-obsclim_data[[m]] <- files.list
-}
-
+###################3
+# testing
+  
+  # original
+  #raw <- readRDS(obsclim_list[i])
+  #raw1 <- as.data.frame(raw)
+  #raw2 <- raw1[118,]
+  #subset_raw <- raw[118]
+  #raw <- colMeans(subset_raw[sapply(subset_raw, is.numeric)]) # average over 2015-2019
+  #colnames(raw2) <- seq(1+7000*(i-1),length(raw2)+7000*(i-1),1)
+  #raw3 <- t(raw2)
+  #raw4 <- data.frame(names = row.names(raw3), raw3)
+  #files.list[[i]] <-raw4
+  
+  
+  
+  
+######################  
+  
 obsclim_data <- ldply(obsclim_data)
-
 obsclim_mean <- obsclim_data %>% 
   group_by(names) %>% 
-  summarise(mean_Dpaw = mean(X118, na.rm = TRUE))
+  dplyr::summarise(mean_Dpaw = mean(X118, na.rm = TRUE))
 
 
 #counterclim
 
 counterclim_data <- list()
-
 for (m in 1:length(models)) {
-  counterclim_list <- list.files(paste0("C:/Users/maxto/Desktop/Hiwi-Arbeit/drought/data/Dpaw40/counterclim/", models[m]), full.names =TRUE)
+  counterclim_list <- list.files(paste0("../data/counterclim", models[m]), full.names =TRUE)
   counterclim_list <- str_sort(counterclim_list, numeric = TRUE)
-  
   files.list <- list()
   for (i in 1:length(counterclim_list)) {
-    raw <- readRDS(counterclim_list[i])
-    raw <- as.data.frame(raw)
-    raw <- raw[118,]
+    raw <- as.data.frame(readRDS(counterclim_list[i]))
+    subset_raw <- raw[115:119,] # to get average over 2015-2019
+    raw <- as.data.frame(colMeans(subset_raw[sapply(subset_raw, is.numeric)]))
+    raw <- t(raw)
     colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
     raw <- t(raw)
     raw <- data.frame(names = row.names(raw), raw)
+    colnames(raw) <- c("names", "X118")
     files.list[[i]] <-raw
   }
   
   files.list <- ldply(files.list)
-  
   files.list$model <- models[m]
-  
   counterclim_data[[m]] <- files.list
 }
 
 counterclim_data <- ldply(counterclim_data)
-
 counterclim_mean <- counterclim_data %>% 
   group_by(names) %>% 
-  summarise(mean_Dpaw = mean(X118, na.rm = TRUE))
-
-
+  dplyr::summarise(mean_Dpaw = mean(X118, na.rm = TRUE))
 
 obscount_data <- merge(obsclim_mean, counterclim_mean, by = "names")
 colnames(obscount_data) <- c("names", 'obsclim','countclim')
@@ -123,9 +132,9 @@ obscount_data$diff <- obscount_data$obsclim - obscount_data$countclim
 # import map of Germany and merge data #
 #--------------------------------------#
 
-shp_growth_area <- vect("C:/Users/maxto/Desktop/Hiwi-Arbeit/drought/data/input_data/wuchsgebiete_shp/wuchsgebiete_2011.shp")
-repha <- read.csv("C:/Users/maxto/Desktop/Hiwi-Arbeit/drought/data/input_data/repha_new.csv")
-b3_ecke_raum <- read.csv("C:/Users/maxto/Desktop/Hiwi-Arbeit/drought/data/input_data/b3_ecke_raum.csv") #data from NFI 
+shp_growth_area <- raster::shapefile("data/wgwb_wuchsbezirke_2011.shp")
+repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+b3_ecke_raum <- read.csv("figures_recreation_max/data/input_data/b3_ecke_raum.csv") #data from NFI 
 
 #merge repha and data 
 df <- merge(obscount_data, repha, by.x = "names", by.y = "standid_bwi", all.x = TRUE)
@@ -145,15 +154,16 @@ df <- df %>%
   group_by(Wb) %>%
   summarize(diff = weighted.mean(diff, repha, na.rm = TRUE))
 
-shp_growth_area <- merge(shp_growth_area, df, by.x = "wg_bu", by.y = "Wb") 
-
+shp_growth_area_merged <- merge(shp_growth_area, df, by.x = "wg_bu", by.y = "Wb") 
+shp_growth_area_mergeddata <- sf::st_as_sf(shp_growth_area_merged)
 #----------------#
 #### plotting ####
 #----------------#
 colours_for_plot <- c("#FAFAFA", "#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
 
-ggplot(data = shp_growth_area)+
-geom_spatvector(aes(fill = diff), key_glyph = "polygon3")+ 
+
+ggplot(data = shp_growth_area_mergeddata)+
+geom_sf(aes(fill = diff), key_glyph = "polygon3")+ 
   scale_fill_stepsn(colours = colours_for_plot,
                     limits = c(-1, 40), 
                     n.breaks = 8, 
