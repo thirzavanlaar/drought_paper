@@ -26,13 +26,13 @@ calculate_wmean_counterfactuals <- function() {
   
   # loading weighted trota days (number days below 40% NFK)
   # 4 counterfactuals
-  cf1 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_1_7000.rds")
-  cf2 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_7001_14000.rds")
-  cf3 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_14001_21000.rds")
-  cf4 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_21001_28000.rds")
-  cf5 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_28001_35000.rds")
-  cf6 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_35001_42000.rds")
-  cf7 <- readRDS("data/counterclim20CRv3-ERA5/outlist_day40_42001_48503.rds")
+  cf1 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_1_7000.rds")
+  cf2 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_7001_14000.rds")
+  cf3 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_14001_21000.rds")
+  cf4 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_21001_28000.rds")
+  cf5 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_28001_35000.rds")
+  cf6 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_35001_42000.rds")
+  cf7 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_42001_48503.rds")
   cfall <- cbind(cf1, cf2, cf3, cf4, cf5, cf6, cf7)
   
   cfallweimean <- apply(
@@ -86,17 +86,18 @@ calculate_wmean_counterfactuals <- function() {
     1,
     sum,
     na.rm = T) / sum(simdat$repha)
-  
+ 
   cfweimean <- data.frame(
     era5 = cfallweimean,
-    CRv3_W5E5 = c(cfweimeanCRv3_W5E5, NA, NA),
-    CRv3 = c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA),
-    GSWP3_W5E5 = c(cfweimeanGSWP3_W5E5, NA, NA)
+    CRv3_W5E5 = c(cfweimeanCRv3_W5E5, NA, NA, NA, NA),
+    CRv3 = c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA, NA, NA),
+    GSWP3_W5E5 = c(cfweimeanGSWP3_W5E5, NA, NA, NA, NA)
   )
   
   return (cfweimean)
   
 }
+
 
 calculate_wmean_observed <- function() {
   
@@ -104,13 +105,13 @@ calculate_wmean_observed <- function() {
   simdat <- simdat[order(simdat$id2), ]
   
   # 4 obsclim
-  obs1 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_1_7000.rds")
-  obs2 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_7001_14000.rds")
-  obs3 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_14001_21000.rds")
-  obs4 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_21001_28000.rds")
-  obs5 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_28001_35000.rds")
-  obs6 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_35001_42000.rds")
-  obs7 <- readRDS("data/obsclim20CRv3-ERA5/outlist_day40_42001_48503.rds")
+  obs1 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_1_7000.rds")
+  obs2 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_7001_14000.rds")
+  obs3 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_14001_21000.rds")
+  obs4 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_21001_28000.rds")
+  obs5 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_28001_35000.rds")
+  obs6 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_35001_42000.rds")
+  obs7 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_42001_48503.rds")
   obsall <- cbind(obs1, obs2, obs3, obs4, obs5, obs6, obs7)
   obsallweimean <- apply(
     obsall * matrix(rep(simdat$repha, length(obsall[, 1])),
@@ -166,13 +167,12 @@ calculate_wmean_observed <- function() {
   
   obsweimean <- data.frame(
     era5 = obsallweimean,
-    CRv3_W5E5 = c(obsweimeanCRv3_W5E5, NA, NA),
-    CRv3 = c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA),
-    GSWP3_W5E5 = c(obsweimeanGSWP3_W5E5, NA, NA)
+    CRv3_W5E5 = c(obsweimeanCRv3_W5E5, NA, NA, NA, NA),
+    CRv3 = c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA, NA, NA),
+    GSWP3_W5E5 = c(obsweimeanGSWP3_W5E5, NA, NA, NA, NA)
   )
   
   return (obsweimean)
-  
 }
 
 calculate_wmean_dwd <- function() {
@@ -203,6 +203,33 @@ calculate_wmean_dwd <- function() {
   
 }
 
+calculate_wmean_attribution <- function(obsweimean, cfweimean) {
+  attribution_wmean <- obsweimean - cfweimean
+  attribution_wmean <- subset(attribution_wmean, select = -c(maximum, minimum))
+  attribution_wmean$maximum <- apply(attribution_wmean, 1, max, na.rm=TRUE)
+  attribution_wmean$minimum <- apply(attribution_wmean, 1, min, na.rm=TRUE)
+  attribution_wmean$avg <- apply(attribution_wmean, 1, mean, na.rm=TRUE)
+  
+  attribution_wmean$max_runmean <- runmean(attribution_wmean$maximum, 5)
+  attribution_wmean$min_runmean <- runmean(attribution_wmean$minimum, 5)
+  attribution_wmean$runmean <- runmean(attribution_wmean$avg, 5)
+  
+  return(attribution_wmean) 
+}
+
+add_min_max <- function(dataset) {
+  dataset$maximum <- apply(dataset, 1, max, na.rm=TRUE)
+  dataset$minimum <- apply(dataset, 1, min, na.rm=TRUE)
+  
+  return(dataset)
+}
+
+write_to_rds <- function(obs, cf, dwd, attribution) {
+  saveRDS(obs, "plot_input/obs_min_max.rds")
+  saveRDS(cf, "plot_input/cf_min_max.rds")
+  saveRDS(dwd, "plot_input/dwd_weighted_mean.rds")
+  saveRDS(attribution, "plot_input/attribution_weighted_mean.rds")
+}
 
 read_ssp_data <- function() {
   models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
