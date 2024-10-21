@@ -1,9 +1,7 @@
 rm(list=ls())
 #setwd("/home/thirza/Documents/Waldspektrum/drought_paper/drought_paper/figures_timeseries")
-simdat<-read.table("../climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
-simdat<-simdat[order(simdat$id2),]
-
-str(simdat)
+simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
+simdat <- simdat[order(simdat$id2), ]
 
 library(Kendall)
 library(RColorBrewer)
@@ -191,9 +189,9 @@ attribution_data$maximum <- apply(attribution_data, 1, max, na.rm=TRUE)
 attribution_data$minimum <- apply(attribution_data, 1, min, na.rm=TRUE)
 attribution_data$avg <- apply(attribution_data, 1, mean, na.rm=TRUE)
 
-attribution_data$max_runmean <- runmean(attribution_data$maximum, 10)
-attribution_data$min_runmean <- runmean(attribution_data$minimum, 10)
-attribution_data$runmean <- runmean(attribution_data$avg, 10)
+attribution_data$max_runmean <- runmean(attribution_data$maximum, 5)
+attribution_data$min_runmean <- runmean(attribution_data$minimum, 5)
+attribution_data$runmean <- runmean(attribution_data$avg, 5)
 
 
 #write.table(obsclim_data, "obsclim.txt", quote=FALSE, row.names = FALSE, sep=",")
@@ -360,7 +358,6 @@ legend(1900,30,c("range obsclim-counterclim","10-year running mean","annual mean
        col=c(col2alpha(mycols['green'], 0.5),"black","grey50"),lty=c(NA,2,1),lwd = c(NA,2,2),bty="n",pt.cex = 2,cex=0.8)
 
 dev.off()
-
 
 
 
