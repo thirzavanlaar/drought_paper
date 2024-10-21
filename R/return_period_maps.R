@@ -12,7 +12,7 @@ compute_data_for_map_hist <- function() {
   
   # Apply gamma distribution to every plot -> try to call function from historical_return_periods.R
   
-  # Select the return period for return level of 2018
+  # Select the return period for return level of 2018 -> return_periods[149]
   
   
 }
