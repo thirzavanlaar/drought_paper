@@ -1,4 +1,32 @@
 
+calculate_return_periods_map <- function(dataset) {
+  
+  did_not_work <- 0
+  
+  return_levels <- seq(1, 365)
+  
+  return_periods <- list()
+  for (name in colnames(dataset)) {
+    fit_params <- try(fitdist(as.vector(na.omit(dataset[[name]])), 'gamma', start=list(shape=2, rate=0.05)))
+    if (class(fit_params)!="try-error") {
+      fit_params <- fitdist(as.vector(na.omit(dataset[[name]])), 'gamma', start=list(shape=2, rate=0.05))
+      return_periods[[name]] <-
+        1 / (1 - pgamma(return_levels,
+                        shape=fit_params$estimate[['shape']],
+                        rate=fit_params$estimate[['rate']]))
+    } else {
+      did_not_work <- did_not_work + 1
+      return_periods[[name]] <- NA
+    }
+    
+  }
+  
+  print(paste0('nr of plots for which it didnt work: ', did_not_work))
+  
+  return(return_periods)
+}
+    
+    
 
 calculate_return_periods <- function(dataset) {
   

@@ -214,6 +214,7 @@ tar_plan(
   #################
   ### Figure 4 ####
   #################
+  map_hist = compute_data_for_map_hist()
 )
 
 
