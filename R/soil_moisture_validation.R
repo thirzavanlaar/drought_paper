@@ -1,0 +1,229 @@
+# Transfer the code from Correlation_maps.R into here
+#Attribution of historical forest drought impacts to climate change
+#To attribute the impacts of historical droughts on forests to climate change,
+#we first tested whether the soil moisture dynamics of the process-based forest model
+#4C represent observational data from remote sensing products over the period 2003-2020 
+#(Methods text 1). The model evaluation shows a high correlation between the simulated soil 
+#moisture dynamics and those obtained from the SoMo-ml data set at daily and annual scale (Figure SOM1).
+#Additional tests with the GRACE data show much less correlation with both 4C and SoMo-ml because XXX. 
+#Yet all three datasets point towards the same trends regarding the most pronounced drought years in 
+#2003 and 2018 providing confidence that the 4C model can capture the extreme soil moisture dynamics 
+#as observed from space and measured at site-level. All three datasets differ in their spatial pattern 
+#of soil moisture in the extreme year 2018 but patterns of 4C and SoMo-ml match well in the south and 
+#GRACE and SoMo-ml in the northwest. The spatial correlations between the three datasets are also very
+#heterogeneous (Figure SOM2), but the R² values between 4C and SoMo-ml are much higher than between 
+#GRACE and 4C or SoMo-ml. Overall, the evaluation shows that the simulated soil moisture dynamics 
+#match the SoMo-ml dataset  much better than GRACE while SoMo-ml and GRACE also differ. Because 
+#SoMo-ml is considered more advanced and robust for assessing soil moisture dynamics (REF), the f
+#indings of these model evaluation tests provide confidence that the soil moisture dynamics of the 
+#4C model also capture the extreme conditions of recent droughts which is required to use the model 
+#in a reliable way for climate change impact attribution.
+
+dis <- function(loc1,loc2) {
+  round(6371.11*acos(sin(loc1[2]*3.14159/180)*sin(loc2[2]*3.14159/180)+cos(loc2[2]*3.14159/180)*cos(loc1[2]*3.14159/180)*cos(abs(loc1[1]*3.14159/180-loc2[1]*3.14159/180))),2)
+}
+
+get_gerpoly <- function() {
+  gerpoly<-vect("../shape_germany/de.shp")
+  gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
+  #plot(gerpolyWGS)
+  return(gerpoly)
+}
+
+
+
+findall_4c_somo <- function(scell){
+  loc1<-c(climsoil$lon[scell],climsoil$lat[scell])
+  check<-mapply(function(x,y){
+    return(dis(loc1,c(x,y)))},
+    somolonlat[,1],somolonlat[,2])
+  out<-order(check)[1]
+  return(out)
+}
+
+findall_4c_grace <- function(scell){
+  loc1<-c(climsoil$lon[scell],climsoil$lat[scell])
+  check<-mapply(function(x,y){
+    return(dis(loc1,c(x,y)))},
+    gracelonlat[,1],gracelonlat[,2])
+  out<-order(check)[1]
+  return(out)
+}
+
+findall_somo_grace<-function(scell){
+  loc1<-c(somolonlat[,1][scell],somolonlat[,2][scell])
+  check<-mapply(function(x,y){
+    return(dis(loc1,c(x,y)))},
+    gracelonlat[,1],gracelonlat[,2])
+  out<-order(check)[1]
+  return(out)
+}
+
+
+read_somo <- function() {
+  #daily soil moisture (0-10, 10-30, and 30-50 cm depths)
+  somo_l1<-readRDS("soildata/test_layer1_ger.rds")
+  somo_l2<-readRDS("soildata/test_layer2_ger.rds")
+  somo_l3<-readRDS("soildata/test_layer3_ger.rds")
+  
+  # mean somo
+  somo.mm<-apply(somo_l1,c(1,2),mean,na.rm=T)*100+apply(somo_l2,c(1,2),mean,na.rm=T)*200+apply(somo_l3,c(1,2),mean,na.rm=T)*200
+  somomm.ts<-integer()
+  for (i in seq(along=somo.mm[,1])){
+    somomm.ts<-c(somomm.ts,round(somo.mm[i,which(!is.na(somo.mm[i,]))],digits = 0))
+  } 
+  zsomo <- (somomm.ts-mean(somomm.ts))/sd(somomm.ts)
+  
+  
+  return(zsomo)
+}
+
+more_somo <- function() {
+  # Also the following?
+  inputDir<-"soildata/layer2/"     # input path
+  lf<-list.files(inputDir)
+  ncdf_file_1<-nc_open(paste0(inputDir,lf[1]))
+  
+  
+  # This is only 2018?
+  year18somo<-seq(from=as.Date("2018/01/01"),to=as.Date("2018/12/31"),by="day") # this is not used?
+  summer18<-seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
+  indsomo<-which(year18somo %in% summer18)
+  somomap<-apply(somo_l1[16,indsomo,,],c(2,3),mean,na.rm=T)*100+apply(somo_l2[16,indsomo,,],c(2,3),mean,na.rm=T)*200+apply(somo_l3[16,indsomo,,],c(2,3),mean,na.rm=T)*200
+  
+  # get longitude and latitude
+  lon <- ncvar_get(ncdf_file_1,"lon")
+  nlon <- dim(lon)#nrows
+  lat <- ncvar_get(ncdf_file_1,"lat")
+  nlat <- dim(lat)#ncols
+  print(c(nlon,nlat))
+  indlon<-which(lon>5.75 & lon<15.25)
+  indlat<-which(lat>47.25 & lat<55.25)
+  lonGsomo<-lon[indlon]
+  latGsomo<-lat[indlat]
+  nc_close(ncdf_file_1)
+  rm(ncdf_file_1)
+  
+  x.somo <- rast(nrow=length(latGsomo), ncol=length(lonGsomo), xmin=min(lonGsomo),
+                 xmax=max(lonGsomo),
+                 ymin=min(latGsomo),
+                 ymax=max(latGsomo))
+  
+  testmask<-rasterize(gerpolyWGS,x.somo)
+  
+  values(x.somo) <- t(somomap)
+  
+  zv.rastsomo<-(values(x.somo)-mean(values(x.somo),na.rm=T))/sd(values(x.somo),na.rm=T)
+  copysomo<-x.somo
+  values(copysomo)<-zv.rastsomo
+  
+}
+
+get_climsoil <- function() {
+  climsoil<-read.table("../climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
+  climsoil<-climsoil[order(climsoil$id2),]
+  return(climsoil)
+}
+
+
+read_4c_soilmoisture <- function(climsoil) {
+  #4c
+  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020.rds")
+  c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020.rds")
+  c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020.rds")
+  c4.mm4<-readRDS("soildata/ergeb4c_4_2003_2020.rds")
+  c4.mm5<-readRDS("soildata/ergeb4c_5_2003_2020.rds")
+  c4.mm6<-readRDS("soildata/ergeb4c_6_2003_2020.rds")
+  c4.mm7<-readRDS("soildata/ergeb4c_7_2003_2020.rds")
+  indexlist<-list(seq(1,7000),seq(7001,14000),seq(14001,21000),seq(21001,28000),seq(28001,35000),seq(35001,42000),seq(42001,48503))
+  c4all<-rbind(c4.mm1,c4.mm2,c4.mm3,c4.mm4,c4.mm5,c4.mm6,c4.mm7)
+  #rm(c4.mm1, c4.mm2, c4.mm3, c4.mm4, c4.mm5, c4.mm6, c4.mm7)
+  
+  c4mean.mm1<-apply(c4.mm1*climsoil$repha[indexlist[[1]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[1]]])
+  c4mean.mm2<-apply(c4.mm2*climsoil$repha[indexlist[[2]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[2]]])
+  c4mean.mm3<-apply(c4.mm3*climsoil$repha[indexlist[[3]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[3]]])
+  c4mean.mm4<-apply(c4.mm4*climsoil$repha[indexlist[[4]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[4]]])
+  c4mean.mm5<-apply(c4.mm5*climsoil$repha[indexlist[[5]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[5]]])
+  c4mean.mm6<-apply(c4.mm6*climsoil$repha[indexlist[[6]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[6]]])
+  c4mean.mm7<-apply(c4.mm7*climsoil$repha[indexlist[[7]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[7]]])
+  c4mean.mm<-apply(rbind(c4mean.mm1,c4mean.mm2,c4mean.mm3,c4mean.mm4,c4mean.mm5,c4mean.mm6,c4mean.mm7),2,mean,na.rm=T)
+  
+  z4c <- (c4mean.mm-mean(c4mean.mm))/sd(c4mean.mm)
+  return(z4c)
+}
+
+
+read_grace <- function() {
+  ## Lade GRACE Zeitserien
+  perc.grace<-readRDS("soildata/grace_2003_2020_GER.rds") # where does this one come from!?!?
+  
+  mean.pgrace <- apply(perc.grace,c(1),mean,na.rm=T)
+  zgrace <- (mean.pgrace-mean(mean.pgrace))/sd(mean.pgrace) 
+
+  
+  return(zgrace)
+}
+
+
+date_axes_grace <- function() {
+  lf<-list.files("soildata/grace_data")
+  lf<-grep("GRACEDADM",lf,value = T)
+  dates<-substr(lf,26,33)
+  
+  
+  dv.grace<-as.Date(dates,"%Y%m%d")
+  year.grace<-as.integer(substr(dates,1,4))
+  month.grace<-as.integer(substr(dates,5,6))
+  day.grace<-as.integer(substr(dates,7,8))
+  
+  datvek<-seq(from=as.Date("2003/01/01"),to=as.Date("2020/12/31"),by="day")
+  mvec <-  as.integer(sapply(strsplit(as.character(datvek),"-"),function(x){return(x[[2]])}))
+  yvec <-  as.integer(sapply(strsplit(as.character(datvek),"-"),function(x){return(x[[1]])}))
+  
+  return(list(yvec, year.grace, datvek, dv.grace))
+}
+
+
+plot_yearly_zmin <- function(zgrace, z4c, zsomo, yvec, year.grace) {
+  zgra.min<-tapply(zgrace,year.grace,min,na.rm=T)
+  z4c.min<-tapply(z4c,yvec,min,na.rm=T)
+  zsomo.min<-tapply(zsomo,yvec,min,na.rm=T)
+  
+  
+  zmin_yearly <- cbind(zgra.min, z4c.min, zsomo.min)
+  
+  saveRDS(zmin_yearly, "plot_input/zmin_yearly.rds")
+}
+
+plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek, dv.grace) {
+
+  zgrace2 <- rep(NA,length(datvek))
+  zgrace2[datvek %in% dv.grace] <- zgrace
+  
+  vglday <- data.frame(GRACE=zgrace2,SoMo.ml=zsomo, "4C"=z4c)
+
+  saveRDS(vglday, "plot_input/zmin_daily.rds")
+}
+
+
+
+
+more_grace <- function() {
+  lonlat_grace<-readRDS("soildata/lonlat_europe.rds")
+  lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
+  latGRACE<-which(lonlat_grace$lat <55.25 & lonlat_grace$lat>47.25)
+  length(lonGRACE)
+  length(latGRACE)
+  
+  x.grace <- rast(nrow=length(latGRACE), ncol=length(lonGRACE), xmin=min(lonlat_grace$lon[lonGRACE]),
+                  xmax=max(lonlat_grace$lon[lonGRACE]),
+                  ymin=min(lonlat_grace$lat[latGRACE]),
+                  ymax=max(lonlat_grace$lat[latGRACE]))
+  testmask2<-rasterize(gerpolyWGS,x.grace)
+  
+  copygrace<-x.grace
+  values(copygrace)<-NA
+  values(copygrace)[!is.na(values(testmask2))]<-values(x.grace)[!is.na(values(testmask2))]
+}
+
+

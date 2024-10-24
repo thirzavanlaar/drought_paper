@@ -67,6 +67,7 @@ tar_source("R/preprocessing_maps.R")
 tar_source("R/create_map.R")
 tar_source("R/panels_figure1.R")
 tar_source("R/create_tables.R")
+tar_source("R/soil_moisture_validation.R")
 
 # Target list.
 tar_plan(
@@ -181,7 +182,7 @@ tar_plan(
                var_to_merge="names",
                var_out="diff",
                store_data=TRUE, 
-               filename="plot_input/map_attribution.rds")),
+               filename="plot_input/map_attribution.rds")), #TODO remove filename as input?
   # now run Plot_fig1.R separately
 
   # Generate input for table 1
@@ -210,6 +211,22 @@ tar_plan(
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
   ), rp_dwd_max),
+  
+  
+  ################################
+  ### Soil moisture validation ###
+  ################################
+  # Put in separate pipeline later?
+  climsoil = get_climsoil(),
+  
+  zgrace = read_grace(),
+  zsomo = read_somo(),
+  z4c = read_4c_soilmoisture(climsoil),
+  date_axes = date_axes_grace(),
+  plot_yearly = plot_yearly_zmin(zgrace, z4c, zsomo, date_axes[[1]], date_axes[[2]]),
+  plot_daily = plot_daily_zmin(zgrace, zsomo, z4c, date_axes[[3]], date_axes[[4]]),
+  
+  
 )
 
 
