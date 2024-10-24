@@ -204,9 +204,10 @@ calculate_wmean_attribution <- function(obsweimean, cfweimean) {
   attribution_wmean$minimum <- apply(attribution_wmean, 1, min, na.rm=TRUE)
   attribution_wmean$avg <- apply(attribution_wmean, 1, mean, na.rm=TRUE)
   
-  attribution_wmean$max_runmean <- runmean(attribution_wmean$maximum, 5)
-  attribution_wmean$min_runmean <- runmean(attribution_wmean$minimum, 5)
-  attribution_wmean$runmean <- runmean(attribution_wmean$avg, 5)
+  attribution_wmean$max_runmean <- runmean(attribution_wmean$maximum, 5, align='right')
+  attribution_wmean$min_runmean <- runmean(attribution_wmean$minimum, 5, align='right')
+  attribution_wmean$runmean <- runmean(attribution_wmean$avg, 5, align='right')
+  attribution_wmean$runmean_era5 <- runmean(attribution_wmean$era5, 5, align='right')
   
   return(attribution_wmean) 
 }
