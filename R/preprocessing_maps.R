@@ -24,8 +24,8 @@ create_map_dwd <- function() {
 
 
 create_map_obsclim <- function() {
-  models <- c("20CRv3", "20CRv3-ERA5", "20CRv3-W5E5", "GSWP3-W5E5")
-  #models <- c("20CRv3-ERA5", "20CRv3-W5E5", "GSWP3-W5E5")
+  #models <- c("20CRv3", "20CRv3-ERA5", "20CRv3-W5E5", "GSWP3-W5E5")
+  models <- c("20CRv3-ERA5_2023")
   
   
   #obsclim 
@@ -33,14 +33,14 @@ create_map_obsclim <- function() {
   
   for (m in 1:length(models)) {
     
-    obsclim_list <- list.files(paste0("../data/obsclim", models[m]), full.names =TRUE)
+    obsclim_list <- list.files(paste0("data/obsclim", models[m]), full.names =TRUE)
     obsclim_list <- str_sort(obsclim_list, numeric = TRUE)
     
     files.list <- list()
     
     for (i in 1:length(obsclim_list)) {
       raw <- as.data.frame(readRDS(obsclim_list[i]))
-      subset_raw <- raw[115:119,] # to get average over 2015-2019
+      subset_raw <- raw[118:122,] # to get average over 2015-2019
       subset_raw_num <- subset_raw[sapply(subset_raw, is.numeric)]
       raw <- as.data.frame(colMeans(subset_raw_num, na.rm=TRUE))
       raw <- t(raw)
@@ -65,15 +65,17 @@ create_map_obsclim <- function() {
 
 
 create_map_counterclim <- function() {
-  models <- c("20CRv3", "20CRv3-ERA5", "20CRv3-W5E5", "GSWP3-W5E5")
+  #models <- c("20CRv3", "20CRv3-ERA5", "20CRv3-W5E5", "GSWP3-W5E5")
+  models <- c("20CRv3-ERA5_2023")
   counterclim_data <- list()
   for (m in 1:length(models)) {
-    counterclim_list <- list.files(paste0("../data/counterclim", models[m]), full.names =TRUE)
+    counterclim_list <- list.files(paste0("data/counterclim", models[m]), full.names =TRUE)
     counterclim_list <- str_sort(counterclim_list, numeric = TRUE)
+    print(counterclim_list)
     files.list <- list()
     for (i in 1:length(counterclim_list)) {
       raw <- as.data.frame(readRDS(counterclim_list[i]))
-      subset_raw <- raw[115:119,] # to get average over 2015-2019
+      subset_raw <- raw[118:122,] # to get average over 2018-2022
       raw <- as.data.frame(colMeans(subset_raw[sapply(subset_raw, is.numeric)]))
       raw <- t(raw)
       colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
@@ -94,6 +96,7 @@ create_map_counterclim <- function() {
     dplyr::summarise(mean_Dpaw = mean(X118, na.rm = TRUE))
   
   return(counterclim_mean)
+  #return(counterclim_data)
 }
 
 create_map_attribution <- function(obsclim_mean, counterclim_mean) {
