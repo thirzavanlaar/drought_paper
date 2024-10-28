@@ -199,9 +199,8 @@ plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek, dv.grace) {
 
   zgrace2 <- rep(NA,length(datvek))
   zgrace2[datvek %in% dv.grace] <- zgrace
+  vglday <- data.frame(time=as.Date(datvek), GRACE=zgrace2,SoMo.ml=zsomo, "4C"=z4c)
   
-  vglday <- data.frame(GRACE=zgrace2,SoMo.ml=zsomo, "4C"=z4c)
-
   saveRDS(vglday, "plot_input/zmin_daily.rds")
 }
 

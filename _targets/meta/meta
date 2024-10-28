@@ -77,8 +77,8 @@ obs_return_periods|stem|4f4894f9f122dadc|c601b1f7f8ef80f6|704f4276cf64f716|17657
 obs_weighted_mean|stem|57163232b673f00b|49521251bcfc53bf|596641a5cf3d4c43|436151411||t20019.352573888s|84b85cfc7aef0c98|3571|rds|local|vector|||1.606||
 pgumbel|function|7a8f9cd39d108af5|||||||||||||||
 plot_comparison|function|a77f8a9deb50dd2e|||||||||||||||
-plot_daily|stem|b5c21cffc0aba66f|5b73b66f086990b1|71ca1cd4be87fbec|624807303||t20020.7711934414s|d21be8cf0dd771ce|44|rds|local|vector|||0.005||
-plot_daily_zmin|function|56232bfa403027ab|||||||||||||||
+plot_daily|stem|b5c21cffc0aba66f|5b73b66f086990b1|6cba408bb80f2e65|624807303||t20024.4921611018s|d21be8cf0dd771ce|44|rds|local|vector|||0.007||
+plot_daily_zmin|function|d3d056c23e081fc3|||||||||||||||
 plot_figure1|function|0f69a1d2f50dcd73|||||||||||||||
 plot_return_periods|function|dc3fbe0d5651c663|||||||||||||||
 plot_scenario_return_periods|function|76f5e1214c309b06|||||||||||||||
