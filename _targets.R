@@ -24,7 +24,10 @@ tar_option_set(
                "terra",
                "dplyr",
                "plyr",
-               "sf")
+               "sf",
+               "ncdf4",
+               "raster",
+               "fields")
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
@@ -218,14 +221,17 @@ tar_plan(
   ################################
   # Put in separate pipeline later?
   climsoil = get_climsoil(),
+  gerpolyWGS = get_gerpoly(),
   
-  zgrace = read_grace(),
-  zsomo = read_somo(),
+  list_grace = read_grace(),
+  list_somo = read_somo(),
   z4c = read_4c_soilmoisture(climsoil),
   date_axes = date_axes_grace(),
-  plot_yearly = plot_yearly_zmin(zgrace, z4c, zsomo, date_axes[[1]], date_axes[[2]]),
-  plot_daily = plot_daily_zmin(zgrace, zsomo, z4c, date_axes[[3]], date_axes[[4]]),
+  plot_yearly = plot_yearly_zmin(list_grace[[2]], z4c, list_somo[[1]], date_axes[[1]], date_axes[[2]]),
+  plot_daily = plot_daily_zmin(list_grace[[2]], list_somo[[1]], z4c, date_axes[[3]], date_axes[[4]]),
   
+  map_somo = make_map_somo(list_somo[[2]]),
+  map_grace = make_map_grace(date_axes$dv.grace, list_grace[[1]])
   
 )
 

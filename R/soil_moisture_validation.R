@@ -26,8 +26,8 @@ dis <- function(loc1,loc2) {
 get_gerpoly <- function() {
   gerpoly<-vect("../shape_germany/de.shp")
   gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
-  #plot(gerpolyWGS)
-  return(gerpoly)
+  plot(gerpolyWGS)
+  return(gerpolyWGS)
 }
 
 
@@ -62,7 +62,7 @@ findall_somo_grace<-function(scell){
 
 read_somo <- function() {
   #daily soil moisture (0-10, 10-30, and 30-50 cm depths)
-  somo_l1<-readRDS("soildata/test_layer1_ger.rds")
+  somo_l1<-readRDS("soildata/test_layer1_ger.rds") # Where do these come from?? #TODO
   somo_l2<-readRDS("soildata/test_layer2_ger.rds")
   somo_l3<-readRDS("soildata/test_layer3_ger.rds")
   
@@ -74,22 +74,19 @@ read_somo <- function() {
   } 
   zsomo <- (somomm.ts-mean(somomm.ts))/sd(somomm.ts)
   
+  year18somo<-seq(from=as.Date("2018/01/01"),to=as.Date("2018/12/31"),by="day") 
+  summer18<-seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
+  indsomo<-which(year18somo %in% summer18)
+  somomap<-apply(somo_l1[16,indsomo,,],c(2,3),mean,na.rm=T)*100+apply(somo_l2[16,indsomo,,],c(2,3),mean,na.rm=T)*200+apply(somo_l3[16,indsomo,,],c(2,3),mean,na.rm=T)*200 #What is the 16?
   
-  return(zsomo)
+  
+  return(list(zsomo, somomap))
 }
 
-more_somo <- function() {
-  # Also the following?
+make_map_somo <- function(somomap) {
   inputDir<-"soildata/layer2/"     # input path
   lf<-list.files(inputDir)
   ncdf_file_1<-nc_open(paste0(inputDir,lf[1]))
-  
-  
-  # This is only 2018?
-  year18somo<-seq(from=as.Date("2018/01/01"),to=as.Date("2018/12/31"),by="day") # this is not used?
-  summer18<-seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
-  indsomo<-which(year18somo %in% summer18)
-  somomap<-apply(somo_l1[16,indsomo,,],c(2,3),mean,na.rm=T)*100+apply(somo_l2[16,indsomo,,],c(2,3),mean,na.rm=T)*200+apply(somo_l3[16,indsomo,,],c(2,3),mean,na.rm=T)*200
   
   # get longitude and latitude
   lon <- ncvar_get(ncdf_file_1,"lon")
@@ -109,7 +106,11 @@ more_somo <- function() {
                  ymin=min(latGsomo),
                  ymax=max(latGsomo))
   
-  testmask<-rasterize(gerpolyWGS,x.somo)
+  gerpoly<-vect("../shape_germany/de.shp")
+  gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
+  
+  
+  testmask<-raster::rasterize(gerpolyWGS,x.somo)
   
   values(x.somo) <- t(somomap)
   
@@ -117,6 +118,13 @@ more_somo <- function() {
   copysomo<-x.somo
   values(copysomo)<-zv.rastsomo
   
+  plot(x.somo,col=rev(tim.colors()))
+  zv.rastsomo<-(values(x.somo)-mean(values(x.somo),na.rm=T))/sd(values(x.somo),na.rm=T)
+  copysomo<-x.somo
+  values(copysomo)<-zv.rastsomo
+  plot(copysomo,col=rev(tim.colors()))
+  
+  return(copysomo)
 }
 
 get_climsoil <- function() {
@@ -161,7 +169,7 @@ read_grace <- function() {
   zgrace <- (mean.pgrace-mean(mean.pgrace))/sd(mean.pgrace) 
 
   
-  return(zgrace)
+  return(list(perc.grace,zgrace))
 }
 
 
@@ -207,7 +215,16 @@ plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek, dv.grace) {
 
 
 
-more_grace <- function() {
+make_map_grace <- function(dv.grace, perc.grace) {
+  
+  datvek[datvek %in% dv.grace]
+  summer18<-seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
+  
+  str(perc.grace)
+  str(perc.grace[dv.grace %in% summer18,,])
+  
+  gracemap<-apply(perc.grace[dv.grace %in% summer18,,],c(2,3),mean,na.rm=T)
+  str(gracemap)
   lonlat_grace<-readRDS("soildata/lonlat_europe.rds")
   lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
   latGRACE<-which(lonlat_grace$lat <55.25 & lonlat_grace$lat>47.25)
@@ -218,11 +235,19 @@ more_grace <- function() {
                   xmax=max(lonlat_grace$lon[lonGRACE]),
                   ymin=min(lonlat_grace$lat[latGRACE]),
                   ymax=max(lonlat_grace$lat[latGRACE]))
-  testmask2<-rasterize(gerpolyWGS,x.grace)
+  str(x.grace)
+  
+  values(x.grace) <- t(mirror(gracemap))
   
   copygrace<-x.grace
-  values(copygrace)<-NA
-  values(copygrace)[!is.na(values(testmask2))]<-values(x.grace)[!is.na(values(testmask2))]
+  
+  
+  #values(copygrace)<-NA
+  #values(copygrace)[!is.na(values(testmask2))]<-values(x.grace)[!is.na(values(testmask2))]
+  
+  
+  
+  
 }
 
 
