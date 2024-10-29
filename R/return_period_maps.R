@@ -8,7 +8,7 @@ compute_data_for_map_hist <- function(b3_ecke_raum) {
   hist_uke <- get_data("data/hist_uke/","outlist_day40_", spatial_average = FALSE)
   all_hist <- list(hist_gfdl, hist_ipsl, hist_mri, hist_mpi, hist_uke)
   
-  # Average for every plot over the 5 datasets
+  # Median for every plot over the 5 datasets
   array_3D <- array(unlist(all_hist), c(114, 48503, 5))
   hist_avg <- apply(array_3D, 1:2, median)
   hist_avg <- as.data.frame(hist_avg)
@@ -47,28 +47,45 @@ compute_data_for_map_hist <- function(b3_ecke_raum) {
   ################################################
   did_not_work <- 0
   return_levels <- seq(1, 365)
-  return_periods <- vector(mode='list', length=length(all_wb))
+  rp_2018 <-c()
   for (j in 1:length(wb_means)) {
     print(j)
     fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05)))
     if (class(fit_params)!="try-error") {
       fit_params <- fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05))
-      return_periods[[j]] <-
+      return_periods <-
         1 / (1 - pgamma(return_levels,
                         shape=fit_params$estimate[['shape']],
                         rate=fit_params$estimate[['rate']]))
+      rp_2018 <- c(rp_2018, return_periods[149]) #TODO dont hardcode this value
     } else {
       did_not_work <- did_not_work + 1
+      rp_2018 <- c(rp_2018, NA)
     }
   }
   
-  ################################################
+  rp_2018[is.infinite(rp_2018)] <- 1 #just to test
+  rp_2018[is.na(rp_2018)] <- 1 #just to test
+  rp_2018 <- as.data.frame(rp_2018)
+  rp_2018$Wb <- all_wb
   
-
+  shp_growth_area <- raster::shapefile("data/wgwb_wuchsbezirke_2011.shp")
+  
+  
+  shp_growth_area_merged <- terra::merge(shp_growth_area, rp_2018, by.x = "wg_bu", by.y = "Wb")
+  shp_growth_area_mergeddata <- sf::st_as_sf(shp_growth_area_merged)
+  
+  
+  colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
+  
+  pb <- ggplot(shp_growth_area_mergeddata) +
+    geom_sf(aes(fill = rp_2018)) +
+    scale_fill_stepsn(colours = colours_for_plot,
+                      limits = c(0, 10000),
+                      n.breaks = 5 )
   
   
   
-  # Select the return period for return level of 2018 -> return_periods[149]
   
   return(hist_avg)
 }
