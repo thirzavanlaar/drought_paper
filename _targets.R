@@ -226,6 +226,30 @@ tar_plan(
     store_data=TRUE,
     filename="plot_input/map_rp_hist.rds"
     ),
+  map_ssp126 = compute_data_for_map_rp(
+    scenario="ssp126",
+    b3_ecke_raum=b3_ecke_raum, 
+    threshold_2018=threshold_2018,
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_ssp126.rds"
+  ),
+  map_ssp245 = compute_data_for_map_rp(
+    scenario="ssp245",
+    b3_ecke_raum=b3_ecke_raum, 
+    threshold_2018=threshold_2018,
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_ssp245.rds"
+  ),
+  map_ssp370 = compute_data_for_map_rp(
+    scenario="ssp370",
+    b3_ecke_raum=b3_ecke_raum, 
+    threshold_2018=threshold_2018,
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_ssp370.rds"
+  ),
   map_ssp585 = compute_data_for_map_rp(
     scenario="ssp585",
     b3_ecke_raum=b3_ecke_raum, 

@@ -11,7 +11,7 @@ shp_growth_area_mergeddata_hist <- readRDS("plot_input/map_rp_hist.rds")
 p_hist <- ggplot(shp_growth_area_mergeddata_hist) +
   geom_sf(aes(fill = rp_2018)) +
   scale_fill_stepsn(colours = colours_for_plot,
-                    limits = c(0, 10000),
+                    limits = c(0, 1000),
                     n.breaks = 5 ) +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -22,17 +22,23 @@ p_hist <- ggplot(shp_growth_area_mergeddata_hist) +
         legend.key.width= unit(1, 'cm'),
         axis.line=element_blank(),
         axis.text.x=element_blank(),
-        axis.text.y=element_blank(),axis.ticks=element_blank()) 
+        axis.text.y=element_blank(),axis.ticks=element_blank(),
+        plot.title=element_text(size=20, hjust = 0.5)) +
+  #theme(legend.position = "none") +
+  ggtitle("Historical")
+
+
+p_hist_plot <- p_hist + theme(legend.position = "none")
 
 p_hist
 
 ######################################
-shp_growth_area_mergeddata_ssp585 <- readRDS("plot_input/map_rp_ssp585.rds")
+shp_growth_area_mergeddata_ssp126 <- readRDS("plot_input/map_rp_ssp126.rds")
 
-p_585 <- ggplot(shp_growth_area_mergeddata_hist) +
+p_126 <- ggplot(shp_growth_area_mergeddata_ssp126) +
   geom_sf(aes(fill = rp_2018)) +
   scale_fill_stepsn(colours = colours_for_plot,
-                    limits = c(0, 10000),
+                    limits = c(0, 1000),
                     n.breaks = 5 ) +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -43,7 +49,97 @@ p_585 <- ggplot(shp_growth_area_mergeddata_hist) +
         legend.key.width= unit(1, 'cm'),
         axis.line=element_blank(),
         axis.text.x=element_blank(),
-        axis.text.y=element_blank(),axis.ticks=element_blank()) 
+        axis.text.y=element_blank(),axis.ticks=element_blank(),
+        plot.title=element_text(size=20, hjust = 0.5)) +
+  theme(legend.position = "none") +
+  ggtitle("SSP126")
 
+p_126
+
+######################################
+shp_growth_area_mergeddata_ssp245 <- readRDS("plot_input/map_rp_ssp245.rds")
+
+p_245 <- ggplot(shp_growth_area_mergeddata_ssp245) +
+  geom_sf(aes(fill = rp_2018)) +
+  scale_fill_stepsn(colours = colours_for_plot,
+                    limits = c(0, 1000),
+                    n.breaks = 5 ) +
+  theme_classic(base_size = 2) + 
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),axis.ticks=element_blank(),
+        plot.title=element_text(size=20, hjust = 0.5)) +
+  theme(legend.position = "none") +
+  ggtitle("SSP245")
+
+p_245
+
+######################################
+shp_growth_area_mergeddata_ssp370 <- readRDS("plot_input/map_rp_ssp370.rds")
+
+p_370 <- ggplot(shp_growth_area_mergeddata_ssp370) +
+  geom_sf(aes(fill = rp_2018)) +
+  scale_fill_stepsn(colours = colours_for_plot,
+                    limits = c(0, 1000),
+                    n.breaks = 5 ) +
+  theme_classic(base_size = 2) + 
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),axis.ticks=element_blank(),
+        plot.title=element_text(size=20, hjust = 0.5)) +
+  theme(legend.position = "none") +
+  ggtitle("SSP370")
+
+p_370
+
+######################################
+shp_growth_area_mergeddata_ssp585 <- readRDS("plot_input/map_rp_ssp585.rds")
+
+#my_breaks = c(0,100,200,500,1000,100000)
+
+p_585 <- ggplot(shp_growth_area_mergeddata_ssp585) +
+  ggtitle("SSP585") +
+  geom_sf(aes(fill = rp_2018)) +
+  scale_fill_stepsn(colours = colours_for_plot,
+                    limits = c(0, 1000),
+                    n.breaks = 5 ) +
+  theme_classic(base_size = 2) + 
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks=element_blank(),
+        plot.title=element_text(size=20, hjust = 0.5)) +
+          theme(legend.position = "none")
 p_585
+
+#sc <- scale_colour_gradientn(colours = myPalette(100), limits=c(1, 8))
+
+##################################################
+
+legend <- get_legend(p_hist)
+
+
+final_figure <- plot_grid(p_hist_plot, p_126, p_245, legend, p_370, p_585,
+                          labels = 'AUTO',
+                          hjust = 0, vjust = 1)
+cowplot::save_plot("_targets/user/figures/figure4.png", final_figure, base_height = 8.5, base_width = 11)
+
 
