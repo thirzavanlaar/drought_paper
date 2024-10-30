@@ -24,7 +24,8 @@ tar_option_set(
                "terra",
                "dplyr",
                "plyr",
-               "sf")
+               "sf",
+               "sp")
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
@@ -167,10 +168,12 @@ tar_plan(
   input_map_attribution = create_map_attribution(input_map_obsclim, input_map_counterclim),
   # Create maps out of dataframes
   b3_ecke_raum = calculate_b3_ecke_raum(),
+  shp_growth_area = get_shp_growth_area(),
   tar_target(map_dwd,
              create_map_object(
                input_data=input_map_dwd,
                b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
                var_to_merge="traeck",
                var_out="mean_Dpaw40", 
                store_data=TRUE, 
@@ -179,6 +182,7 @@ tar_plan(
              create_map_object(
                input_data=input_map_attribution,
                b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
                var_to_merge="names",
                var_out="diff",
                store_data=TRUE, 
@@ -214,7 +218,22 @@ tar_plan(
   #################
   ### Figure 4 ####
   #################
-  map_hist = compute_data_for_map_hist(b3_ecke_raum)
+  map_hist = compute_data_for_map_rp(
+    scenario="hist",
+    b3_ecke_raum=b3_ecke_raum, 
+    threshold_2018=threshold_2018,
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_hist.rds"
+    ),
+  map_ssp585 = compute_data_for_map_rp(
+    scenario="ssp585",
+    b3_ecke_raum=b3_ecke_raum, 
+    threshold_2018=threshold_2018,
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_ssp585.rds"
+  )
 )
 
 
