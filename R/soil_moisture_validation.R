@@ -174,6 +174,8 @@ plot_yearly_zmin <- function(zgrace, z4c, zsomo, yvec, year.grace) {
   cor_somo_grace <- cor(zmin_yearly[[1]], zmin_yearly[[3]])
   
   saveRDS(zmin_yearly, "plot_input/zmin_yearly.rds")
+  
+  return(list(cor_somo_grace, cor_4c_grace, cor_4c_somo))
 }
 
 plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek, dv.grace) {
