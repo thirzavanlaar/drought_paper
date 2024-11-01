@@ -1,0 +1,185 @@
+library(ggplot2)
+library(cowplot)
+library(RColorBrewer)
+
+# Soil moisture figures
+
+zmin_yearly <- as.data.frame(readRDS("plot_input/zmin_yearly.rds"))
+
+cor_4c_grace <- cor(zmin_yearly$zgra.min, zmin_yearly$z4c.min)
+
+datetime_year <- seq(as.Date("2003-01-01"), as.Date("2020-01-01"), by="year")
+
+plot.new()
+par(mar=c(2,4,0,0))
+plot(datetime_year,datetime_year,type="n",ylim=c(-3.5,0),xlab="",ylab='Minimum z values',axes=F,xaxt='n')
+axis(1,xaxt="n")
+axis(2)
+
+
+lines(datetime_year,zmin_yearly$z4c.min)
+lines(datetime_year,zmin_yearly$zsomo.min,col="green")
+lines(datetime_year,zmin_yearly$zgra.min,col="orange")
+abline(v=as.Date("2018-01-01"),lty=2,col='grey50')
+abline(v=as.Date("2003-01-01"),lty=2,col='grey50')
+
+axis.Date(1, at=seq(min(saldt), max(saldt), by="1 year"), format="%Y")
+legend("topleft",c("Grace","SOMOml","4C"),lty=1,col=c("orange","green","black"),lwd=2,bty="n")
+pa <- recordPlot()
+
+#########################################################################
+
+zmin_daily <- as.data.frame(readRDS("plot_input/zmin_daily.rds"))
+
+datetime=seq(min(zmin_daily$time), max(zmin_daily$time), by="day")
+
+grace_short <- zmin_daily$GRACE[!is.na(zmin_daily$GRACE)]
+grace_time <- zmin_daily$time[!is.na(zmin_daily$GRACE)]
+
+par(mar=c(2,2,0,0))
+plot(datetime,datetime,type="n",ylim=c(-4.,4.5),xlab="",ylab='Minimum z values',axes=F,xaxt='n')
+axis(1,xaxt="n")
+axis(2)
+
+lines(datetime,zmin_daily$SoMo.ml,col="green")
+lines(datetime,zmin_daily$X4C)
+lines(grace_time,grace_short,col="orange")
+
+abline(v=as.Date("2018-08-30"),lty=2,col='grey50')
+abline(v=as.Date("2003-08-30"),lty=2,col='grey50')
+
+legend("topleft",c("Grace","SOMOml","4C"),lty=1,col=c("orange","green","black"),lwd=2,bty="n")
+axis.Date(1, at=seq(min(datetime), max(Sdatetime), by="1 year"), format="%Y")
+pb <- recordPlot()
+
+##################################################
+png("_targets/user/figures/figure_soilmoisture_timeseries.png",width=45,height=10,units="cm",res=300)
+plot_grid(pa, pb,
+          labels = 'AUTO',
+          hjust = 0, vjust = 1, rel_widths = c(2,1)) # fix this later #TODO
+dev.off()
+
+
+plot_grid(pa,pb)
+
+##################################################
+#### Maps #####
+######################
+map_colors <- c('#ffffcc','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84')
+gerpoly<-vect("../shape_germany/de.shp")
+gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
+
+
+# panel Grace
+
+x.grace_rds <- readRDS("plot_input/map_grace.rds")
+
+#plot(x.grace_rds,col=rev(tim.colors()))
+
+mask2_rds <- rasterize(gerpolyWGS,x.grace_rds)
+
+copygrace_rds<-x.grace_rds
+values(copygrace_rds)<-NA
+values(copygrace_rds)[!is.na(values(mask2_rds))]<-values(x.grace_rds)[!is.na(values(mask2_rds))]
+p1<-function(x){
+  par(mar=c(3,3,0.5,0.5))
+  plot(copygrace_rds,col=rev(tim.colors()))
+}
+
+p_grace <- ggplot() +
+  geom_spatraster(data = copygrace_rds, aes(fill = lyr.1)) +
+  labs(fill = "Percentile [%]") +
+  theme_classic(base_size = 2) + 
+  ggtitle("GRACE") +
+  scale_fill_gradientn(colours=map_colors,na.value = NA) +
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks=element_blank(),
+        plot.background = element_rect(fill='transparent', color=NA),
+        plot.title=element_text(size=20, hjust = 0.5))
+p_grace
+
+############################
+# panel somo
+
+x.somo_rds <- readRDS("plot_input/map_somo.rds")
+
+mask_rds <- rasterize(gerpolyWGS,x.somo_rds)
+
+#zv.rastsomo_rds <- (values(x.somo_rds)-mean(values(x.somo_rds),na.rm=T))/sd(values(x.somo_rds),na.rm=T)
+copysomo_rds<-x.somo_rds
+values(copysomo_rds)<-NA
+values(copysomo_rds)[!is.na(values(mask_rds))] <- values(x.somo_rds)[!is.na(values(mask_rds))]
+p2<-function(x){
+  par(mar=c(3,3,0.5,0.5))
+  plot(copysomo_rds,col=rev(tim.colors()))
+}
+
+
+
+p_somo <- ggplot() +
+  geom_spatraster(data = copysomo_rds, aes(fill = lyr.1)) +
+  labs(fill = "Soil water [mm]") +
+  theme_classic(base_size = 2) + 
+  ggtitle("SOMOml") +
+  scale_fill_gradientn(colours=map_colors,na.value = NA, limits = c(0, 250)) +
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks=element_blank(),
+        plot.background = element_rect(fill='transparent', color=NA),
+        plot.title=element_text(size=20, hjust = 0.5))
+p_somo
+
+#########################
+# Panel 4c 
+
+x.4c <- readRDS("plot_input/map_4c.rds")
+out <- rasterize(x.4c, x.somo_rds, "value", fun = mean, na.rm=TRUE)
+plot(out,col=rev(tim.colors()))
+
+copyout<-out
+values(copyout)<-NA
+values(copyout)[!is.na(values(mask_rds))] <- values(out)[!is.na(values(mask_rds))]
+
+p_4c <- ggplot() +
+  geom_spatraster(data = copyout, aes(fill = mean)) +
+  labs(fill = "Soil water [mm]") +
+  theme_classic(base_size = 2) + 
+  ggtitle("4C") +
+  scale_fill_gradientn(colours=map_colors,na.value = NA, limits = c(0, 250)) +
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks=element_blank(),
+        plot.background = element_rect(fill='transparent', color=NA),
+        plot.title=element_text(size=20, hjust = 0.5))
+
+##########
+
+png("_targets/user/figures/figure_soilmoisture_maps.png",width=30,height=10,units="cm",res=300)
+plot_grid(p_grace, p_somo, p_4c,
+          labels = 'AUTO', nrow = 1,
+          hjust = 0, vjust = 1, rel_widths = c(1,1, 1)) 
+dev.off()
+
+

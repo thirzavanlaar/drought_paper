@@ -24,12 +24,19 @@ dis <- function(loc1,loc2) {
 }
 
 get_gerpoly <- function() {
-  gerpoly<-vect("../shape_germany/de.shp")
-  gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
+  gerpoly <- vect("../shape_germany/de.shp")
+  gerpolyWGS <- project(gerpoly,"+proj=lonlat +datum=WGS84")
   plot(gerpolyWGS)
   return(gerpolyWGS)
 }
 
+mirror<-function (x) #Mirrors a matrix upside-down. 
+{
+  xx <- as.data.frame(x)
+  xx <- rev(xx)
+  xx <- as.matrix(xx)
+  xx
+}
 
 
 findall_4c_somo <- function(scell){
@@ -59,6 +66,7 @@ findall_somo_grace<-function(scell){
   return(out)
 }
 
+###################################################################################
 
 read_somo <- function() {
   #daily soil moisture (0-10, 10-30, and 30-50 cm depths)
@@ -83,49 +91,7 @@ read_somo <- function() {
   return(list(zsomo, somomap))
 }
 
-make_map_somo <- function(somomap) {
-  inputDir<-"soildata/layer2/"     # input path
-  lf<-list.files(inputDir)
-  ncdf_file_1<-nc_open(paste0(inputDir,lf[1]))
-  
-  # get longitude and latitude
-  lon <- ncvar_get(ncdf_file_1,"lon")
-  nlon <- dim(lon)#nrows
-  lat <- ncvar_get(ncdf_file_1,"lat")
-  nlat <- dim(lat)#ncols
-  print(c(nlon,nlat))
-  indlon<-which(lon>5.75 & lon<15.25)
-  indlat<-which(lat>47.25 & lat<55.25)
-  lonGsomo<-lon[indlon]
-  latGsomo<-lat[indlat]
-  nc_close(ncdf_file_1)
-  rm(ncdf_file_1)
-  
-  x.somo <- rast(nrow=length(latGsomo), ncol=length(lonGsomo), xmin=min(lonGsomo),
-                 xmax=max(lonGsomo),
-                 ymin=min(latGsomo),
-                 ymax=max(latGsomo))
-  
-  gerpoly<-vect("../shape_germany/de.shp")
-  gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
-  
-  
-  testmask<-raster::rasterize(gerpolyWGS,x.somo)
-  
-  values(x.somo) <- t(somomap)
-  
-  zv.rastsomo<-(values(x.somo)-mean(values(x.somo),na.rm=T))/sd(values(x.somo),na.rm=T)
-  copysomo<-x.somo
-  values(copysomo)<-zv.rastsomo
-  
-  plot(x.somo,col=rev(tim.colors()))
-  zv.rastsomo<-(values(x.somo)-mean(values(x.somo),na.rm=T))/sd(values(x.somo),na.rm=T)
-  copysomo<-x.somo
-  values(copysomo)<-zv.rastsomo
-  plot(copysomo,col=rev(tim.colors()))
-  
-  return(copysomo)
-}
+
 
 get_climsoil <- function() {
   climsoil<-read.table("../climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
@@ -172,6 +138,7 @@ read_grace <- function() {
   return(list(perc.grace,zgrace))
 }
 
+#########################################################################
 
 date_axes_grace <- function() {
   lf<-list.files("soildata/grace_data")
@@ -197,8 +164,14 @@ plot_yearly_zmin <- function(zgrace, z4c, zsomo, yvec, year.grace) {
   z4c.min<-tapply(z4c,yvec,min,na.rm=T)
   zsomo.min<-tapply(zsomo,yvec,min,na.rm=T)
   
-  
   zmin_yearly <- cbind(zgra.min, z4c.min, zsomo.min)
+  
+  #cor_4c_grace <- cor(zmin_yearly$zgra.min, zmin_yearly$z4c.min)
+  #cor_4c_somo <- cor(zmin_yearly$zsomo.min, zmin_yearly$z4c.min)
+  #cor_somo_grace <- cor(zmin_yearly$zgra.min, zmin_yearly$zsomo.min)
+  cor_4c_grace <- cor(zmin_yearly[[1]], zmin_yearly[[2]])
+  cor_4c_somo <- cor(zmin_yearly[[3]], zmin_yearly[[2]])
+  cor_somo_grace <- cor(zmin_yearly[[1]], zmin_yearly[[3]])
   
   saveRDS(zmin_yearly, "plot_input/zmin_yearly.rds")
 }
@@ -213,40 +186,101 @@ plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek, dv.grace) {
 }
 
 
-
+####################################################################
 
 make_map_grace <- function(dv.grace, perc.grace) {
   
-  datvek[datvek %in% dv.grace]
-  summer18<-seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
+  summer18 <- seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
   
-  str(perc.grace)
-  str(perc.grace[dv.grace %in% summer18,,])
-  
-  gracemap<-apply(perc.grace[dv.grace %in% summer18,,],c(2,3),mean,na.rm=T)
-  str(gracemap)
+  gracemap <- apply(perc.grace[dv.grace %in% summer18,,],c(2,3),mean,na.rm=T)
+ 
   lonlat_grace<-readRDS("soildata/lonlat_europe.rds")
   lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
   latGRACE<-which(lonlat_grace$lat <55.25 & lonlat_grace$lat>47.25)
-  length(lonGRACE)
-  length(latGRACE)
   
-  x.grace <- rast(nrow=length(latGRACE), ncol=length(lonGRACE), xmin=min(lonlat_grace$lon[lonGRACE]),
+  x.grace <- rast(nrow=length(latGRACE), ncol=length(lonGRACE),
+                  xmin=min(lonlat_grace$lon[lonGRACE]),
                   xmax=max(lonlat_grace$lon[lonGRACE]),
                   ymin=min(lonlat_grace$lat[latGRACE]),
                   ymax=max(lonlat_grace$lat[latGRACE]))
-  str(x.grace)
   
   values(x.grace) <- t(mirror(gracemap))
   
-  copygrace<-x.grace
+  #mask2 <- rasterize(gerpolyWGS,x.grace)
+  
+  #copygrace <- x.grace
+  #values(copygrace) <- NA
+  #values(copygrace)[!is.na(values(mask2))] <- values(x.grace)[!is.na(values(mask2))]
+  
+  saveRDS(x.grace, "plot_input/x_grace.rds")
+  #saveRDS(copygrace, "plot_input/copygrace.rds")
+  
+  #return(x.grace)
+}
+
+make_map_somo <- function(somomap) {
+  inputDir<-"soildata/layer2/"     # input path
+  lf<-list.files(inputDir)
+  ncdf_file_1<-nc_open(paste0(inputDir,lf[1]))
+  
+  # get longitude and latitude
+  lon <- ncvar_get(ncdf_file_1,"lon")
+  nlon <- dim(lon)#nrows
+  lat <- ncvar_get(ncdf_file_1,"lat")
+  nlat <- dim(lat)#ncols
+  print(c(nlon,nlat))
+  indlon<-which(lon>5.75 & lon<15.25)
+  indlat<-which(lat>47.25 & lat<55.25)
+  lonGsomo<-lon[indlon]
+  latGsomo<-lat[indlat]
+  nc_close(ncdf_file_1)
+  rm(ncdf_file_1)
+  
+  x.somo <- rast(nrow=length(latGsomo), ncol=length(lonGsomo),
+                 xmin=min(lonGsomo),
+                 xmax=max(lonGsomo),
+                 ymin=min(latGsomo),
+                 ymax=max(latGsomo))
+  
+  #mask <- raster::rasterize(gerpolyWGS,x.somo)
+  
+  values(x.somo) <- t(somomap)
+  
+  saveRDS(x.somo, "plot_input/map_somo.rds")
+  #return(x.somo)
+ 
+}
+
+
+make_map_4c <- function(climsoil, datvek) {
+  summer18 <- seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
   
   
-  #values(copygrace)<-NA
-  #values(copygrace)[!is.na(values(testmask2))]<-values(x.grace)[!is.na(values(testmask2))]
+  indexlist<-list(seq(1,7000),seq(7001,14000),seq(14001,21000),seq(21001,28000),seq(28001,35000),seq(35001,42000),seq(42001,48503))
+  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020.rds")
+  c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020.rds")
+  c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020.rds")
+  c4.mm4<-readRDS("soildata/ergeb4c_4_2003_2020.rds")
+  c4.mm5<-readRDS("soildata/ergeb4c_5_2003_2020.rds")
+  c4.mm6<-readRDS("soildata/ergeb4c_6_2003_2020.rds")
+  c4.mm7<-readRDS("soildata/ergeb4c_7_2003_2020.rds")
   
   
+  df1 <- data.frame(longitude=climsoil$lon[indexlist[[1]]],latitude=climsoil$lat[indexlist[[1]]],val=apply(c4.mm1[,datvek %in% summer18],1,mean,na.rm=T))
+  df2 <- data.frame(longitude=climsoil$lon[indexlist[[2]]],latitude=climsoil$lat[indexlist[[2]]],val=apply(c4.mm2[,datvek %in% summer18],1,mean,na.rm=T))
+  df3 <- data.frame(longitude=climsoil$lon[indexlist[[3]]],latitude=climsoil$lat[indexlist[[3]]],val=apply(c4.mm3[,datvek %in% summer18],1,mean,na.rm=T))
+  df4 <- data.frame(longitude=climsoil$lon[indexlist[[4]]],latitude=climsoil$lat[indexlist[[4]]],val=apply(c4.mm4[,datvek %in% summer18],1,mean,na.rm=T))
+  df5 <- data.frame(longitude=climsoil$lon[indexlist[[5]]],latitude=climsoil$lat[indexlist[[5]]],val=apply(c4.mm5[,datvek %in% summer18],1,mean,na.rm=T))
+  df6 <- data.frame(longitude=climsoil$lon[indexlist[[6]]],latitude=climsoil$lat[indexlist[[6]]],val=apply(c4.mm6[,datvek %in% summer18],1,mean,na.rm=T))
+  df7 <- data.frame(longitude=climsoil$lon[indexlist[[7]]],latitude=climsoil$lat[indexlist[[7]]],val=apply(c4.mm7[,datvek %in% summer18],1,mean,na.rm=T))
+  lonlat <- as.matrix(rbind(df1,df2,df3,df4,df5,df6,df7))
+  df <- data.frame(ID=seq(1:nrow(lonlat)),value=c(df1[,3],df2[,3],df3[,3],df4[,3],df5[,3],df6[,3],df7[,3]))
+  rm(df1, df2, df3, df4, df5, df6, df7)
   
+  crdref <- "+proj=lonlat +datum=WGS84"
+  ptv <- vect(lonlat[,1:2],atts=df, crs=crdref)
+  
+  saveRDS(ptv, "plot_input/map_4c.rds")
   
 }
 

@@ -231,7 +231,8 @@ tar_plan(
   plot_daily = plot_daily_zmin(list_grace[[2]], list_somo[[1]], z4c, date_axes[[3]], date_axes[[4]]),
   
   map_somo = make_map_somo(list_somo[[2]]),
-  map_grace = make_map_grace(date_axes$dv.grace, list_grace[[1]])
+  map_grace = make_map_grace(date_axes[[4]], list_grace[[1]]),
+  map_4c = make_map_4c(climsoil, date_axes[[3]])
   
 )
 
