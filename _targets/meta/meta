@@ -44,7 +44,9 @@ date_axes|stem|e8301fce62e6f4a6|6fcedb3b8bba2ae1|808215e80e744753|-1711298350||t
 date_axes_grace|function|3fbf220a01a31ff4|||||||||||||||
 dgumbel|function|d81e804936b1244b|||||||||||||||
 dis|function|9c75547012c59e08|||||||||||||||
-dis.4c|stem|530b06f9b9b707c1|8a75e2a4f2858f50|0d2caada493c1f4b|-1691220294||t20033.7028581832s|9d643bf8104af5c1|32815|rds|local|vector|||1683.872||
+dis.4c|stem|530b06f9b9b707c1|6bcc3de7866cc3de|f219b1ad74d1196f|-1691220294||t20034.4496245871s|9d643bf8104af5c1|32815|rds|local|vector|||1740.403||
+dis.4c.grace|stem|efca834b01f39560|117a256ca332d816|58df5619be9b03e9|1020177414||t20034.4827431768s|b2fc8869581e56f6|20543|rds|local|vector|||250.099||
+dis.somo|stem|3f3d9c7af1911c60|2e6da78d05f9cd5e|e5cb43c88e05ec10|-1038302674||t20034.4798473664s|9d0e238e7891fd43|2232|rds|local|vector|||39.757||
 draw_key_polygon3|function|66cf66e5c501ca0c|||||||||||||||
 dwd_return_periods|stem|435b1ee482991f74|4267e8698a72b015|7a6def8edcddf7a1|-1727674349||t20025.5706213969s|bec38b14654a3bf8|2891|rds|local|vector|||0.006|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
 dwd_weighted_mean|stem|64e306174bc53220|0c53b218bf4fc0bb|032a067cfde2138a|1007509956||t20025.5702939149s|1d1a410e87c45197|646|rds|local|vector|||0.541||
@@ -55,7 +57,9 @@ future_data|stem||9f6f49145b5260b3|cc17fa0a6862b248|329572187||t20004.2827677309
 gerpolyWGS|stem|8f9258aa50929bef|3d35998d4cf4ac82|ccf5788780ae5f1f|1135472801||t20033.6217757022s|4c76de7b62282ffe|898006|rds|local|vector|||3.633||
 get_climsoil|function|5c665a86f1880538|||||||||||||||
 get_data|function|b1393883d9340080|||||||||||||||
-get_dis4c|function|8735969ab3e257d0|||||||||||||||
+get_dis_somo|function|e486e253c38fdf09|||||||||||||||
+get_dis4c|function|c90c273c76eace35|||||||||||||||
+get_dis4c_grace|function|e9211da30a004464|||||||||||||||
 get_extremes|function|8ec7f056bfe21ab7|||||||||||||||
 get_gerpoly|function|6df1e6f525452ee6|||||||||||||||
 get_nr_days|function|e0d971bc3663ca49|||||||||||||||
@@ -71,16 +75,21 @@ Issp|stem|d0ec939d43b1fe92|8c26058cccd95cbe|2c530c1562a7fbd1|-689163700||t20025.
 list_4c|stem|e31903412d80cccb|c402ee8419c893d2|76d7287399cf5359|1005044742||t20033.620608098s|3fd356ff49f3cdff|838025058|rds|local|vector|||20.156||
 list_grace|stem|6079d89f686e5aad|64f3523288aa1b5f|b7bc43098f24293e|1481124636||t20024.8000885807s|1c7183cd97e50b68|4063330|rds|local|vector|||3.832||
 list_somo|stem|a129d38e33e34f86|f43ed5755fd5fcfe|2e5f019c5cef70bb|1660415412||t20024.7847816239s|2ea55e45b7feb120|47401|rds|local|vector|||11.901||
+make_empty_4c_grace|function|b40f4d7de6b5937c|||||||||||||||
+make_empty_4c_somo|function|f43dca00286f4993|||||||||||||||
 make_empty_matrix|function|3dab1d4ec94eb9b4|||||||||||||||
 make_hist_short|function|ed0a3e491b1b4de0|||||||||||||||
 make_map_4c|function|64d7f49d13b621ec|||||||||||||||
 make_map_grace|function|5756a547844ea0bd|||||||||||||||
 make_map_somo|function|4a53b6142f50d247|||||||||||||||
 make_new_wscenday|function|48bfd6bd04f2ac73|||||||||||||||
-make_regsomo4c|function|4094e6d5b1c857c7|||||||||||||||
+make_reggrace4c|function|dd81b59c0141b25d|||||||||||||||
+make_regsomo4c|function|5bba86ae17552470|||||||||||||||
 make_ssp_short|function|8788aada304d7272|||||||||||||||
-make_ts4c|function|2758c2d696c6c80e|||||||||||||||
-make_tssomo|function|7c17cd3b6298b6d0|||||||||||||||
+make_ts_4c_grace|function|dac730d50e8b5ba4|||||||||||||||
+make_ts4c|function|87efb7a20d69509b|||||||||||||||
+make_tsgrace|function|d9aaaaa45c43c3a0|||||||||||||||
+make_tssomo|function|185ddc634af3a917|||||||||||||||
 map_4c|stem|b5c21cffc0aba66f|7b59425c46202b79|cef787fa10a3aa93|211369800||t20028.5751056608s|d21be8cf0dd771ce|44|rds|local|vector|||11.988||
 map_attribution|stem|b322409bfed54c0b|167d6664c2a3ab6f|93f0bf8d3f75efaf|-1821942416||t20026.6707387713s|8d3b538e88c09fe3|26596250|rds|local|vector|||29.238||
 map_dwd|stem|9dc6c7b8267db76b|2f7eb9ef0b55167e|fd3dbe290575603c|-958001193||t20026.4418358132s|6e282adb4444d5d6|26596259|rds|local|vector|||28.899||
@@ -115,7 +124,8 @@ read_ssp126|function|b01fb79ebd425b0e|||||||||||||||
 read_ssp245|function|4c72bbe77e007fac|||||||||||||||
 read_ssp370|function|341358b5276489bd|||||||||||||||
 read_ssp585|function|cab3b736ece4f777|||||||||||||||
-reg4csomo|stem|5e1379e50097b813|0cd9b12b4284644a|bfa8d4383394f489|-978189139||t20033.7092374543s|adb1f3ec810f617a|32500|rds|local|vector|||5.132||
+reg4csomo|stem|5e1379e50097b813|f23b6ee76dbb84a9|f7da54238f631cb3|-978189139||t20034.4532638581s|adb1f3ec810f617a|32500|rds|local|vector|||7.101||
+reggrace4c|stem|de7c8aeb07f4d688|56e22dab6adbf92f|f7860c255076e5ff|1330012483||t20034.4829705147s|b771a600c2026376|6407|rds|local|vector|||0.498||
 return_periods_hist|stem|bc8f8391b33c1d4c|8f415b75a24a7f12|fefd8a320dcbe393|1950632851||t20025.5751797529s|76bd8beb7d8f03dc|15781|rds|local|vector|||0.032|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
 return_periods_plot_all_sims|stem|3a39381abc19e9d4|f5b0b1d1d607e878|004f6e4d7a76fe33|-136033310||t20025.5751777621s|988429bb6428792b|83|rds|local|vector|||0.113||
 return_periods_ssp26|stem|63818639ac2cede7|f8bd55f7afc076c3|6dc78f7acde041c0|-583626581||t20025.5751787575s|07fd07c9fce0f2bf|15683|rds|local|vector|||0.031|NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced. NaNs produced|
@@ -147,9 +157,13 @@ table2_easyreading|stem|dfafa2bd5a64b197|ffe5645a87d1959d|20297940b39b2404|-8822
 table2_rl|stem|4189fe5158e08919|2809a01c1edc2684|c9317c4774b0482b|-1132525877||t20025.5755182542s|6ce28c86f98a8d6a|265|rds|local|vector|||0.012||
 table2_rp|stem|cc733f87f7ce7f09|55b6fa4995b6613f|ff4646b28e6458cd|180655799||t20025.575518451s|288a5ebf06c70c66|478|rds|local|vector|||0.011||
 threshold_2018|stem|7350c39e04dd837b|2557fc3fdaeb8678|253ede388ac5d063|-2034898831||t20025.5706214432s|a33fb1da66f6e09f|55|rds|local|vector|||0.001||
+ts_4c_grace|stem|7134e13c87cce72d|6d9d15bfb6f1dbd7|377fe34e1fdf602d|537071646||t20034.4829643342s|2efb504fbdd15597|6062379|rds|local|vector|||7.313||
+ts_grace_4c_empty|stem|076e713dfcb7ddb8|23d0d8e7256f4775|5d8a47d5dbdae3a0|1167293740||t20034.4072072123s|1ac27416293fe430|7260|rds|local|vector|||0.013||
 ts_somo_4c|stem|942144ab2866d9e6|fc6e74157d2337e2|738d5cdfb528d3a3|2012441828||t20033.5678423082s|843b9846570ebf36|211928|rds|local|vector|||0.353||
-ts4c|stem|1b0bc97353296756|538162fc75df92da|0e675deab181087d|1395759298||t20033.706321482s|3dd6b0a8bf59d368|208051590|rds|local|vector|||248.359||
-tssomo|stem|ec07aecd2b922f5f|389c5a626677e18d|7ab70366c466b627|-981891072||t20033.7031698267s|1ee3550d367f0f5b|325801536|rds|local|vector|||10.707||
+ts_somo_4c_empty|stem|942144ab2866d9e6|0f679e3ac002609a|63df936a72f2c4ca|778558918||t20034.4287266694s|843b9846570ebf36|211928|rds|local|vector|||0.332||
+ts4c|stem|1b0bc97353296756|aacbf7a1d4b8ca40|52e53f1015bab282|1395759298||t20034.453180166s|3dd6b0a8bf59d368|208051590|rds|local|vector|||259.253||
+tsgrace|stem|5a0aa8706a2759e3|b62047a2448bc8f8|2803872d8605e971|130611557||t20034.4827492531s|5241b422d50feb96|7148865|rds|local|vector|||0.085||
+tssomo|stem|ec07aecd2b922f5f|555d0083d1fce84f|ee04433c850319f0|-981891072||t20034.4499173996s|1ee3550d367f0f5b|325801536|rds|local|vector|||9.857||
 write_out_file|function|44afbf00fc79be28|||||||||||||||
 write_to_rds|function|13c59b82af7fc74c|||||||||||||||
 wscenday|stem|a8bcf11c5da66454|2105934773cd65eb|5aa41130573eb630|364805714||t20025.5706250774s|f2e6f1e773ed4458|17417|rds|local|vector|||0.008||

@@ -192,8 +192,10 @@ plot_grid(p_grace, p_somo, p_4c,
           hjust = 0, vjust = 1, rel_widths = c(1,1, 1)) 
 dev.off()
 
-#######################################################
-
+#########################
+### Correlation plots ###
+#########################
+# Panel 4c-somo
 correlation_4c_somo <- readRDS("plot_input/correlation_4c_somo.rds")
 
 reg4csomo <- copysomo_rds
@@ -201,3 +203,15 @@ values(reg4csomo) <- t(correlation_4c_somo)
 
 plot(reg4csomo,col=rev(tim.colors()))
 
+
+
+#Panel 4c-grace
+
+correlation_4c_grace <- readRDS("plot_input/correlation_4c_grace.rds")
+
+reg4cgrace<-x.grace
+values(reg4cgrace) <- t(r2grace.4c)
+copygrace2<-reg4cgrace
+values(copygrace2)<-NA
+values(copygrace2)[!is.na(values(testmask2))]<-values(reg4cgrace)[!is.na(values(testmask2))]
+plot(copygrace2,col=rev(tim.colors()))

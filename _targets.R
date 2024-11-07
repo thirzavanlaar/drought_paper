@@ -236,14 +236,20 @@ tar_plan(
   
   ts_somo_4c_empty = make_empty_4c_somo(date_axes[[3]]),
   ts_grace_4c_empty = make_empty_4c_grace(date_axes[[4]]),
+  ts_grace_somo_empty = make_empty_somo_grace(),
   dis.4c = get_dis4c(climsoil),
+  dis.4c.grace = get_dis4c_grace(climsoil),
+  dis.somo = get_dis_somo(),
+  
   tssomo = make_tssomo(ts_somo_4c_empty),
   ts4c = make_ts4c(list_4c[[2]], ts_somo_4c_empty, dis.4c),
+  tsgrace = make_tsgrace(ts_grace_4c_empty, list_grace[[1]]),
+  ts_4c_grace = make_ts_4c_grace(ts_grace_4c_empty, list_grace[[1]], list_4c[[2]], dis.4c.grace, date_axes[[3]], date_axes[[4]]),
   
   reg4csomo = make_regsomo4c(ts4c, tssomo, ts_somo_4c_empty),
-  
-  #cor_somo_4c = correlation_somo_4c(map_somo, list_4c[[2]], climsoil, ts_somo_4c),
-  
+  reggrace4c = make_reggrace4c(tsgrace, ts_4c_grace),
+
+    
 )
 
 

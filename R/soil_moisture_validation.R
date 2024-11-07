@@ -39,26 +39,6 @@ mirror<-function (x) #Mirrors a matrix upside-down.
   xx
 }
 
-findall_somo_grace<-function(scell){
-  loc1<-c(somolonlat[,1][scell],somolonlat[,2][scell])
-  check<-mapply(function(x,y){
-    return(dis(loc1,c(x,y)))},
-    gracelonlat[,1],gracelonlat[,2])
-  out<-order(check)[1]
-  return(out)
-}
-
-
-findall_4c_grace <- function(scell){
-  loc1<-c(climsoil$lon[scell],climsoil$lat[scell])
-  check<-mapply(function(x,y){
-    return(dis(loc1,c(x,y)))},
-    gracelonlat[,1],gracelonlat[,2])
-  out<-order(check)[1]
-  return(out)
-}
-
-
 ###################################################################################
 
 read_somo <- function() {
@@ -283,7 +263,6 @@ make_empty_4c_somo <- function(datvek) {
   nlon <- dim(lon)#nrows
   lat <- ncvar_get(ncdf_file_1,"lat")
   nlat <- dim(lat)#ncols
-  print(c(nlon,nlat))
   indlon<-which(lon>5.75 & lon<15.25)
   indlat<-which(lat>47.25 & lat<55.25)
   lonGsomo<-lon[indlon]
@@ -298,8 +277,6 @@ make_empty_4c_somo <- function(datvek) {
 
 
 make_empty_4c_grace <- function(dv.grace) {
-  #needed: dv.grace, longraceAR, latgraceAR
-  
   lonlat_grace<-readRDS("soildata/lonlat_europe.rds")
   
   lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
@@ -308,24 +285,16 @@ make_empty_4c_grace <- function(dv.grace) {
   longraceAR <- lonlat_grace$lon[lonGRACE]
   latgraceAR <- lonlat_grace$lat[latGRACE]  #has to be reverse
   
+  ts_grace_4c_empty <- array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
   
-  
-  
-  
-  tsgrace<-array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
-  
-  
-  
-  ts_somo_4c_empty <- array(NA,dim = c(time=length(datvek),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek,lonGsomo,latGsomo))
-  
-  return(ts_somo_4c_empty)
+  return(ts_grace_4c_empty)
 }
 
 
 
 
 get_dis4c <- function(climsoil) {
-  
+  print("calculating dis.4c, this one takes a while...")
   findall_4c_somo <- function(scell){
     loc1<-c(climsoil$lon[scell],climsoil$lat[scell])
     check<-mapply(function(x,y){
@@ -344,21 +313,11 @@ get_dis4c <- function(climsoil) {
   values(copysomo) <- NA
   values(copysomo)[!is.na(values(mask))] <- values(x.somo)[!is.na(values(mask))]
   somolonlat <- raster::xyFromCell(copysomo,seq(1,ncell(copysomo)))
-  print('after somolonlat')
-  
-  #x.grace <- readRDS("plot_input/map_grace.rds")
-  #mask2 <- terra::rasterize(gerpolyWGS,x.grace)
-  #copygrace <- x.grace
-  #values(copygrace) <- NA
-  #values(copygrace)[!is.na(values(mask2))] <- values(x.grace)[!is.na(values(mask2))]
-  #gracelonlat <- xyFromCell(copygrace,seq(1,ncell(copygrace)))
-  #print('after gracelonlat')
   
   #dis.somo <- sapply(seq(1,ncell(copysomo)),findall_somo_grace)
   #print('after dis.somo')
   dis.4c <- sapply(seq(1,length(climsoil$id2)),findall_4c_somo)
-  print('after dis.4c')
-  
+ 
   return(dis.4c)
 }
 
@@ -369,7 +328,7 @@ make_tssomo <- function(ts_somo_4c_empty) {
   
   #as.vector matrix pro tag und jahr
   #tssomo <- array(NA,dim = c(time=length(datvek),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek,lonGsomo,latGsomo))
-  tssomo <- ts_somo_4c
+  tssomo <- ts_somo_4c_empty
   for (i in seq(along=ts_somo_4c_empty[1,,1])){
     for (j in seq(along=ts_somo_4c_empty[1,1,])){
       tsx <- c(t(somo_l1[,,i,j]))*100+c(t(somo_l2[,,i,j]))*200+c(t(somo_l3[,,i,j]))*200
@@ -405,6 +364,86 @@ make_ts4c <- function(c4all, ts_somo_4c_empty, dis.4c) {
   return(ts4c)
 }
 
+make_tsgrace <- function(ts_grace_4c_empty, perc.grace) {
+  tsgrace <- ts_grace_4c_empty
+  for (i in seq(along=ts_grace_4c_empty[1,,1])){
+    for (j in seq(along=ts_grace_4c_empty[1,1,])){
+      if (all(is.na(perc.grace[,i,j]))) next
+      indNA <- which(is.na(perc.grace[,i,j]))
+      if (length(indNA)>0)tsx <- perc.grace[,i,j][-indNA]
+      else tsx <- perc.grace[,i,j]
+      ztsx <- (tsx-mean(tsx))/sd(tsx)
+      tsgrace[,i,j] <- ztsx
+    }
+  }
+  return(tsgrace)
+}
+
+
+get_dis4c_grace <- function(climsoil) {
+  gerpoly <- vect("../shape_germany/de.shp")
+  gerpolyWGS <- project(gerpoly,"+proj=lonlat +datum=WGS84")
+  
+  x.grace <- readRDS("plot_input/map_grace.rds")
+  mask2 <- terra::rasterize(gerpolyWGS,x.grace)
+  copygrace <- x.grace
+  values(copygrace) <- NA
+  values(copygrace)[!is.na(values(mask2))] <- values(x.grace)[!is.na(values(mask2))]
+  
+  gracelonlat <- xyFromCell(copygrace,seq(1,ncell(copygrace)))
+  
+  findall_4c_grace <- function(scell){
+    loc1 <- c(climsoil$lon[scell],climsoil$lat[scell])
+    check <- mapply(function(x,y){
+      return(dis(loc1,c(x,y)))},
+      gracelonlat[,1],gracelonlat[,2])
+    out <- order(check)[1]
+    return(out)
+  }
+  
+  dis.4c.grace<-sapply(seq(1,length(climsoil$id2)),findall_4c_grace)
+  
+  return(dis.4c.grace)
+}
+
+
+get_dis_somo <- function() {
+  
+  findall_somo_grace <- function(scell){
+    loc1 <- c(somolonlat[,1][scell],somolonlat[,2][scell])
+    check <- mapply(function(x,y){
+      return(dis(loc1,c(x,y)))},
+      gracelonlat[,1],gracelonlat[,2])
+    out <- order(check)[1]
+    return(out)
+  }
+  
+  gerpoly <- vect("../shape_germany/de.shp")
+  gerpolyWGS <- project(gerpoly,"+proj=lonlat +datum=WGS84")
+  
+  x.somo <- readRDS("plot_input/map_somo.rds")
+  mask <- terra::rasterize(gerpolyWGS,x.somo)
+  copysomo <- x.somo
+  values(copysomo) <- NA
+  values(copysomo)[!is.na(values(mask))] <- values(x.somo)[!is.na(values(mask))]
+  somolonlat <- raster::xyFromCell(copysomo,seq(1,ncell(copysomo)))
+  
+  x.grace <- readRDS("plot_input/map_grace.rds")
+  mask2 <- terra::rasterize(gerpolyWGS,x.grace)
+  copygrace <- x.grace
+  values(copygrace) <- NA
+  values(copygrace)[!is.na(values(mask2))] <- values(x.grace)[!is.na(values(mask2))]
+  
+  gracelonlat <- xyFromCell(copygrace,seq(1,ncell(copygrace)))
+  
+  dis.somo <- sapply(seq(1,ncell(copysomo)),findall_somo_grace)
+  
+  return(dis.somo)
+}
+
+
+
+
 make_regsomo4c <- function(ts4c, tssomo, ts_somo_4c_empty) {
   
   r2somo.4c<-matrix(NA,nrow=length(ts_somo_4c_empty[1,,1]),ncol=length(ts_somo_4c_empty[1,1,]))
@@ -424,6 +463,93 @@ make_regsomo4c <- function(ts4c, tssomo, ts_somo_4c_empty) {
   
   return(r2somo.4c)
 }
+
+
+make_ts_4c_grace <- function(ts_grace_4c_empty, perc.grace, c4all, dis.4c.grace, datvek, dv.grace) {
+  
+  indtime <- which(datvek %in% dv.grace)
+  ts4c.grace <- ts_grace_4c_empty
+  indexgrace <- 0
+  for (j in seq(along=ts_grace_4c_empty[1,1,])){
+    for (i in seq(along=ts_grace_4c_empty[1,,1])){
+      indexgrace <- indexgrace + 1
+      tmp <- c4all[dis.4c.grace==indexgrace,indtime]
+      if (is.null(dim(tmp))) tsx <- tmp
+      else tsx <- apply(tmp,2,mean,na.rm=T)
+      if(all(is.na(tsx))) next
+      ztsx <- (tsx-mean(tsx,na.rm=T))/sd(tsx,na.rm=T)
+      ts4c.grace[,i,j] <- ztsx
+    }
+  }
+  return(ts4c.grace)
+}
+
+
+
+make_reggrace4c <- function(tsgrace, ts4c.grace) {
+  lonlat_grace<-readRDS("soildata/lonlat_europe.rds")
+  
+  lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
+  latGRACE<-which(lonlat_grace$lat <55.25 & lonlat_grace$lat>47.25)
+  
+  longraceAR <- lonlat_grace$lon[lonGRACE]
+  latgraceAR <- lonlat_grace$lat[latGRACE]  #has to be reverse
+  
+  r2grace.4c <- matrix(NA,nrow=length(longraceAR),ncol=length(latgraceAR))
+  
+  for (i in seq(along=longraceAR)){
+    for (j in seq(along=latgraceAR)){
+      y <- tsgrace[,i,33-j]
+      x <- ts4c.grace[,i,j]
+      if(all(is.na(x))) next
+      if(all(is.na(y))) next
+      mod <- summary(lm(y~x))
+      r2grace.4c[i,j] <- mod$r.squared
+    }
+  }
+  
+  saveRDS(r2grace.4c, "plot_input/correlation_4c_grace.rds")
+  
+  return(r2grace.4c)
+  
+}
+
+make_empty_somo_grace <- function(dv.grace) {
+  
+  
+  
+  ts_somo_grace_empty <- array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
+  
+  return(ts_somo_grace_empty)
+}
+
+
+make_ts_somo_grace <- function() {
+  #needed: datvek, dv.grace, somolonlat, longraceAR, latgraceAR, dis.somo, tssomo
+  
+  
+  indtime<-which(datvek %in% dv.grace)
+  lonlat.unique<-list(xuni=unique(somolonlat[,1])[order(unique(somolonlat[,1]),decreasing = F)],yuni=unique(somolonlat[,2])[order(unique(somolonlat[,2]),decreasing = T)])
+  
+  
+  indexgrace<-0
+  for (j in seq(along=latgraceAR)){
+    for (i in seq(along=longraceAR)){
+      indexgrace <- indexgrace+1
+      lonindex <- which(lonlat.unique[[1]] %in% somolonlat[dis.somo==indexgrace,1])
+      latindex <- which(lonlat.unique[[2]] %in% somolonlat[dis.somo==indexgrace,2])
+      tmp <- apply(tssomo[indtime,lonindex,latindex],c(1),mean,na.rm=T)
+      if (is.null(dim(tmp))) tsx <- tmp
+      else tsx <- tmp
+      if(all(is.na(tsx))) next
+      ztsx <- (tsx-mean(tsx,na.rm=T))/sd(tsx,na.rm=T)
+      tssomo.grace[,i,j] <- ztsx
+    }
+  }
+  
+  return(tssomo.grace)
+}
+
 
 
 
