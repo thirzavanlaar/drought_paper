@@ -1,23 +1,4 @@
-# Transfer the code from Correlation_maps.R into here
-#Attribution of historical forest drought impacts to climate change
-#To attribute the impacts of historical droughts on forests to climate change,
-#we first tested whether the soil moisture dynamics of the process-based forest model
-#4C represent observational data from remote sensing products over the period 2003-2020 
-#(Methods text 1). The model evaluation shows a high correlation between the simulated soil 
-#moisture dynamics and those obtained from the SoMo-ml data set at daily and annual scale (Figure SOM1).
-#Additional tests with the GRACE data show much less correlation with both 4C and SoMo-ml because XXX. 
-#Yet all three datasets point towards the same trends regarding the most pronounced drought years in 
-#2003 and 2018 providing confidence that the 4C model can capture the extreme soil moisture dynamics 
-#as observed from space and measured at site-level. All three datasets differ in their spatial pattern 
-#of soil moisture in the extreme year 2018 but patterns of 4C and SoMo-ml match well in the south and 
-#GRACE and SoMo-ml in the northwest. The spatial correlations between the three datasets are also very
-#heterogeneous (Figure SOM2), but the R² values between 4C and SoMo-ml are much higher than between 
-#GRACE and 4C or SoMo-ml. Overall, the evaluation shows that the simulated soil moisture dynamics 
-#match the SoMo-ml dataset  much better than GRACE while SoMo-ml and GRACE also differ. Because 
-#SoMo-ml is considered more advanced and robust for assessing soil moisture dynamics (REF), the f
-#indings of these model evaluation tests provide confidence that the soil moisture dynamics of the 
-#4C model also capture the extreme conditions of recent droughts which is required to use the model 
-#in a reliable way for climate change impact attribution.
+
 
 dis <- function(loc1,loc2) {
   round(6371.11*acos(sin(loc1[2]*3.14159/180)*sin(loc2[2]*3.14159/180)+cos(loc2[2]*3.14159/180)*cos(loc1[2]*3.14159/180)*cos(abs(loc1[1]*3.14159/180-loc2[1]*3.14159/180))),2)
@@ -515,8 +496,14 @@ make_reggrace4c <- function(tsgrace, ts4c.grace) {
 }
 
 make_empty_somo_grace <- function(dv.grace) {
+  # TODO is this one different than emtpy 4c grace?
+  lonlat_grace<-readRDS("soildata/lonlat_europe.rds") #TODO dont read this one everywhere
   
+  lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
+  latGRACE<-which(lonlat_grace$lat <55.25 & lonlat_grace$lat>47.25)
   
+  longraceAR <- lonlat_grace$lon[lonGRACE]
+  latgraceAR <- lonlat_grace$lat[latGRACE]  #has to be reverse
   
   ts_somo_grace_empty <- array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
   
@@ -524,17 +511,24 @@ make_empty_somo_grace <- function(dv.grace) {
 }
 
 
-make_ts_somo_grace <- function() {
-  #needed: datvek, dv.grace, somolonlat, longraceAR, latgraceAR, dis.somo, tssomo
+make_ts_somo_grace <- function(datvek, dv.grace, ts_somo_grace_empty, tssomo, dis.somo) {
+  gerpoly <- vect("../shape_germany/de.shp")
+  gerpolyWGS <- project(gerpoly,"+proj=lonlat +datum=WGS84")
   
+  x.somo <- readRDS("plot_input/map_somo.rds")
+  mask <- terra::rasterize(gerpolyWGS,x.somo)
+  copysomo <- x.somo
+  values(copysomo) <- NA
+  values(copysomo)[!is.na(values(mask))] <- values(x.somo)[!is.na(values(mask))]
+  somolonlat <- raster::xyFromCell(copysomo,seq(1,ncell(copysomo)))
   
-  indtime<-which(datvek %in% dv.grace)
-  lonlat.unique<-list(xuni=unique(somolonlat[,1])[order(unique(somolonlat[,1]),decreasing = F)],yuni=unique(somolonlat[,2])[order(unique(somolonlat[,2]),decreasing = T)])
+  indtime <- which(datvek %in% dv.grace)
+  lonlat.unique <- list(xuni=unique(somolonlat[,1])[order(unique(somolonlat[,1]),decreasing = F)],yuni=unique(somolonlat[,2])[order(unique(somolonlat[,2]),decreasing = T)])
+  tssomo.grace <- ts_somo_grace_empty
   
-  
-  indexgrace<-0
-  for (j in seq(along=latgraceAR)){
-    for (i in seq(along=longraceAR)){
+  indexgrace <- 0
+  for (j in seq(along=ts_somo_grace_empty[1,1,])){
+    for (i in seq(along=ts_somo_grace_empty[1,,1])){
       indexgrace <- indexgrace+1
       lonindex <- which(lonlat.unique[[1]] %in% somolonlat[dis.somo==indexgrace,1])
       latindex <- which(lonlat.unique[[2]] %in% somolonlat[dis.somo==indexgrace,2])
@@ -550,6 +544,32 @@ make_ts_somo_grace <- function() {
   return(tssomo.grace)
 }
 
+make_reggracesomo <- function(tsgrace, tssomo.grace) {
+  #needed: longraceAR, latgraceAR, tsgrace, tssomo.grace
+  lonlat_grace<-readRDS("soildata/lonlat_europe.rds") #TODO dont read this one everywhere
+  
+  lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
+  latGRACE<-which(lonlat_grace$lat <55.25 & lonlat_grace$lat>47.25)
+  
+  longraceAR <- lonlat_grace$lon[lonGRACE]
+  latgraceAR <- lonlat_grace$lat[latGRACE]  #has to be reverse
+  
+  r2grace.somo <- matrix(NA,nrow=length(longraceAR),ncol=length(latgraceAR))
+  for (i in seq(along=longraceAR)){
+    for (j in seq(along=latgraceAR)){
+      y <- tsgrace[,i,33-j]
+      x <- tssomo.grace[,i,j]
+      if(all(is.na(x))) next
+      if(all(is.na(y))) next
+      mod <- summary(lm(y~x))
+      r2grace.somo[i,j] <- mod$r.squared
+    }
+  }
+  
+  saveRDS(r2grace.somo, "plot_input/correlation_somo_grace.rds")
+  
+  return(r2grace.somo)  
+}
 
 
 

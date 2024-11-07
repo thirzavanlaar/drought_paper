@@ -195,23 +195,109 @@ dev.off()
 #########################
 ### Correlation plots ###
 #########################
+
+#colors_correlation <- rev(c("#009933","#339933","#669933","#999933","#CC9933","#FF9933"))
+colors_correlation <- rev(c("#339933","#669933","#999933","#CC9933","#FF9933"))
+
 # Panel 4c-somo
 correlation_4c_somo <- readRDS("plot_input/correlation_4c_somo.rds")
 
 reg4csomo <- copysomo_rds
 values(reg4csomo) <- t(correlation_4c_somo)
 
-plot(reg4csomo,col=rev(tim.colors()))
+#plot(reg4csomo,col=rev(tim.colors()))
 
+p_4csomo <- ggplot() +
+  geom_spatraster(data = reg4csomo, aes(fill = lyr.1)) +
+  labs(fill = expression(R^2),"R^2") +
+  theme_classic(base_size = 2) + 
+  ggtitle("4C vs SoMo") +
+  scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
+  #scale_fill_gradientn(colours=colors_correlation,na.value = NA, limits = c(0, 1)) +
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks=element_blank(),
+        plot.background = element_rect(fill='transparent', color=NA),
+        plot.title=element_text(size=20, hjust = 0.5))
+p_4csomo
 
 
 #Panel 4c-grace
 
 correlation_4c_grace <- readRDS("plot_input/correlation_4c_grace.rds")
 
-reg4cgrace<-x.grace
-values(reg4cgrace) <- t(r2grace.4c)
-copygrace2<-reg4cgrace
-values(copygrace2)<-NA
-values(copygrace2)[!is.na(values(testmask2))]<-values(reg4cgrace)[!is.na(values(testmask2))]
-plot(copygrace2,col=rev(tim.colors()))
+reg4cgrace <- x.grace_rds
+values(reg4cgrace) <- t(correlation_4c_grace)
+copygrace2 <- reg4cgrace
+values(copygrace2) <- NA
+values(copygrace2)[!is.na(values(mask2_rds))] <- values(reg4cgrace)[!is.na(values(mask2_rds))]
+#plot(copygrace2,col=rev(tim.colors()))
+
+p_4cgrace <- ggplot() +
+  geom_spatraster(data = copygrace2, aes(fill = lyr.1)) +
+  labs(fill = expression(R^2),"R^2") +
+  theme_classic(base_size = 2) + 
+  ggtitle("4C vs GRACE") +
+  scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
+  #scale_fill_gradientn(colours=colors_correlation,na.value = NA, limits = c(0, 1)) +
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks=element_blank(),
+        plot.background = element_rect(fill='transparent', color=NA),
+        plot.title=element_text(size=20, hjust = 0.5))
+p_4cgrace
+
+
+#Panel somo-grace
+
+correlation_somo_grace <- readRDS("plot_input/correlation_somo_grace.rds")
+
+regsomograce <- x.grace_rds
+values(regsomograce) <- t(correlation_somo_grace)
+copygrace4 <- regsomograce
+values(copygrace4) <- NA
+values(copygrace4)[!is.na(values(mask2_rds))] <- values(regsomograce)[!is.na(values(mask2_rds))]
+#plot(copygrace4, col=rev(tim.colors()))
+
+p_somograce <- ggplot() +
+  geom_spatraster(data = copygrace4, aes(fill = lyr.1)) +
+  labs(fill = expression(R^2),"R^2") +
+  theme_classic(base_size = 2) + 
+  ggtitle("SoMo vs GRACE") +
+  scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
+  #scale_fill_gradientn(colours=colors_correlation,na.value = NA, limits = c(0, 1)) +
+  theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
+        legend.key.size = unit(1.5, "cm"),
+        legend.key = element_rect(color = NA, fill = NA),
+        legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        legend.key.height= unit(0.5, 'cm'),
+        legend.key.width= unit(1, 'cm'),
+        axis.line=element_blank(),
+        axis.text.x=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks=element_blank(),
+        plot.background = element_rect(fill='transparent', color=NA),
+        plot.title=element_text(size=20, hjust = 0.5))
+p_somograce
+
+##########
+
+png("_targets/user/figures/figure_soilmoisture_correlation.png",width=30,height=10,units="cm",res=300)
+plot_grid(p_somograce, p_4csomo, p_4cgrace,
+          labels = 'AUTO', nrow = 1,
+          hjust = 0, vjust = 1, rel_widths = c(1,1, 1)) 
+dev.off()

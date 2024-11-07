@@ -234,9 +234,10 @@ tar_plan(
   map_grace = make_map_grace(date_axes[[4]], list_grace[[1]]),
   map_4c = make_map_4c(climsoil, date_axes[[3]]),
   
+  # Make correlation maps
   ts_somo_4c_empty = make_empty_4c_somo(date_axes[[3]]),
   ts_grace_4c_empty = make_empty_4c_grace(date_axes[[4]]),
-  ts_grace_somo_empty = make_empty_somo_grace(),
+  ts_grace_somo_empty = make_empty_somo_grace(date_axes[[4]]),
   dis.4c = get_dis4c(climsoil),
   dis.4c.grace = get_dis4c_grace(climsoil),
   dis.somo = get_dis_somo(),
@@ -245,11 +246,11 @@ tar_plan(
   ts4c = make_ts4c(list_4c[[2]], ts_somo_4c_empty, dis.4c),
   tsgrace = make_tsgrace(ts_grace_4c_empty, list_grace[[1]]),
   ts_4c_grace = make_ts_4c_grace(ts_grace_4c_empty, list_grace[[1]], list_4c[[2]], dis.4c.grace, date_axes[[3]], date_axes[[4]]),
+  ts_somo_grace = make_ts_somo_grace(date_axes[[3]], date_axes[[4]], ts_grace_somo_empty, tssomo, dis.somo),
   
   reg4csomo = make_regsomo4c(ts4c, tssomo, ts_somo_4c_empty),
   reggrace4c = make_reggrace4c(tsgrace, ts_4c_grace),
-
-    
+  reggracesomo = make_reggracesomo(tsgrace, ts_somo_grace),
 )
 
 
