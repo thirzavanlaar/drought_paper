@@ -161,31 +161,27 @@ dis <- function(loc1,loc2) {
 }
 
 
-gracelonlat<-xyFromCell(copygrace,seq(1,ncell(copygrace)))
-somolonlat<-xyFromCell(copysomo,seq(1,ncell(copysomo)))
+gracelonlat <- xyFromCell(copygrace,seq(1,ncell(copygrace)))
+somolonlat <- xyFromCell(copysomo,seq(1,ncell(copysomo)))
 
-longraceAR<-lonlat_grace$lon[lonGRACE]
-latgraceAR<-lonlat_grace$lat[latGRACE]  #has to be reverse
-
-
-
-
-dis.somo<-sapply(seq(1,ncell(copysomo)),findall_somo_grace)
+longraceAR <- lonlat_grace$lon[lonGRACE]
+latgraceAR <- lonlat_grace$lat[latGRACE]  #has to be reverse
 
 
 
 
+dis.somo <- sapply(seq(1,ncell(copysomo)),findall_somo_grace)
 
 #as.vector matrix pro tag und jahr
-tssomo<-array(NA,dim = c(time=length(datvek),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek,lonGsomo,latGsomo))
+tssomo <- array(NA,dim = c(time=length(datvek),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek,lonGsomo,latGsomo))
 for (i in seq(along=lonGsomo)){
   for (j in seq(along=latGsomo)){
-    tsx<-c(t(somo_l1[,,i,j]))*100+c(t(somo_l2[,,i,j]))*200+c(t(somo_l3[,,i,j]))*200
+    tsx <- c(t(somo_l1[,,i,j]))*100+c(t(somo_l2[,,i,j]))*200+c(t(somo_l3[,,i,j]))*200
     if(all(is.na(tsx))) next
-    indNA<-which(is.na(tsx))
-    tsx<-tsx[-indNA]
-    ztsx<-(tsx-mean(tsx))/sd(tsx)
-    tssomo[,i,j]<-ztsx
+    indNA <- which(is.na(tsx))
+    tsx <- tsx[-indNA]
+    ztsx <- (tsx-mean(tsx))/sd(tsx)
+    tssomo[,i,j] <- ztsx
   }
 }
 

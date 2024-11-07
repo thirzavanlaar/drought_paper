@@ -225,14 +225,24 @@ tar_plan(
   
   list_grace = read_grace(),
   list_somo = read_somo(),
-  z4c = read_4c_soilmoisture(climsoil),
+  list_4c = read_4c_soilmoisture(climsoil),
   date_axes = date_axes_grace(),
-  plot_yearly = plot_yearly_zmin(list_grace[[2]], z4c, list_somo[[1]], date_axes[[1]], date_axes[[2]]),
-  plot_daily = plot_daily_zmin(list_grace[[2]], list_somo[[1]], z4c, date_axes[[3]], date_axes[[4]]),
+  plot_yearly = plot_yearly_zmin(list_grace[[2]], list_4c[[1]], list_somo[[1]], date_axes[[1]], date_axes[[2]]),
+  plot_daily = plot_daily_zmin(list_grace[[2]], list_somo[[1]], list_4c[[1]], date_axes[[3]], date_axes[[4]]),
   
-  map_somo = make_map_somo(list_somo[[2]]),
+  map_somo = make_map_somo(list_somo[[2]], gerpolyWGS),
   map_grace = make_map_grace(date_axes[[4]], list_grace[[1]]),
-  map_4c = make_map_4c(climsoil, date_axes[[3]])
+  map_4c = make_map_4c(climsoil, date_axes[[3]]),
+  
+  ts_somo_4c_empty = make_empty_4c_somo(date_axes[[3]]),
+  ts_grace_4c_empty = make_empty_4c_grace(date_axes[[4]]),
+  dis.4c = get_dis4c(climsoil),
+  tssomo = make_tssomo(ts_somo_4c_empty),
+  ts4c = make_ts4c(list_4c[[2]], ts_somo_4c_empty, dis.4c),
+  
+  reg4csomo = make_regsomo4c(ts4c, tssomo, ts_somo_4c_empty),
+  
+  #cor_somo_4c = correlation_somo_4c(map_somo, list_4c[[2]], climsoil, ts_somo_4c),
   
 )
 

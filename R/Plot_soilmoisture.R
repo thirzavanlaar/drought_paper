@@ -1,6 +1,8 @@
 library(ggplot2)
 library(cowplot)
 library(RColorBrewer)
+library(raster)
+library(tidyterra)
 
 # Soil moisture figures
 mycols <- c(lightblue = "#64B5F6", blue = '#2196F3', darkblue='#1976D2', orange = "#ff7f0e", green = "#57C254")
@@ -8,6 +10,8 @@ mycols <- c(lightblue = "#64B5F6", blue = '#2196F3', darkblue='#1976D2', orange 
 zmin_yearly <- as.data.frame(readRDS("plot_input/zmin_yearly.rds"))
 
 cor_4c_grace <- cor(zmin_yearly$zgra.min, zmin_yearly$z4c.min)
+cor_somo_grace <- cor(zmin_yearly$zsomo.min, zmin_yearly$zgra.min)
+cor_4c_somo <- cor(zmin_yearly$zsomo.min, zmin_yearly$z4c.min)
 
 datetime_year <- seq(as.Date("2003-01-01"), as.Date("2020-01-01"), by="year")
 
@@ -50,7 +54,7 @@ abline(v=as.Date("2018-08-30"),lty=2,col='grey50')
 abline(v=as.Date("2003-08-30"),lty=2,col='grey50')
 
 legend("topleft",c("Grace","SOMOml","4C"),lty=1,col=c(mycols["orange"],mycols["green"],mycols["darkblue"]),lwd=2,bty="n")
-axis.Date(1, at=seq(min(datetime), max(Sdatetime), by="1 year"), format="%Y")
+axis.Date(1, at=seq(min(datetime), max(datetime), by="1 year"), format="%Y")
 pb <- recordPlot()
 
 ##################################################
@@ -68,9 +72,9 @@ dev.off()
 
 plot_grid(pa,pb)
 
-##################################################
+###############
 #### Maps #####
-######################
+###############
 map_colors <- c('#ffffcc','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84')
 gerpoly<-vect("../shape_germany/de.shp")
 gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
@@ -84,9 +88,9 @@ x.grace_rds <- readRDS("plot_input/map_grace.rds")
 
 mask2_rds <- rasterize(gerpolyWGS,x.grace_rds)
 
-copygrace_rds<-x.grace_rds
-values(copygrace_rds)<-NA
-values(copygrace_rds)[!is.na(values(mask2_rds))]<-values(x.grace_rds)[!is.na(values(mask2_rds))]
+copygrace_rds <- x.grace_rds
+values(copygrace_rds) <- NA
+values(copygrace_rds)[!is.na(values(mask2_rds))] <- values(x.grace_rds)[!is.na(values(mask2_rds))]
 p1<-function(x){
   par(mar=c(3,3,0.5,0.5))
   plot(copygrace_rds,col=rev(tim.colors()))
@@ -188,4 +192,12 @@ plot_grid(p_grace, p_somo, p_4c,
           hjust = 0, vjust = 1, rel_widths = c(1,1, 1)) 
 dev.off()
 
+#######################################################
+
+correlation_4c_somo <- readRDS("plot_input/correlation_4c_somo.rds")
+
+reg4csomo <- copysomo_rds
+values(reg4csomo) <- t(correlation_4c_somo)
+
+plot(reg4csomo,col=rev(tim.colors()))
 
