@@ -33,37 +33,34 @@ compute_data_for_map_rp <- function(scenario, b3_ecke_raum, threshold_2018, shp_
   }  
   
   # Apply gamma distribution to every Wuchsgebiet
-  
-  #fit_params <- function(timeseries) {
-  #  return_levels <- seq(1, 365)
-  #  fit_params <- fitdist(as.vector(na.omit(timeseries)), 'gamma', start=list(shape=2, rate=0.05))
-  #  return_periods <-
-  #    1 / (1 - pgamma(return_levels,
-  #                    shape=fit_params$estimate[['shape']],
-  #                    rate=fit_params$estimate[['rate']]))
-  #  return(return_periods)
-  #}
-  #return_periods <- lapply(wb_means, fit_params)
-
-  did_not_work <- 0
+  did_not_work_mle <- 0
+  did_not_work_mme <- 0
   return_levels <- seq(1, 365)
   rp_2018 <-c()
   for (j in 1:length(wb_means)) {
-    fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05)))
+    fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05),method="mle"))
     if (class(fit_params)!="try-error") {
-      fit_params <- fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05))
       return_periods <-
         1 / (1 - pgamma(return_levels,
                         shape=fit_params$estimate[['shape']],
                         rate=fit_params$estimate[['rate']]))
-      rp_2018 <- c(rp_2018, return_periods[round(threshold_2018)]) #TODO dont hardcode this value
+      rp_2018 <- c(rp_2018, return_periods[round(threshold_2018)]) 
     } else {
-      did_not_work <- did_not_work + 1
-      rp_2018 <- c(rp_2018, NA)
+      did_not_work_mle <- did_not_work_mle + 1
+      fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05),method="mme"))
+      if (class(fit_params)!="try-error") {
+        return_periods <-
+          1 / (1 - pgamma(return_levels,
+                          shape=fit_params$estimate[['shape']],
+                          rate=fit_params$estimate[['rate']]))
+        rp_2018 <- c(rp_2018, return_periods[round(threshold_2018)]) 
+      } else {
+        did_not_work_mme <- did_not_work_mme + 1
+        rp_2018 <- c(rp_2018, NA)
+      }
     }
   }
-  
-  rp_2018[is.infinite(rp_2018)] <- NA
+  #rp_2018[is.infinite(rp_2018)] <- NA
   rp_2018 <- as.data.frame(rp_2018)
   rp_2018$Wb <- all_wb
   
@@ -74,18 +71,14 @@ compute_data_for_map_rp <- function(scenario, b3_ecke_raum, threshold_2018, shp_
     saveRDS(shp_growth_area_mergeddata, filename)
   }
   
-  
-  
-  #colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
+  print(paste0('did not work with method mle: ', did_not_work_mle))
+  print(paste0('did not work with method mme: ', did_not_work_mme))
   
   #pb <- ggplot(shp_growth_area_mergeddata) +
   #  geom_sf(aes(fill = rp_2018)) +
   #  scale_fill_stepsn(colours = colours_for_plot,
   #                    limits = c(0, 10000),
   #                    n.breaks = 5 )
-  
-  
-  
   
   return(rp_2018)
 }
