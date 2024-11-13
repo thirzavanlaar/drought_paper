@@ -210,6 +210,12 @@ tar_plan(
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
   ), rp_dwd_max),
+  #########
+  ### Figure 5 ###
+  ################
+  simdata = get_simdat(),
+  weham_data = get_weham(),
+  
 )
 
 
