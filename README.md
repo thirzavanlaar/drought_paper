@@ -3,6 +3,6 @@
 
 ## Getting started
 
-Data can be found here: /p/projects/imaestro/drought/reruns_thirza/data
+Data can be found here: /p/projects/waldspektrum/thirza/drought_paper/simulations/reruns_thirza/data
 
 
