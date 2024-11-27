@@ -20,16 +20,16 @@ col2alpha <- function(col, alpha) {
 }
 
 ## read data
-setwd("/p/projects/imaestro/drought/reruns_thirza/")
-simdat <- read.table("figures/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
+#setwd("/p/projects/imaestro/drought/reruns_thirza/")
+simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
 simdat <- simdat[order(simdat$id2), ]
 str(simdat)
 
-weham <- readRDS("../uebergabe/figure5_ready/WEHAM_KNOW_b23_baeume_plus_vereinigung.rds")
+weham <- readRDS("data/WEHAM_KNOW_b23_baeume_plus_vereinigung.rds")
 weham$id <- paste(weham$TNR, weham$ENR, sep = "x")
 str(weham)
 # hier auf 6122 wechseln
-climDWD <- readRDS("../uebergabe/figure5_ready/dwd6122_star_newvariables_difens.rds")
+climDWD <- readRDS("data/dwd6122_star_newvariables_difens.rds")
 str(climDWD)
 
 quv <- c("1_7000", "7001_14000", "14001_21000", "21001_28000", "28001_35000", "35001_42000", "42001_48503")
@@ -203,7 +203,7 @@ for (i in seq(along = wgebv)) {
     modmeanp <- tapply(modcollect, modyear, mean, na.rm = T)
     modmean[which(seq(1961, 2022) %in% as.integer(names(modmeanp)))] <- modmeanp
     fitmod <- summary(lm(predmean ~ modmean))
-    png(paste0("/home/mahnken/git/drought_paper/figures_conversion/lindwd6122_", wgebv[i], ".png"),
+    png(paste0("_targets/user/figures/lindwd6122_", wgebv[i], ".png"),
       width = 14, height = 14, units = "cm", res = 300, pointsize = 10
     )
     par(mfrow = c(2, 1), mar = c(3, 5, 5, 0.5))
@@ -274,4 +274,4 @@ for (i in seq(along = wgebv)) {
   print(i)
 }
 
-saveRDS(wgeblist, "/home/mahnken/git/drought_paper/figures_conversion/wgeblist_modout_newlinmodel_dwd6122.rds")
+saveRDS(wgeblist, "data/wgeblist_modout_newlinmodel_dwd6122.rds")

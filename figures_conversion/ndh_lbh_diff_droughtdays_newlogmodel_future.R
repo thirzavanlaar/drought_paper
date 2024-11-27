@@ -21,14 +21,14 @@ col2alpha <- function(col, alpha) {
 }
 
 
-setwd("/p/projects/imaestro/drought/reruns_thirza/")
-simdat <- read.table("figures/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
+#setwd("/p/projects/imaestro/drought/reruns_thirza/")
+simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
 simdat <- simdat[order(simdat$id2), ]
 str(simdat)
 
 model <- c("GFDL-ESM4", "IPSL-CM6A-LR", "MPI-ESM1-2-HR", "MRI-ESM2-0", "UKESM1-0-LL")
 scen <- c("ssp126", "ssp245", "ssp370", "ssp585")
-path <- c("/p/projects/imaestro/drought/uebergabe/figure5_ready/klivar_scen/")
+#path <- c("/p/projects/imaestro/drought/uebergabe/figure5_ready/klivar_scen/")
 tdat <- array(NA, dim = c(20, 85, 340))
 pdat <- array(NA, dim = c(20, 85, 340))
 vegKWBdat <- array(NA, dim = c(20, 85, 340))
@@ -40,26 +40,26 @@ n <- 0
 # x
 # length(tmp)
 
-for (i in seq(along = scen)) {
-  for (j in seq(along = model)) {
-    n <- n + 1
-    tmp <- readRDS(paste0(path, scen[i], "_", model[j], "_newvariables_difens.rds"))
-    # tmp2<-sapply(tmp,function(x)return(x[,1]))
-    tdat[n, , ] <- sapply(tmp, function(x) {
-      return(x$MAT)
-    })
-    pdat[n, , ] <- sapply(tmp, function(x) {
-      return(x$MAP)
-    })
-    vegKWBdat[n, , ] <- sapply(tmp, function(x) {
-      return(x$vegKWB)
-    })
-    gdd5dat[n, , ] <- sapply(tmp, function(x) {
-      return(x$gdd5)
-    })
-  }
-}
-str(tdat)
+# for (i in seq(along = scen)) {
+#   for (j in seq(along = model)) {
+#     n <- n + 1
+#     tmp <- readRDS(paste0(path, scen[i], "_", model[j], "_newvariables_difens.rds"))
+#     # tmp2<-sapply(tmp,function(x)return(x[,1]))
+#     tdat[n, , ] <- sapply(tmp, function(x) {
+#       return(x$MAT)
+#     })
+#     pdat[n, , ] <- sapply(tmp, function(x) {
+#       return(x$MAP)
+#     })
+#     vegKWBdat[n, , ] <- sapply(tmp, function(x) {
+#       return(x$vegKWB)
+#     })
+#     gdd5dat[n, , ] <- sapply(tmp, function(x) {
+#       return(x$gdd5)
+#     })
+#   }
+# }
+# str(tdat)
 
 # scen<-c("hist")
 # path<-c("c:/Users/gutsch/Documents/drought_study/newsim/climatedata/")
@@ -76,11 +76,13 @@ str(tdat)
 # str(tdathist)
 
 
-stchar <- read.table("/p/projects/imaestro/difens/data/standchar_droughtstudy_reinb4C.csv", header = T, sep = ";")
-str(stchar)
+#stchar <- read.table("/p/projects/imaestro/difens/data/standchar_droughtstudy_reinb4C.csv", header = T, sep = ";")
+#str(stchar)
+
+
 # alldat <- read.table("c:/Users/gutsch/d_lt429/weham/work/manage/alldat_bwi3sim_waumbau.txt", header = T, sep = "\t")
 # str(alldat)
-weham <- readRDS("../uebergabe/figure5_ready/WEHAM_KNOW_b23_baeume_plus_vereinigung.rds")
+weham <- readRDS("data/WEHAM_KNOW_b23_baeume_plus_vereinigung.rds")
 weham$id <- paste(weham$TNR, weham$ENR, sep = "x")
 str(weham)
 # hier auf 6122 wechseln
@@ -141,9 +143,11 @@ wgeblist.fut <- list()
 s <- 1
 i <- 1
 
-for (s in seq(along = scens)) {
+#for (s in seq(along = scens)) {
+  s <- scen[1]
   wgebtmp <- list()
-  for (i in seq(along = wgebv)) {
+  #for (i in seq(along = wgebv)) {
+    i <- 4
     indplot <- which(simdat$wgeb == wgebv[i])
     traetmp <- simdat$id[simdat$wgeb == wgebv[i]]
     indcli <- which(idcli.scen %in% simdat$cli_isimip3b[simdat$wgeb == wgebv[i]])
@@ -254,10 +258,10 @@ for (s in seq(along = scens)) {
     }
     wgebtmp[[i]] <- list(wgeb = wgebv[i], modN = modN, modL = modL, nh.predict = nh.predict, lh.predict = lh.predict) # daframe=inalldf0,newdata=newdata,
     print(i)
-  }
-  wgeblist.fut[[s]] <- list(scennrio = scens[s], out = wgebtmp)
+  #}
+  #wgeblist.fut[[s]] <- list(scennrio = scens[s], out = wgebtmp)
   print(s)
-}
+#}
 
 saveRDS(wgeblist.fut, "/home/mahnken/git/drought_paper/figures_conversion/wgeblist_onlymodelobject_future.rds")
 # wgeblist.fut<-readRDS("c:/Users/gutsch/Documents/drought_study/newsim/dwd6122/wgeblist_linmodel_future.rds")

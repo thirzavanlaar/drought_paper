@@ -12,10 +12,10 @@ col2alpha <- function(col, alpha) {
         rgb(col_rgb[1], col_rgb[2], col_rgb[3], alpha = alpha)
 }
 
-wgebdwd <- read.table("/p/projects/imaestro/drought/uebergabe/figure5_ready/wgebdwd_waumbau.txt", sep = ";", header = T)
+wgebdwd <- read.table("data/wgebdwd_waumbau.txt", sep = ";", header = T)
 wgebarea <- wgebdwd[, c(2, 4, 11)]
 
-simdat <- read.table("/p/projects/imaestro/drought/reruns_thirza/figures/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
+simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
 simdat <- simdat[order(simdat$id2), ]
 str(simdat)
 
@@ -49,7 +49,7 @@ str(simdat)
 # str(dfNstands)
 # write.table(dfNstands,"c:/Users/gutsch/Documents/drought_study/newsim/dwd6122/table_coniferdom_stands.txt",row.names = F,sep=";")
 
-dfNstands <- read.table("/p/projects/imaestro/drought/uebergabe/figure5_ready/table_coniferdom_stands.txt", header = T, sep = ";")
+dfNstands <- read.table("data/table_coniferdom_stands.txt", header = T, sep = ";")
 str(dfNstands)
 
 
@@ -73,7 +73,11 @@ rm(dfNstands)
 
 
 ##############################################################
-wgeblist.fut <- readRDS("/home/mahnken/git/drought_paper/figures_conversion/wgeblist_onlymodelobject_future.rds")
+
+# This thing is too big!!
+wgeblist.fut <- readRDS("data/wgeblist_onlymodelobject_future.rds")
+
+
 model <- c("GFDL-ESM4", "IPSL-CM6A-LR", "MPI-ESM1-2-HR", "MRI-ESM2-0", "UKESM1-0-LL")
 scen <- c("ssp126", "ssp245", "ssp370", "ssp585")
 path <- c("/p/projects/imaestro/drought/uebergabe/figure5_ready/klivar_scen/")
@@ -88,26 +92,27 @@ n <- 0
 # x
 # length(tmp)
 
-for (i in seq(along = scen)) {
-        for (j in seq(along = model)) {
-                n <- n + 1
-                tmp <- readRDS(paste0(path, scen[i], "_", model[j], "_newvariables_difens.rds"))
-                # tmp2<-sapply(tmp,function(x)return(x[,1]))
-                tdat[n, , ] <- sapply(tmp, function(x) {
-                        return(x$MAT)
-                })
-                pdat[n, , ] <- sapply(tmp, function(x) {
-                        return(x$MAP)
-                })
-                vegKWBdat[n, , ] <- sapply(tmp, function(x) {
-                        return(x$vegKWB)
-                })
-                gdd5dat[n, , ] <- sapply(tmp, function(x) {
-                        return(x$gdd5)
-                })
-        }
-}
-str(tdat)
+# for (i in seq(along = scen)) {
+#         for (j in seq(along = model)) {
+#                 n <- n + 1
+#                 tmp <- readRDS(paste0(path, scen[i], "_", model[j], "_newvariables_difens.rds"))
+#                 # tmp2<-sapply(tmp,function(x)return(x[,1]))
+#                 tdat[n, , ] <- sapply(tmp, function(x) {
+#                         return(x$MAT)
+#                 })
+#                 pdat[n, , ] <- sapply(tmp, function(x) {
+#                         return(x$MAP)
+#                 })
+#                 vegKWBdat[n, , ] <- sapply(tmp, function(x) {
+#                         return(x$vegKWB)
+#                 })
+#                 gdd5dat[n, , ] <- sapply(tmp, function(x) {
+#                         return(x$gdd5)
+#                 })
+#         }
+# }
+# str(tdat)
+
 # mtdat<-apply(tdat,c(2,3),mean,na.rm=T)
 # mpdat<-apply(pdat,c(2,3),mean,na.rm=T)
 # mvegKWBdat<-apply(vegKWBdat,c(2,3),mean,na.rm=T)
@@ -251,7 +256,7 @@ minscen2 <- apply(pavdru, c(2, 3), quantile, p = 0.25, na.rm = T)[2, ]
 maxscen3 <- apply(pavdru, c(2, 3), quantile, p = 0.75, na.rm = T)[3, ]
 minscen3 <- apply(pavdru, c(2, 3), quantile, p = 0.25, na.rm = T)[3, ]
 
-png("/home/mahnken/git/drought_paper/figures_conversion/unplanned_perc_change_linmodel_zeitplot2050_withDpaw40.png", width = 15, height = 16, res = 300, pointsize = 11, units = "cm")
+png("_targets/user/figures/unplanned_perc_change_linmodel_zeitplot2050_withDpaw40.png", width = 15, height = 16, res = 300, pointsize = 11, units = "cm")
 par(las = 1, mar = c(0.5, 4, 0.1, 4), mgp = c(2.7, 1, 0), mfrow = c(2, 1))
 
 plot(2023:2050, 2023:2050, type = "n", ylim = c(40, 120), ylab = expression(paste("", italic(D[paw40]), " [days]")), xlab = "", axes = F)
@@ -381,7 +386,7 @@ minscen2 <- apply(pavdr, c(2, 3), quantile, p = 0.25, na.rm = T)[2, ]
 maxscen3 <- apply(pavdr, c(2, 3), quantile, p = 0.75, na.rm = T)[3, ]
 minscen3 <- apply(pavdr, c(2, 3), quantile, p = 0.25, na.rm = T)[3, ]
 
-png("/home/mahnken/git/drought_paper/figures_conversion/planned_perc_change_linmodel_zeitplot2050_withDpaw40.png", width = 15, height = 16, res = 300, pointsize = 11, units = "cm")
+png("_targets/user/figures/planned_perc_change_linmodel_zeitplot2050_withDpaw40.png", width = 15, height = 16, res = 300, pointsize = 11, units = "cm")
 par(las = 1, mar = c(0.5, 4, 0.1, 4), mgp = c(2.7, 1, 0), mfrow = c(2, 1))
 
 plot(2023:2050, 2023:2050, type = "n", ylim = c(40, 120), ylab = expression(paste("", italic(D[paw40]), " [days]")), xlab = "", axes = F)
@@ -460,7 +465,7 @@ minscen2 <- apply(pavdru, c(2, 3), quantile, p = 0.25, na.rm = T)[2, ]
 maxscen3 <- apply(pavdr, c(2, 3), quantile, p = 0.75, na.rm = T)[3, ]
 minscen3 <- apply(pavdr, c(2, 3), quantile, p = 0.25, na.rm = T)[3, ]
 
-png("/home/mahnken/git/drought_paper/figures_conversion/figure5_perc_change_linmodel_zeitplot2050_withDpaw40.png", width = 15, height = 16, res = 300, pointsize = 11, units = "cm")
+png("_targets/user/figures/figure5_perc_change_linmodel_zeitplot2050_withDpaw40.png", width = 15, height = 16, res = 300, pointsize = 11, units = "cm")
 par(las = 1, mar = c(0.5, 4, 0.1, 4), mgp = c(2.7, 1, 0), mfrow = c(2, 1))
 
 plot(2023:2050, 2023:2050, type = "n", ylim = c(40, 120), ylab = expression(paste("", italic(D[paw40]), " [days]")), xlab = "", axes = F)
@@ -556,8 +561,8 @@ for (i in seq(along = wgebv)) {
 str(nh.predict.wgeb)
 
 ##################################################################################################################
-wgeblist.dwd6122 <- readRDS("/home/mahnken/git/drought_paper/figures_conversion/wgeblist_modout_newlinmodel_dwd6122.rds")
-dwd6122 <- readRDS("/p/projects/imaestro/drought/uebergabe/figure5_ready/dwd6122_star_newvariables_difens.rds")
+wgeblist.dwd6122 <- readRDS("data/wgeblist_modout_newlinmodel_dwd6122.rds")
+dwd6122 <- readRDS("data/dwd6122_star_newvariables_difens.rds")
 dwd6122[[1]]
 length(dwd6122)
 namcli <- names(dwd6122)
@@ -626,7 +631,7 @@ indnatable <- apply(new.gismap.forestconv.wgeb, 1, function(x) {
         return(any(is.na(x)))
 })
 
-write.table(new.gismap.forestconv.wgeb[which(indnatable == F), ], "/home/mahnken/git/drought_paper/figures_conversion/newgismap_forestconversion_fig5B.csv", sep = ";", row.names = F)
+write.table(new.gismap.forestconv.wgeb[which(indnatable == F), ], "data/newgismap_forestconversion_fig5B.csv", sep = ";", row.names = F)
 
 
 
