@@ -67,6 +67,7 @@ tar_source("R/preprocessing_maps.R")
 tar_source("R/create_map.R")
 tar_source("R/panels_figure1.R")
 tar_source("R/create_tables.R")
+tar_source("R/fit_poisson.R")
 
 # Target list.
 tar_plan(
@@ -210,12 +211,14 @@ tar_plan(
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
   ), rp_dwd_max),
-  #########
+  ################
   ### Figure 5 ###
   ################
-  simdata = get_simdat(),
+  simdat = get_simdat(),
   weham_data = get_weham(),
-  
+  tar_file_read(climDWD, "data/dwd6122_star_newvariables_difens.rds", readRDS(!!.x)),
+  dwdall_2022 = get_dwdall_2022(),
+  wgeblist = big_loop(simdat, weham_data, climDWD, dwdall_2022)
 )
 
 
