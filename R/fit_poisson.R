@@ -1,9 +1,4 @@
-# steps:
-#1. build df with all data:
-# 3D -> time x plots x variables?
-# Or do I first do a weighted average over the whole country?
-# Fit on DWD data? Historic data? Both?
-# Dummy var for needle vs broadleaf
+
 
 ##################
 # Questions:
@@ -53,12 +48,12 @@ get_dwdall_2022 <- function() {
 
 
 
-big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
+poisson_dwd <- function(simdat, wehamdata, climDWD, dwdall) {
   namcli <- names(climDWD)
   idcli <- as.integer(as.numeric(sapply(namcli, function(x) {
     return(unlist(strsplit(x, "b"))[1])
   })))
-  #str(idcli) #60034, 60035, 60041, etc
+  #str(idcli) # -> 60034, 60035, 60041, etc
   idcli.scen <- seq(1, 340) + 10000
   
   wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgebiete I think
@@ -70,32 +65,41 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
     traetmp <- simdat$id[simdat$wgeb == wgebv[i]]
     indcli <- which(idcli %in% simdat$WSTAT[simdat$wgeb == wgebv[i]])
     tmp.weham <- subset(wehamdata, id %in% traetmp & !is.na(Ba3))
+    # indices nadel and laub:
     indNB <- which(tmp.weham$Ba3 < 100)
     indLB <- which(tmp.weham$Ba3 >= 100)
+    # basal area nadel and laub:
     gfNB <- tapply((tmp.weham$Bhd3[indNB]**2 * pi / 4) * tmp.weham$N_ha3[indNB] / 1000000, tmp.weham$id[indNB], sum)
     gfLB <- tapply((tmp.weham$Bhd3[indLB]**2 * pi / 4) * tmp.weham$N_ha3[indLB] / 1000000, tmp.weham$id[indLB], sum)
+    # average age nadel and laub:
     alterNB <- tapply(tmp.weham$Al_ba3[indNB], tmp.weham$id[indNB], mean, na.rm = T)
     alterLB <- tapply(tmp.weham$Al_ba3[indLB], tmp.weham$id[indLB], mean, na.rm = T)
-    gfAL <- tapply((tmp.weham$Bhd3**2 * pi / 4) * tmp.weham$N_ha3 / 1000000, tmp.weham$id, sum)
     
+    # basal area all (?):
+    gfAL <- tapply((tmp.weham$Bhd3**2 * pi / 4) * tmp.weham$N_ha3 / 1000000, tmp.weham$id, sum)
+    # Anteil nadel and laub (?):
     gfantNB <- mapply(function(x, y) {
       return(x / gfAL[names(gfAL) == y])
     }, x = as.numeric(gfNB), y = names(gfNB))
     gfantLB <- mapply(function(x, y) {
       return(x / gfAL[names(gfAL) == y])
     }, x = as.numeric(gfLB), y = names(gfLB))
+    # categorize plots as nadel or laub:
     lbhid <- names(gfantLB[gfantLB > 0.5])
     ndhid <- names(gfantNB[gfantNB >= 0.5])
     indLplot <- which(simdat$id %in% lbhid)
     indNplot <- which(simdat$id %in% ndhid)
     
+    # if enough plots:
     if (length(indLplot) > 2 & length(indNplot) > 2) {
       indbwi3N <- which(ndhid %in% simdat$id)
       indbwi3L <- which(lbhid %in% simdat$id)
       
+      # dataframe with stand info
       xdf <- data.frame(
         bart = as.factor(c(rep("N", length(indbwi3N) * 62), rep("L", length(indbwi3L) * 62))),
-        alter = c(rep(alterNB[indbwi3N], each = 62), rep(alterLB[indbwi3L], each = 62)), gf = c(rep(gfNB[indbwi3N], each = 62), rep(gfLB[indbwi3L], each = 62)),
+        alter = c(rep(alterNB[indbwi3N], each = 62), rep(alterLB[indbwi3L], each = 62)), 
+        gf = c(rep(gfNB[indbwi3N], each = 62), rep(gfLB[indbwi3L], each = 62)),
         year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
         trae = c(rep(ndhid[indbwi3N], each = 62), rep(lbhid[indbwi3L], each = 62))
       )  
@@ -107,6 +111,7 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
         return(which(idcli == x))
       })
       
+      # Dataframe with climate variables
       climxdf <- data.frame(
         year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
         cliid = c(rep(simdat$WSTAT[indNplot], each = 62), rep(simdat$WSTAT[indLplot], each = 62)),
@@ -133,8 +138,10 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
         })))
       )
       
+      # Merge stand and climate variables
       inxdf <- merge(xdf, climxdf, by.x = c("trae", "year"), by.y = c("traid", "year"))
   
+      # dataframe with dpaw40 and rootnfk
       drallN <- dwdall[, indNplot]
       drallL <- dwdall[, indLplot]
       
@@ -145,8 +152,10 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
         drall = c(as.vector(drallN), as.vector(drallL))
       )
       
+      # merge dataframes
       inalldf <- merge(inxdf, inydf, by.x = c("trae", "year"), by.y = c("traid", "year"))
       
+      # Prepare complete dataframe for model fitting
       ina <- apply(inalldf, 1, function(x) {
         return(all(!is.na(x)))
       })
@@ -156,6 +165,7 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
       inmodN <- inalldf0[inalldf0$bart == "N", ]
       inmodL <- inalldf0[inalldf0$bart == "L", ]
       
+      # Model prep
       modN <- lm(drall ~ alter + gf + MAT + MAP + vegKWB + gdd5 + nfk, data = inmodN)
       modL <- lm(drall ~ alter + gf + MAT + MAP + vegKWB + gdd5 + nfk, data = inmodL)
       
@@ -167,7 +177,7 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
       predyear <- integer()
       modyear <- integer()
       
-      print("loop line 170")
+      # I think here a model is fitted on every laubholz stand and then averaged
       for (xx in seq(along = standvL)) {
         nfktmp <- as.numeric(unlist(strsplit(standvL[xx], split = "X"))[1])
         altertmp <- as.numeric(unlist(strsplit(standvL[xx], split = "X"))[2])
@@ -194,6 +204,7 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
         predyear <- c(predyear, 1961:2022)
         modyear <- c(modyear, modeldat$year)
       }
+      
       predmean <- tapply(predcollect, predyear, mean, na.rm = T)
       modmean <- rep(NA, length(1961:2022))
       modmeanp <- tapply(modcollect, modyear, mean, na.rm = T)
@@ -212,11 +223,13 @@ big_loop <- function(simdat, wehamdata, climDWD, dwdall) {
       text(1961, 250, paste0("R<U+FFFD>= ", round(fitmod$adj.r.squared, digits = 2)), pos = 4)
       legend("topright", c("prediction linear model", "simulation 4C"), lty = c(2, 1), col = c("black", "red"), bty = "n", cex = 0.8)
       
+      
+      # Here the regression for nadelholz
       predcollect <- numeric()
       modcollect <- numeric()
       predyear <- integer()
       modyear <- integer()
-      print("loop line 220")
+      
       for (xx in seq(along = standvN)) {
         nfktmp <- as.numeric(unlist(strsplit(standvN[xx], split = "X"))[1])
         altertmp <- as.numeric(unlist(strsplit(standvN[xx], split = "X"))[2])
