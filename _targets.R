@@ -107,7 +107,7 @@ tar_plan(
   # Calculate return periods for historical and future scenarios.
   ssp_data = read_ssp_data(),
   hist_data = read_hist(),
-  wscenday = make_new_wscenday(hist_data, ssp_data), # change into something like tar_file_write?
+  wscenday = make_new_wscenday(hist_data, ssp_data), 
   #tar_file_read(wscenday, "data/wscenday_fig3_new.rds", readRDS(!!.x)),
   
   Ihist = which(seq(1901, 2022) %in% seq(2014, by = -1, length.out = 114)),
@@ -218,46 +218,47 @@ tar_plan(
   #################
   ### Figure 4 ####
   #################
-  map_hist = compute_data_for_map_rp(
-    scenario="hist",
-    b3_ecke_raum=b3_ecke_raum, 
-    threshold_2018=threshold_2018,
-    shp_growth_area=shp_growth_area, 
-    store_data=TRUE,
-    filename="plot_input/map_rp_hist.rds"
-    ),
-  map_ssp126 = compute_data_for_map_rp(
-    scenario="ssp126",
-    b3_ecke_raum=b3_ecke_raum, 
-    threshold_2018=threshold_2018,
-    shp_growth_area=shp_growth_area, 
-    store_data=TRUE,
-    filename="plot_input/map_rp_ssp126.rds"
-  ),
-  map_ssp245 = compute_data_for_map_rp(
-    scenario="ssp245",
-    b3_ecke_raum=b3_ecke_raum, 
-    threshold_2018=threshold_2018,
-    shp_growth_area=shp_growth_area, 
-    store_data=TRUE,
-    filename="plot_input/map_rp_ssp245.rds"
-  ),
-  map_ssp370 = compute_data_for_map_rp(
-    scenario="ssp370",
-    b3_ecke_raum=b3_ecke_raum, 
-    threshold_2018=threshold_2018,
-    shp_growth_area=shp_growth_area, 
-    store_data=TRUE,
-    filename="plot_input/map_rp_ssp370.rds"
-  ),
-  map_ssp585 = compute_data_for_map_rp(
-    scenario="ssp585",
-    b3_ecke_raum=b3_ecke_raum, 
-    threshold_2018=threshold_2018,
-    shp_growth_area=shp_growth_area, 
-    store_data=TRUE,
-    filename="plot_input/map_rp_ssp585.rds"
-  )
+  # map_hist = compute_data_for_map_rp(
+  #   scenario="hist",
+  #   b3_ecke_raum=b3_ecke_raum, 
+  #   threshold_2018=threshold_2018,
+  #   shp_growth_area=shp_growth_area, 
+  #   store_data=TRUE,
+  #   filename="plot_input/map_rp_hist.rds"
+  #   ),
+  # map_ssp126 = compute_data_for_map_rp(
+  #   scenario="ssp126",
+  #   b3_ecke_raum=b3_ecke_raum, 
+  #   threshold_2018=threshold_2018,
+  #   shp_growth_area=shp_growth_area, 
+  #   store_data=TRUE,
+  #   filename="plot_input/map_rp_ssp126.rds"
+  # ),
+  # map_ssp245 = compute_data_for_map_rp(
+  #   scenario="ssp245",
+  #   b3_ecke_raum=b3_ecke_raum, 
+  #   threshold_2018=threshold_2018,
+  #   shp_growth_area=shp_growth_area, 
+  #   store_data=TRUE,
+  #   filename="plot_input/map_rp_ssp245.rds"
+  # ),
+  # map_ssp370 = compute_data_for_map_rp(
+  #   scenario="ssp370",
+  #   b3_ecke_raum=b3_ecke_raum, 
+  #   threshold_2018=threshold_2018,
+  #   shp_growth_area=shp_growth_area, 
+  #   store_data=TRUE,
+  #   filename="plot_input/map_rp_ssp370.rds"
+  # ),
+  # map_ssp585 = compute_data_for_map_rp(
+  #   scenario="ssp585",
+  #   b3_ecke_raum=b3_ecke_raum, 
+  #   threshold_2018=threshold_2018,
+  #   shp_growth_area=shp_growth_area, 
+  #   store_data=TRUE,
+  #   filename="plot_input/map_rp_ssp585.rds"
+  # )
+  # # now run Plot_fig4.R separately
 )
 
 
