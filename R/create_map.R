@@ -10,9 +10,14 @@ calculate_b3_ecke_raum <- function() {
   return(b3_ecke_raum)
 }
 
-
-create_map_object <- function(input_data, b3_ecke_raum, var_to_merge, var_out, store_data=FALSE, filename="") {
+get_shp_growth_area <- function() {
   shp_growth_area <- raster::shapefile("data/wgwb_wuchsbezirke_2011.shp")
+  return(shp_growth_area)
+}
+
+
+
+create_map_object <- function(input_data, b3_ecke_raum, shp_growth_area, var_to_merge, var_out, store_data=FALSE, filename="") {
   repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
   
   #merge repha and data 

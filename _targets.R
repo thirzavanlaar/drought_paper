@@ -24,7 +24,8 @@ tar_option_set(
                "terra",
                "dplyr",
                "plyr",
-               "sf")
+               "sf",
+               "sp")
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
@@ -105,7 +106,7 @@ tar_plan(
   # Calculate return periods for historical and future scenarios.
   ssp_data = read_ssp_data(),
   hist_data = read_hist(),
-  wscenday = make_new_wscenday(hist_data, ssp_data), # change into something like tar_file_write?
+  wscenday = make_new_wscenday(hist_data, ssp_data), 
   #tar_file_read(wscenday, "data/wscenday_fig3_new.rds", readRDS(!!.x)),
   
   Ihist = which(seq(1901, 2022) %in% seq(2014, by = -1, length.out = 114)),
@@ -166,10 +167,12 @@ tar_plan(
   input_map_attribution = create_map_attribution(input_map_obsclim, input_map_counterclim),
   # Create maps out of dataframes
   b3_ecke_raum = calculate_b3_ecke_raum(),
+  shp_growth_area = get_shp_growth_area(),
   tar_target(map_dwd,
              create_map_object(
                input_data=input_map_dwd,
                b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
                var_to_merge="traeck",
                var_out="mean_Dpaw40", 
                store_data=TRUE, 
@@ -178,6 +181,7 @@ tar_plan(
              create_map_object(
                input_data=input_map_attribution,
                b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
                var_to_merge="names",
                var_out="diff",
                store_data=TRUE, 
@@ -209,7 +213,7 @@ tar_plan(
     "ssp45"=return_periods_ssp45,
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
-  ), rp_dwd_max),
+  ), rp_dwd_max), 
 )
 
 

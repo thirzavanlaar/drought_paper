@@ -1,5 +1,4 @@
 
-
 calculate_return_periods <- function(dataset) {
   
   return_levels <- seq(1, 365)

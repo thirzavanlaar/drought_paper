@@ -6,3 +6,14 @@
 Data can be found here: /p/projects/waldspektrum/thirza/drought_paper/simulations/reruns_thirza/data
 
 
+# To run the main pipeline in _targets.R, first set the environment variable to the correct project name:
+# Sys.setenv(TAR_PROJECT = "main")
+# tar_make()
+
+# Same for running any other pipeline/targets script, e.g. to run the one that produces figure 4 (maps_rp):
+# Sys.setenv(TAR_PROJECT = "maps_rp")
+# tar_make()
+
+# The names for different projects can be found in _targets.yaml and are set in make_yaml.R
+# More info here: https://books.ropensci.org/targets/projects.html
+
