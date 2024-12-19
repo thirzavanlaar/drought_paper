@@ -5,12 +5,12 @@
 
 # Load packages required to define the pipeline:
 library(targets)
-library(tarchetypes) # Load other packages as needed.
+library(tarchetypes) 
 
-b3_ecke_raum <- tar_read(b3_ecke_raum, store = "store_a")
-threshold_2018 <- tar_read(threshold_2018, store = "store_a")
-shp_growth_area <- tar_read(shp_growth_area, store = "store_a")
-
+# target objects computed by the main pipeline that are needed here
+b3_ecke_raum <- tar_read(b3_ecke_raum, store = "main")
+threshold_2018 <- tar_read(threshold_2018, store = "main")
+shp_growth_area <- tar_read(shp_growth_area, store = "main")
 
 tar_option_set(
   # Packages that your targets need for their tasks.
@@ -31,19 +31,9 @@ tar_source("R/return_period_maps.R")
 
 # Target list.
 tar_plan(
-  
-  # Create maps out of dataframes
-  #b3_ecke_raum = calculate_b3_ecke_raum(),
-  #shp_growth_area = get_shp_growth_area(),
- 
- 
   #################
   ### Figure 4 ####
   #################
-  
-  # Put all of these in a loop?
-  
-  
   map_hist = compute_data_for_map_rp(
     scenario="hist",
     b3_ecke_raum=b3_ecke_raum, 

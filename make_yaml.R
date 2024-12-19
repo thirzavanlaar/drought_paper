@@ -1,2 +1,2 @@
-tar_config_set(script = "script_a.R", store = "store_a", project = "project_a")
-tar_config_set(script = "script_b.R", store = "store_b", project = "project_b")
+tar_config_set(script = "_targets.R", store = "main", project = "main")
+tar_config_set(script = "_targets_maps_rp.R", store = "maps_rp", project = "maps_rp")
