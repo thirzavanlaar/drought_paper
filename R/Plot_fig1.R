@@ -76,6 +76,7 @@ pa <- recordPlot()
 ###############
 
 attribution_data <- readRDS("plot_input/attribution_weighted_mean.rds")
+check <- readRDS("plot_input/attribution_weighted_mean_new.rds")
 
 x_axis <- 1901:2023
 mycols <- c(lightblue = "#64B5F6", blue = '#2196F3', darkblue='#1976D2', orange = "#ff7f0e", green = "#57C254")
@@ -91,8 +92,6 @@ lines(x_axis[1:119],attribution_data$avg[1:119],lwd=0.5,col='grey50')
 polygon(c(x_axis[1:119], rev(x_axis[1:119])), c(attribution_data$max_runmean[1:119], rev(attribution_data$min_runmean[1:119])),lty=0,col = col2alpha(mycols['green'], 0.5))
 lines(x_axis[1:122],attribution_data$runmean[1:122],lwd=1.0,col='black',lty=2)
 lines(x_axis[118:122],rep(attribution_data$runmean_era5[122],5),lwd=2.0,col="#2B661A")
-#lines(x_axis[118:122],rep(attribution_data$runmean[120],5),lwd=5.0,col='black',lty=2) #TODO value should be replaced
-#lines(x_axis[1:119],attribution_data$avg[1:119],lwd=0.5,col='grey50')
 
 lines(x_axis,rep(attribution_data$avg[which(1901:2023 %in% c(2018))], 123),lty=2,col='grey50')
 abline(v=c(2018),lty=2,col='grey50')
