@@ -46,7 +46,6 @@ get_return_period_extreme_dwd <- function(dwd, max_events) {
 plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   
   return_levels <- seq(1, 365)
-  cols <- c("#1f77b4", "#ff7f0e")
   blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
   greens_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
   other_cols <- c("#fb607f","#f2c649","#ff7f0e","#ff3300")
@@ -96,8 +95,6 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   # points on horizontal return level line
   points(cf[['all']][maxlevel], return_levels[maxlevel], pch = 16, col=other_cols[3])
   points(obs[['all']][maxlevel], return_levels[maxlevel], pch = 16, col=other_cols[3])
-  #print(paste0("cf return period for 149 days return level: ", cf[['all']][maxlevel]))
-  #print(paste0("obs return period for 149 days return level: ", obs[['all']][maxlevel]))
   
   # points on vertical return period line
   rl_obs_maxevent <- which(abs(obs[['all']] - rp_maxevent) == min(abs(obs[['all']] - rp_maxevent)))
@@ -105,9 +102,7 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   points(rp_maxevent, rl_obs_maxevent, pch = 16, col=other_cols[2])
   points(rp_maxevent, rl_cf_maxevent, pch = 16, col=other_cols[2])
   points(rp_maxevent, return_levels[maxlevel], pch = 16, col="black")
-  #print(paste0("cf return level for 160 years return period: ", rl_cf_maxevent))
-  #print(paste0("obs return level for 160 years return period: ", rl_obs_maxevent))
-  
+ 
   # text(280, 158, "2018", col = "navyblue", pos = 2, cex = 0.8)
   # text(870, 140, "2018", col = "red3", pos = 2, cex = 0.8)
   # text(250, 140, delta18, pos = 4, cex = 0.8)
@@ -151,15 +146,6 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   med45 <- apply(do.call(cbind, allssp45), 1, median, na.rm=T)
   med70 <- apply(do.call(cbind, allssp70), 1, median, na.rm=T)
   med85 <- apply(do.call(cbind, allssp85), 1, median, na.rm=T)
-  mean26 <- apply(do.call(cbind, allssp26), 1, mean, na.rm=T)
-  mean45 <- apply(do.call(cbind, allssp45), 1, mean, na.rm=T)
-  mean70 <- apply(do.call(cbind, allssp70), 1, mean, na.rm=T)
-  mean85 <- apply(do.call(cbind, allssp85), 1, mean, na.rm=T)
-  #print('mean26:')
-  #print(mean26)
-  #print('mean45:')
-  #print(mean45)
-  
   
   minfut <- apply(
     do.call(cbind, c(allssp26, allssp45, allssp70, allssp85)),
@@ -170,17 +156,14 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   yhist <- c(return_levels[maxhist <= 1000], rev(return_levels[minhist <= 1000]))
   yfut <- c(return_levels[maxfut <= 1000], rev(return_levels[minfut <= 1000]))
   
-  #colgrey <- "#808080"
-  #colfut <- brewer.pal(4, "Dark2")
-  #polcol <- "#99ffcc"
-  #cols <- c("#1f77b4", "#ff7f0e")
+  
   blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
   greens_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
   other_cols <- c("#fb607f","#f2c649","#ff7f0e","#ff3300")
-  
+
   png(filename=filename, width = 14, height = 10, res = 300, pointsize = 12, units = "cm")
   par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
-  
+
   plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 300), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
   axis(1)
   axis(2)
@@ -195,22 +178,19 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
           border = col2alpha(blues_plot[3], 0.8)
   )
   #lines(obs[['all']], return_levels, col = "black", lwd = 2)
-  lines(meanhist, return_levels, col = blues_plot[4], lwd = 2)
-  lines(mean26, return_levels, col = other_cols[1], lwd = 2, type="o", pch=15, cex=0.7)
-  lines(mean45, return_levels, col = other_cols[2], lwd = 2, type="o", pch=16, cex=0.7)
-  #lines(mean45, return_levels, col = "black", lwd = 2, lty = 3)
-  lines(mean70, return_levels, col = other_cols[3], lwd = 2, type="o", pch=17, cex=0.7)
-  lines(mean85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
-  #abline(h = 365, lty = 3)
-  #text(600, 375, "maximum = 365 days", pos = 4, cex = 0.8)
+  lines(medhist, return_levels, col = blues_plot[4], lwd = 2)
+  lines(med26, return_levels, col = other_cols[1], lwd = 2, type="o", pch=15, cex=0.7)
+  lines(med45, return_levels, col = other_cols[2], lwd = 2, type="o", pch=16, cex=0.7)
+  lines(med70, return_levels, col = other_cols[3], lwd = 2, type="o", pch=17, cex=0.7)
+  lines(med85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
+  
   abline(h = maxlevel, lwd = 1, lty = 3)
   abline(v = rp_maxevent, lwd = 1, lty = 3)
   points(rp_maxevent, maxlevel, pch = 16)
-  #text(360, 140, "2018", pos = 2, cex = 0.8)
-  #legend("bottomright", c("Observed DWD"), bty = "n", col = "black", lty = 1, cex = 0.8, lwd = 2)
-  legend("topleft", c("range SSP126-SSP585", "mean SSP126", "mean SSP245", "mean SSP370", "mean SSP585", "mean + range historic","2018 values DWD"),
-         bty = "n", 
-         lty = c(NA, 1, 1, 1, 1, 1, NA), 
+  
+  legend("topleft", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","2018 values DWD"),
+         bty = "n",
+         lty = c(NA, 1, 1, 1, 1, 1, NA),
          lwd = c(2,2, 2, 2, 2, 2, 2),
          #type = c(NA, "o", "o", "o", "o", NA),
          #pch = c(NA, 15, 16, 17, 18, NA),
