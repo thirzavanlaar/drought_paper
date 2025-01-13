@@ -1,0 +1,2 @@
+tar_config_set(script = "_targets.R", store = "main", project = "main")
+tar_config_set(script = "_targets_maps_rp.R", store = "maps_rp", project = "maps_rp")
