@@ -15,7 +15,13 @@
 # Original script: figures_conversion/ndh_lbh_diff_droughtdays_newlogmodel.R
 
 
-
+# file with for every forest plot its coordinates, etc. this contains the
+# reference to which climate data should be used for that plot.
+# one row per plot (438503)
+# WSTAT: identifier for the climate data files
+# id2: used to identifiy in the 4c code
+# id: this connects to id column in weham (plot_id)
+# wgeb: the wuchsgeboet to which the plot belongs
 get_simdat <- function() {
   climsoil<-read.table("data/climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
   climsoil<-climsoil[order(climsoil$id2),]
@@ -23,6 +29,10 @@ get_simdat <- function() {
   return(climsoil)
 }
 
+# for every plot contains the tree species and age, diameter, etc. 
+# id: connects to climdat. identifier for plot (plot_id)
+# each row in this corresponds to a "representative tree"; there can be many
+# such trees in one plot
 get_weham <- function() {
   weham <- readRDS("data/WEHAM_KNOW_b23_baeume_plus_vereinigung.rds")
   weham$id <- paste(weham$TNR, weham$ENR, sep = "x")
@@ -30,6 +40,7 @@ get_weham <- function() {
   return(weham)
 }
 
+# matrix of (n_years x n_plots) with the corresponding number of drought days
 get_dwdall_2022 <- function() {
   # This is the old data! #TODO
   dwd1 <- readRDS("data/dwd6122_bwi3/outlist_dwd6122_day40_1_7000.rds")
@@ -45,46 +56,58 @@ get_dwdall_2022 <- function() {
 }
 
 
-
-
-
+# climDWD: yearly mean values for each of the WSTAT grid cells in the climate datasets.
 poisson_dwd <- function(simdat, wehamdata, climDWD, dwdall) {
+  
+  # these are the WSTAT identifiers
   namcli <- names(climDWD)
+  # these are just the WSTAT
   idcli <- as.integer(as.numeric(sapply(namcli, function(x) {
     return(unlist(strsplit(x, "b"))[1])
   })))
   #str(idcli) # -> 60034, 60035, 60041, etc
-  idcli.scen <- seq(1, 340) + 10000
+  # not used anywhere
+  # idcli.scen <- seq(1, 340) + 10000
   
   wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgebiete I think
   
   wgeblist <- list()
   
-  for (i in seq(along = wgebv)) {
-    indplot <- which(simdat$wgeb == wgebv[i])
-    traetmp <- simdat$id[simdat$wgeb == wgebv[i]]
-    indcli <- which(idcli %in% simdat$WSTAT[simdat$wgeb == wgebv[i]])
+  for (i in seq(along = wgebv)) { # for each WG (wuchsgebiet)
+    indplot <- which(simdat$wgeb == wgebv[i]) # which plots it contains
+    traetmp <- simdat$id[simdat$wgeb == wgebv[i]] # ids of those plots (plot_id)
+    
+    # every plot has one WSTAT; same WSTAT can belong to many plots.
+    # indcli is WSTAT in the WG
+    indcli <- which(idcli %in% simdat$WSTAT[simdat$wgeb == wgebv[i]]) 
+    # tree data for the WG. Ba3 is tree species
     tmp.weham <- subset(wehamdata, id %in% traetmp & !is.na(Ba3))
     # indices nadel and laub:
     indNB <- which(tmp.weham$Ba3 < 100)
     indLB <- which(tmp.weham$Ba3 >= 100)
     # basal area nadel and laub:
+    # these are grouped by plot_id within the WG. one plot can appear in both
     gfNB <- tapply((tmp.weham$Bhd3[indNB]**2 * pi / 4) * tmp.weham$N_ha3[indNB] / 1000000, tmp.weham$id[indNB], sum)
     gfLB <- tapply((tmp.weham$Bhd3[indLB]**2 * pi / 4) * tmp.weham$N_ha3[indLB] / 1000000, tmp.weham$id[indLB], sum)
     # average age nadel and laub:
     alterNB <- tapply(tmp.weham$Al_ba3[indNB], tmp.weham$id[indNB], mean, na.rm = T)
     alterLB <- tapply(tmp.weham$Al_ba3[indLB], tmp.weham$id[indLB], mean, na.rm = T)
     
-    # basal area all (?):
+    # basal area all (?): this does not count plots twice if they appear in both categories
     gfAL <- tapply((tmp.weham$Bhd3**2 * pi / 4) * tmp.weham$N_ha3 / 1000000, tmp.weham$id, sum)
+    ##################################################
     # Anteil nadel and laub (?):
+    # names(gfNB): names of all plots that contain NB trees.
+    # TODO: implement this like a smart person would.
     gfantNB <- mapply(function(x, y) {
       return(x / gfAL[names(gfAL) == y])
     }, x = as.numeric(gfNB), y = names(gfNB))
     gfantLB <- mapply(function(x, y) {
       return(x / gfAL[names(gfAL) == y])
     }, x = as.numeric(gfLB), y = names(gfLB))
+    ###################################################
     # categorize plots as nadel or laub:
+    # TODO: use needleleaf proportion and all plots instead of splitting in two groups.
     lbhid <- names(gfantLB[gfantLB > 0.5])
     ndhid <- names(gfantNB[gfantNB >= 0.5])
     indLplot <- which(simdat$id %in% lbhid)
@@ -92,17 +115,21 @@ poisson_dwd <- function(simdat, wehamdata, climDWD, dwdall) {
     
     # if enough plots:
     if (length(indLplot) > 2 & length(indNplot) > 2) {
+      # these are plots
       indbwi3N <- which(ndhid %in% simdat$id)
       indbwi3L <- which(lbhid %in% simdat$id)
       
-      # dataframe with stand info
+      # dataframe with stand info: one row is a one plot in one year; both tree types
+      # TODO: xdf should have one row for each (year x plot) combination, and the 
+      # variables that correspond to it. maybe check for plot_id being in simdat,
+      # although that might always be the case (by construction).
       xdf <- data.frame(
         bart = as.factor(c(rep("N", length(indbwi3N) * 62), rep("L", length(indbwi3L) * 62))),
         alter = c(rep(alterNB[indbwi3N], each = 62), rep(alterLB[indbwi3L], each = 62)), 
         gf = c(rep(gfNB[indbwi3N], each = 62), rep(gfLB[indbwi3L], each = 62)),
         year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
         trae = c(rep(ndhid[indbwi3N], each = 62), rep(lbhid[indbwi3L], each = 62))
-      )  
+      )
       
       indcliN <- sapply(simdat$WSTAT[indNplot], function(x) {
         return(which(idcli == x))
@@ -165,7 +192,7 @@ poisson_dwd <- function(simdat, wehamdata, climDWD, dwdall) {
       inmodN <- inalldf0[inalldf0$bart == "N", ]
       inmodL <- inalldf0[inalldf0$bart == "L", ]
       
-      # Model prep
+      # Model prep. models are fitted on a data frame with one row per year per plot.
       modN <- lm(drall ~ alter + gf + MAT + MAP + vegKWB + gdd5 + nfk, data = inmodN)
       modL <- lm(drall ~ alter + gf + MAT + MAP + vegKWB + gdd5 + nfk, data = inmodL)
       
