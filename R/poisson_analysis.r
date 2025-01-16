@@ -44,6 +44,15 @@ namcli <- names(climDWD)
 idcli <- as.integer(as.numeric(sapply(namcli, function(x) {
   return(unlist(strsplit(x, "b"))[1])
 })))
+
+
+names(climDWD) <- idcli
+for (i in names(climDWD)) {
+  climDWD[[i]]$WSTAT <- as.integer(names(climDWD[i]))
+  climDWD[[i]]$year <- seq(1961, 2022)
+}
+climdwd_df <- do.call('rbind', climDWD)
+
 #str(idcli) # -> 60034, 60035, 60041, etc
 # not used anywhere
 # idcli.scen <- seq(1, 340) + 10000
@@ -110,9 +119,11 @@ gfAL <-  tmp.weham %>% group_by(id) %>%
 #   return(x / gfAL_[names(gfAL_) == y])
 # }, x = as.numeric(gfLB_), y = names(gfLB_))
 
-gfantNB <- merge(gfNB, gfAL, by='id', suffixes=c('.nb', '.all')) %>%
+gfantNB <- 
+  merge(gfNB, gfAL, by='id', suffixes=c('.nb', '.all')) %>%
   mutate(prop_nb = area.nb / area.all, .keep='unused')
-gfantLB <- merge(gfLB, gfAL, by='id', suffixes=c('.lb', '.all')) %>%
+gfantLB <- 
+  merge(gfLB, gfAL, by='id', suffixes=c('.lb', '.all')) %>%
   mutate(prop_lb = area.lb / area.all, .keep='unused')
 
 # merge(gfantNB, data.frame(id=names(gfantNB_), gfantNB_))
@@ -120,8 +131,8 @@ gfantLB <- merge(gfLB, gfAL, by='id', suffixes=c('.lb', '.all')) %>%
 ###################################################
 
 # categorize plots as nadel or laub, threshold is at 50% either way
-lbhid <- names(gfantLB[gfantLB > 0.5])
-ndhid <- names(gfantNB[gfantNB >= 0.5])
+lbhid <- names(gfantLB_[gfantLB_ > 0.5])
+ndhid <- names(gfantNB_[gfantNB_ >= 0.5])
 indLplot <- which(simdat$id %in% lbhid)
 indNplot <- which(simdat$id %in% ndhid)
 
@@ -136,13 +147,51 @@ indbwi3L <- which(lbhid %in% simdat$id)
 # TODO: xdf should have one row for each (year x plot) combination, and the 
 # variables that correspond to it. maybe check for plot_id being in simdat,
 # although that might always be the case (by construction).
-xdf <- data.frame(
+
+# maybe it's easier to check and filter after constructing the data frame?
+
+xdf_ <- data.frame(
   bart = as.factor(c(rep("N", length(indbwi3N) * 62), rep("L", length(indbwi3L) * 62))),
-  alter = c(rep(alterNB[indbwi3N], each = 62), rep(alterLB[indbwi3L], each = 62)), 
-  gf = c(rep(gfNB[indbwi3N], each = 62), rep(gfLB[indbwi3L], each = 62)),
+  # this method of constructing the data frame seems to produce wrong results, maybe
+  # because of data ordering being different ? (see below)
+  alter = c(rep(alterNB_[indbwi3N], each = 62), rep(alterLB_[indbwi3L], each = 62)), 
+  gf = c(rep(gfNB_[indbwi3N], each = 62), rep(gfLB_[indbwi3L], each = 62)),
   year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
   trae = c(rep(ndhid[indbwi3N], each = 62), rep(lbhid[indbwi3L], each = 62))
 )
+
+# create data frame
+xdf <- data.frame(
+  year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
+  trae = c(rep(ndhid[indbwi3N], each = 62), rep(lbhid[indbwi3L], each = 62)),
+  bart = as.factor(c(rep("N", length(indbwi3N) * 62), rep("L", length(indbwi3L) * 62)))
+)
+
+# add age column
+xdf <- bind_rows(
+  inner_join(xdf, filter(alterNB, id %in% ndhid), join_by(trae == id)),
+  inner_join(xdf, filter(alterLB, id %in% lbhid), join_by(trae == id))
+)
+
+# at this point, the values of "age" and "alter" are very different. see e.g.
+tmp <- merge(xdf, xdf_, by=c('year', 'trae'))
+head(tmp[tmp$trae=='17808x2',])
+# and compare with the sources:
+alterNB_['17808x2']
+alterNB[alterNB$id=='17808x2',]
+
+# add gf column
+xdf <- bind_rows(
+  inner_join(xdf, filter(gfNB, id %in% ndhid), join_by(trae == id)),
+  inner_join(xdf, filter(gfLB, id %in% lbhid), join_by(trae == id))
+)
+
+# same situation with area, apparently
+tmp <- merge(xdf, xdf_, by=c('year', 'trae'))
+head(tmp[tmp$trae=='17808x2',])
+# and compare with the sources:
+gfNB_['17808x2']
+gfNB[alterNB$id=='17808x2',]
 
 indcliN <- sapply(simdat$WSTAT[indNplot], function(x) {
   return(which(idcli == x))
@@ -151,8 +200,10 @@ indcliL <- sapply(simdat$WSTAT[indLplot], function(x) {
   return(which(idcli == x))
 })
 
+
 # Dataframe with climate variables
-climxdf <- data.frame(
+# why is "traid" constructed differently from "trae" in xdf?
+climxdf_ <- data.frame(
   year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
   cliid = c(rep(simdat$WSTAT[indNplot], each = 62), rep(simdat$WSTAT[indLplot], each = 62)),
   traid = c(rep(simdat$id[indNplot], each = 62), rep(simdat$id[indLplot], each = 62)),
@@ -178,22 +229,38 @@ climxdf <- data.frame(
   })))
 )
 
+climxdf <-
+  data.frame(
+    year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
+    traid = c(rep(ndhid[indbwi3N], each = 62), rep(lbhid[indbwi3L], each = 62))
+  ) %>% 
+  inner_join(select(simdat, id, WSTAT), join_by(traid == id)) %>%
+  inner_join(select(climdwd_df, MAT, MAP, vegKWB, gdd5, year, WSTAT), by=c("year", "WSTAT"))
+
+# appears to be ok
+tmp <- merge(climxdf, climxdf_, by.x=c("traid", "year"), by.y=c("traid", "year"))
+
 # Merge stand and climate variables
+inxdf_ <- merge(xdf_, climxdf_, by.x = c("trae", "year"), by.y = c("traid", "year"))
 inxdf <- merge(xdf, climxdf, by.x = c("trae", "year"), by.y = c("traid", "year"))
 
 # dataframe with dpaw40 and rootnfk
 drallN <- dwdall[, indNplot]
 drallL <- dwdall[, indLplot]
 
-inydf <- data.frame(
+inydf_ <- data.frame(
   year = rep(seq(1961, 2022), length(indbwi3N) + length(indbwi3L)),
   traid = c(rep(simdat$id[indNplot], each = 62), rep(simdat$id[indLplot], each = 62)),
   nfk = c(rep(simdat$rootNFK[indNplot], each = 62), rep(simdat$rootNFK[indLplot], each = 62)),
   drall = c(as.vector(drallN), as.vector(drallL))
 )
 
+# check values
+tmp <- inner_join(inydf_, select(simdat, id, rootNFK), join_by(traid==id))
+tmp[tmp$nfk != tmp$rootNFK, ]
+
 # merge dataframes
-inalldf <- merge(inxdf, inydf, by.x = c("trae", "year"), by.y = c("traid", "year"))
+inalldf <- merge(inxdf, inydf_, by.x = c("trae", "year"), by.y = c("traid", "year"))
 
 # Prepare complete dataframe for model fitting
 ina <- apply(inalldf, 1, function(x) {
