@@ -71,7 +71,6 @@ tar_source("R/preprocessing_maps.R")
 tar_source("R/create_map.R")
 tar_source("R/panels_figure1.R")
 tar_source("R/create_tables.R")
-tar_source("R/soil_moisture_validation.R")
 
 # Target list.
 tar_plan(
@@ -218,43 +217,6 @@ tar_plan(
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
   ), rp_dwd_max),
-  
-  
-  ################################
-  ### Soil moisture validation ###
-  ################################
-  # Put in separate pipeline later?
-  climsoil = get_climsoil(),
-  gerpolyWGS = get_gerpoly(),
-  
-  list_grace = read_grace(),
-  list_somo = read_somo(),
-  list_4c = read_4c_soilmoisture(climsoil),
-  date_axes = date_axes_grace(),
-  plot_yearly = plot_yearly_zmin(list_grace[[2]], list_4c[[1]], list_somo[[1]], date_axes[[1]], date_axes[[2]]),
-  plot_daily = plot_daily_zmin(list_grace[[2]], list_somo[[1]], list_4c[[1]], date_axes[[3]], date_axes[[4]]),
-  
-  map_somo = make_map_somo(list_somo[[2]], gerpolyWGS),
-  map_grace = make_map_grace(date_axes[[4]], list_grace[[1]]),
-  map_4c = make_map_4c(climsoil, date_axes[[3]]),
-  
-  # Make correlation maps
-  ts_somo_4c_empty = make_empty_4c_somo(date_axes[[3]]),
-  ts_grace_4c_empty = make_empty_4c_grace(date_axes[[4]]),
-  ts_grace_somo_empty = make_empty_somo_grace(date_axes[[4]]),
-  dis.4c = get_dis4c(climsoil),
-  dis.4c.grace = get_dis4c_grace(climsoil),
-  dis.somo = get_dis_somo(),
-  
-  tssomo = make_tssomo(ts_somo_4c_empty),
-  ts4c = make_ts4c(list_4c[[2]], ts_somo_4c_empty, dis.4c),
-  tsgrace = make_tsgrace(ts_grace_4c_empty, list_grace[[1]]),
-  ts_4c_grace = make_ts_4c_grace(ts_grace_4c_empty, list_grace[[1]], list_4c[[2]], dis.4c.grace, date_axes[[3]], date_axes[[4]]),
-  ts_somo_grace = make_ts_somo_grace(date_axes[[3]], date_axes[[4]], ts_grace_somo_empty, tssomo, dis.somo),
-  
-  reg4csomo = make_regsomo4c(ts4c, tssomo, ts_somo_4c_empty),
-  reggrace4c = make_reggrace4c(tsgrace, ts_4c_grace),
-  reggracesomo = make_reggracesomo(tsgrace, ts_somo_grace),
 )
 
 

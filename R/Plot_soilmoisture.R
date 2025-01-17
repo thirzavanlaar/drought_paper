@@ -76,8 +76,8 @@ plot_grid(pa,pb)
 #### Maps #####
 ###############
 map_colors <- c('#ffffcc','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84')
-gerpoly<-vect("../shape_germany/de.shp")
-gerpolyWGS<-project(gerpoly,"+proj=lonlat +datum=WGS84")
+gerpoly <- terra::vect("../shape_germany/de.shp")
+gerpolyWGS <- terra::project(gerpoly,"+proj=lonlat +datum=WGS84")
 
 
 # panel Grace
@@ -86,7 +86,7 @@ x.grace_rds <- readRDS("plot_input/map_grace.rds")
 
 #plot(x.grace_rds,col=rev(tim.colors()))
 
-mask2_rds <- rasterize(gerpolyWGS,x.grace_rds)
+mask2_rds <- raster::rasterize(gerpolyWGS,x.grace_rds)
 
 copygrace_rds <- x.grace_rds
 values(copygrace_rds) <- NA
@@ -120,6 +120,7 @@ p_grace
 # panel somo
 
 x.somo_rds <- readRDS("plot_input/map_somo.rds")
+
 
 mask_rds <- rasterize(gerpolyWGS,x.somo_rds)
 
