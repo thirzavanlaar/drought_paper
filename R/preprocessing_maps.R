@@ -1,10 +1,11 @@
 
 create_map_dwd <- function() {
   
-  filelist <- list.files("../data/dwd6123_bwi3", full.names =TRUE)
+  filelist <- list.files("data/dwd6123_bwi3_corrected", full.names =TRUE)
   filelist <- str_sort(filelist, numeric = TRUE)
   
   files.list <- list()
+  print(filelist)
   for (i in 1:length(filelist)) {
     raw <- readRDS(filelist[i])
     raw <- as.data.frame(raw)

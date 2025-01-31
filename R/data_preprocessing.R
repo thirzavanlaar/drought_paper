@@ -181,13 +181,13 @@ calculate_wmean_dwd <- function() {
   simdat <- simdat[order(simdat$id2), ]
   
   # loading DWD days (number days below 40% NFK)bwi3run/outlist_dwd6122_day40_",quv[i],".rds"
-  dwd1 <- readRDS("data/dwd6123_bwi3/outlist_day40_1_7000.rds")
-  dwd2 <- readRDS("data/dwd6123_bwi3/outlist_day40_7001_14000.rds")
-  dwd3 <- readRDS("data/dwd6123_bwi3/outlist_day40_14001_21000.rds")
-  dwd4 <- readRDS("data/dwd6123_bwi3/outlist_day40_21001_28000.rds")
-  dwd5 <- readRDS("data/dwd6123_bwi3/outlist_day40_28001_35000.rds")
-  dwd6 <- readRDS("data/dwd6123_bwi3/outlist_day40_35001_42000.rds")
-  dwd7 <- readRDS("data/dwd6123_bwi3/outlist_day40_42001_48503.rds")
+  dwd1 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_1_7000.rds")
+  dwd2 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_7001_14000.rds")
+  dwd3 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_14001_21000.rds")
+  dwd4 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_21001_28000.rds")
+  dwd5 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_28001_35000.rds")
+  dwd6 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_35001_42000.rds")
+  dwd7 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_42001_48503.rds")
   dwdall <- cbind(dwd1, dwd2, dwd3, dwd4, dwd5, dwd6, dwd7)
   
   weimean <- apply(

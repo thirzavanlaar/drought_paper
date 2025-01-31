@@ -96,6 +96,13 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   points(cf[['all']][maxlevel], return_levels[maxlevel], pch = 16, col=other_cols[3])
   points(obs[['all']][maxlevel], return_levels[maxlevel], pch = 16, col=other_cols[3])
   
+  print('points on horizontal return level line')
+  print('obs:')
+  print(obs[['all']][maxlevel])
+  print('cf:')
+  print(cf[['all']][maxlevel])
+  
+  
   # points on vertical return period line
   rl_obs_maxevent <- which(abs(obs[['all']] - rp_maxevent) == min(abs(obs[['all']] - rp_maxevent)))
   rl_cf_maxevent <- which(abs(cf[['all']] - rp_maxevent) == min(abs(cf[['all']] - rp_maxevent)))
@@ -103,6 +110,13 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   points(rp_maxevent, rl_cf_maxevent, pch = 16, col=other_cols[2])
   points(rp_maxevent, return_levels[maxlevel], pch = 16, col="black")
  
+  print('points on vertical return period line')
+  print('obs:')
+  print(rl_obs_maxevent)
+  print('cf:')
+  print(rl_cf_maxevent)
+  
+  
   # text(280, 158, "2018", col = "navyblue", pos = 2, cex = 0.8)
   # text(870, 140, "2018", col = "red3", pos = 2, cex = 0.8)
   # text(250, 140, delta18, pos = 4, cex = 0.8)
@@ -197,5 +211,24 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
          col = c(col2alpha(greens_plot[2], 0.5), other_cols, col2alpha(blues_plot[3], 0.5),"black"), pch = c(15, 15, 16, 17, 18, 15, 16), pt.cex = c(2, 0.7, 0.7, 0.7, 0.7, 2, 1), cex = 0.8
   )
   dev.off()
+  
+  #
+  rl_370_maxevent <- which(abs(med70 - rp_maxevent) == min(abs(med70 - rp_maxevent)))
+  rl_585_maxevent <- which(abs(med85 - rp_maxevent) == min(abs(med85 - rp_maxevent)))
+  
+  rp_370_maxlevel <- med70[maxlevel]
+  rp_585_maxlevel <- med85[maxlevel]
+  
+  print('points on vertical return period line')
+  print('370:')
+  print(rl_370_maxevent)
+  print('585:')
+  print(rl_585_maxevent)
+  
+  print('points on horizontal return level line')
+  print('370:')
+  print(rp_370_maxlevel)
+  print('585:')
+  print(rp_585_maxlevel)
   
 }
