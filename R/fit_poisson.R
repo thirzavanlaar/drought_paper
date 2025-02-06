@@ -17,7 +17,7 @@
 
 # file with for every forest plot its coordinates, etc. this contains the
 # reference to which climate data should be used for that plot.
-# one row per plot (438503)
+# one row per plot (48503)
 # WSTAT: identifier for the climate data files
 # id2: used to identifiy in the 4c code
 # id: this connects to id column in weham (plot_id)
@@ -55,6 +55,12 @@ get_dwdall_2022 <- function() {
   return(dwdall)
 }
 
+
+# to run locally:
+simdat <- get_simdat()
+wehamdata <- get_weham()
+climDWD <- readRDS("data/dwd6122_star_newvariables_difens.rds")
+dwdall <- get_dwdall_2022()
 
 # climDWD: yearly mean values for each of the WSTAT grid cells in the climate datasets.
 poisson_dwd <- function(simdat, wehamdata, climDWD, dwdall) {
