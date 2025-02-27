@@ -1,4 +1,4 @@
-
+rm(list=ls())
 
 library(dplyr)
 
@@ -17,7 +17,6 @@ get_weham <- function() {
 }
 
 get_dwdall_2022 <- function() {
-  # This is the old data! #TODO
   dwd1 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_1_7000.rds")
   dwd2 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_7001_14000.rds")
   dwd3 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_14001_21000.rds")
@@ -30,45 +29,69 @@ get_dwdall_2022 <- function() {
   return(dwdall)
 }
 
-# load data
-simdat <- get_simdat()
-wehamdata <- get_weham()
-climDWD <- readRDS("data/dwd6122_star_newvariables_difens.rds")
-dwdall <- get_dwdall_2022()
+get_dwdall_2023 <- function() {
+  dwd1 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_1_7000.rds")
+  dwd2 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_7001_14000.rds")
+  dwd3 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_14001_21000.rds")
+  dwd4 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_21001_28000.rds")
+  dwd5 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_28001_35000.rds")
+  dwd6 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_35001_42000.rds")
+  dwd7 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_42001_48503.rds")
+  dwdall <- cbind(dwd1, dwd2, dwd3, dwd4, dwd5, dwd6, dwd7)
+  
+  return(dwdall)
+}
 
-# preprocessing
-# these are the WSTAT identifiers
+#########################################################################
+# Read and preprocess climate data
+#climDWD <- readRDS("data/dwd6122_star_newvariables_difens.rds")
+climDWD <- readRDS("data/dwd23_corrected_newvariables_difens.rds")
+
+# these are the file names of the climate data
 namcli <- names(climDWD)
 # these are just the WSTAT
 idcli <- as.integer(as.numeric(sapply(namcli, function(x) {
   return(unlist(strsplit(x, "b"))[1])
 })))
 
-
 names(climDWD) <- idcli
 for (i in names(climDWD)) {
   climDWD[[i]]$WSTAT <- as.integer(names(climDWD[i]))
-  climDWD[[i]]$year <- seq(1961, 2022)
+  climDWD[[i]]$year <- seq(1961, 2023)
 }
 climdwd_df <- do.call('rbind', climDWD)
 
-wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgebiete I think
-wgeblist <- list()
+#########################################################################
+# load data with info per plot about the wuchsgebiet it belongs to and which climate station
+simdat <- get_simdat()
+# remove climate stations that were based on the data till 2022
+simdat <- subset(simdat, select = -c(WSTAT, WLAT, WLON, WHEIGHT, pdis, HEIDIFF))
+# load and add climate station data for simulations till 2023
+map_plot_to_climatestation <- read.table("data/zuordn_drought_dwd6123_4180_bwi3.txt", sep=";", header=TRUE)
+simdat <- merge(simdat, map_plot_to_climatestation, by.x = "id2", by.y = "plot")
+
+#########################################################################
+# Load tree data
+wehamdata <- get_weham()
+
+# Load simulation output, aka number of drought days
+dwdall <- get_dwdall_2023()
+
+
+wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgebiete 
+
+#########################################################################
+# Do regression per Wuchsgebiet
 
 # select wuchsgebiet
 # for WG 5, the mixed plots have only one value of nfk: there is a numerical stability
 # issue when fitting the glm.
-i <- 6
+wg <- 6 #TODO check if this is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
 
-indplot <- which(simdat$wgeb == wgebv[i]) # which plots it contains
-traetmp <- simdat$id[simdat$wgeb == wgebv[i]] # ids of those plots (plot_id)
-
-
-# every plot has one WSTAT; same WSTAT can belong to many plots.
-# indcli is WSTAT in the WG
-indcli <- which(idcli %in% simdat$WSTAT[simdat$wgeb == wgebv[i]]) 
+# id (trae) of plots in this wg
+plot_ids <- simdat$id[simdat$wgeb == wgebv[wg]] 
 # tree data for the WG. Ba3 is tree species
-tmp.weham <- subset(wehamdata, id %in% traetmp & !is.na(Ba3))
+tmp.weham <- subset(wehamdata, id %in% plot_ids & !is.na(Ba3))
 
 # split by tree species, group by plot
 nb_weham <- tmp.weham %>% filter(Ba3 < 100) %>% group_by(id)
@@ -94,27 +117,26 @@ gfantLB <-
   merge(gfLB, gfAL, by='id', suffixes=c('.lb', '.all')) %>%
   mutate(prop_lb = area.lb / area.all, .keep='unused')
 
-plot_ids <- unique(c(gfantNB$id, gfantLB$id))
-
 # dataframe with stand info: one row is one plot in one year; both tree types
-# TODO: check for plot_id being in simdat, although that might always be the
-# case (by construction?).
 xdf <- data.frame(
-  year = rep(seq(1961, 2022), length(plot_ids)),
-  trae = rep(plot_ids, each=62)
+  year = rep(seq(1961, 2023), length(plot_ids)),
+  trae = rep(plot_ids, each=63)
 )
 # add age column -- here add two instead, one for N, one for L
 xdf <- left_join(xdf, alterNB %>% rename(age_nb = age), join_by(trae == id))
 xdf <- left_join(xdf, alterLB %>% rename(age_lb = age), join_by(trae == id))
-# add gf columns
+# add columns with proportions
 xdf <- left_join(xdf, gfantNB, join_by(trae == id))
 xdf <- left_join(xdf, gfantLB, join_by(trae == id))
+# add gf (basal area) columns
+xdf <- left_join(xdf, gfAL, join_by(trae == id)) %>% rename(basal_area = area)
+
 
 # Dataframe with climate variables
 climxdf <-
   data.frame(
-    year = rep(seq(1961, 2022), length(plot_ids)),
-    traid = rep(plot_ids, each = 62)
+    year = rep(seq(1961, 2023), length(plot_ids)),
+    traid = rep(plot_ids, each = 63)
   ) %>% 
   inner_join(select(simdat, id, WSTAT), join_by(traid == id)) %>%
   inner_join(select(climdwd_df, MAT, MAP, vegKWB, gdd5, year, WSTAT), by=c("year", "WSTAT"))
@@ -122,10 +144,8 @@ climxdf <-
 # Merge stand and climate variables
 inxdf <- merge(xdf, climxdf, by.x = c("trae", "year"), by.y = c("traid", "year"))
 
+##########################################################################################
 # dataframe with dpaw40 and rootnfk
-# TODO: check that this is correct!
-ind_plots <- which(simdat$`id` %in% plot_ids)
-
 drall <- data.frame(
   plot_id=rep(unique(xdf$trae), each=63),
   year=seq(1961, 2023),
@@ -139,8 +159,6 @@ for (i in plot_ids) {
 inydf <- data.frame(
   year = seq(1961, 2023),
   plot_id=rep(unique(xdf$trae), each=63)
-  # nfk = c(rep(simdat$rootNFK[indNplot], each = 62), rep(simdat$rootNFK[indLplot], each = 62)),
-  # drall = c(as.vector(drallN), as.vector(drallL))
 )
 inydf <- inner_join(inydf, select(simdat, id, rootNFK), join_by(plot_id==id)) %>% 
   rename(nfk = rootNFK)
@@ -150,20 +168,19 @@ inydf <- inner_join(inydf, drall, join_by(plot_id==plot_id, year==year))
 inalldf <- merge(inxdf, inydf, by.x = c("trae", "year"), by.y = c("plot_id", "year"))
 
 # end data preprocessing
-
+###################################################################################
 # linear models
-# what is the 'gf' variable in the original code?
 
 # model for mixed use plots
-covar <- c('age_nb', 'age_lb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
+covar <- c('age_nb', 'age_lb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
 df_both <- na.omit(inalldf)
 dr <- df_both$dr
 X_both <- scale(select(df_both, covar))
-glm_both <- glm(dr ~ age_nb + age_lb + prop_nb + MAT + MAP + vegKWB + gdd5 + nfk,
-                family=quasipoisson, data=data.frame(X_both))
+glm_both <- glm(dr ~ age_nb + age_lb + prop_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+                family=poisson, data=data.frame(X_both))
 
 # only N
-covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
+covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
 df_n <- na.omit(
   select(inalldf[is.na(inalldf$prop_lb), ],
          -prop_lb, -age_lb)
@@ -171,13 +188,13 @@ df_n <- na.omit(
 dr <- df_n$dr
 X_n <- scale(select(df_n, covar))
 glm_n <- glm(
-  dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk,
-  family=quasipoisson,
+  dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+  family=poisson,
   data=data.frame(X_n)
 )
 
 # only L
-covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
+covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
 df_l <- na.omit(
   select(inalldf[is.na(inalldf$prop_nb), ],
          -prop_nb, -age_nb)
@@ -185,8 +202,8 @@ df_l <- na.omit(
 dr <- df_l$dr
 X_l <- scale(select(df_l, covar))
 glm_l <- glm(
-  dr ~ age_lb + MAT + MAP + vegKWB + gdd5 + nfk,
-  family=quasipoisson,
+  dr ~ age_lb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+  family=poisson,
   data=data.frame(X_l)
 )
 
@@ -194,3 +211,68 @@ exp(glm_both$coefficients)
 exp(glm_n$coefficients)
 exp(glm_l$coefficients)
 ################################
+
+# Apply these models to the plots in the Wuchsgebiet
+
+# select 2018 from df with all data
+
+#inalldf_2018 <- inalldf[inalldf$year==2018,]
+
+# first apply the mixed model, get all ages
+#inalldf_2018_mixed <- inalldf_2018
+#inalldf_2018_mixed$age_lb[is.na(inalldf_2018_mixed$age_lb)] <- inalldf_2018_mixed$age_nb[is.na(inalldf_2018_mixed$age_lb)]
+#inalldf_2018_mixed$age_nb[is.na(inalldf_2018_mixed$age_nb)] <- inalldf_2018_mixed$age_lb[is.na(inalldf_2018_mixed$age_nb)]
+
+#percentage_vector <- seq(0.01, 0.99, 0.01)
+
+#for (perc in percentage_vector) {
+#perc <- 0.45
+#inalldf_2018_mixed$prop_nb <- perc
+#inalldf_2018_mixed$prop_lb <- 1-perc
+#inalldf_2018_mixed$dr <- 
+#}
+    
+
+
+inalldf_2018 <- inalldf[inalldf$year==2018,]
+
+covars_mixed <- c('prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
+input_data <- as.data.frame(scale(select(inalldf, covars_mixed)))
+#inalldf_2018$dr_both_pred <- exp(predict(glm_both,input_data))
+#inalldf_2018$dr_both_fit <- exp(predict(glm_both))
+
+inalldf$dr_both_fit <- exp(predict(glm_both))
+inalldf$dr_both_pred <- exp(predict(glm_both,input_data))
+inalldf_2018_predfit <- inalldf[inalldf$year==2018,]
+inalldf_2002_predfit <- inalldf[inalldf$year==2002,]
+inalldf_2003_predfit <- inalldf[inalldf$year==2003,]
+
+
+covars_n <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
+input_data <- as.data.frame(scale(select(inalldf_2018, covars_n)))
+inalldf_2018$dr_n <- exp(predict(glm_n,input_data))
+
+
+covars_l <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
+input_data <- as.data.frame(scale(select(inalldf_2018, covars_l)))
+inalldf_2018$dr_l <- exp(predict(glm_l,input_data))
+
+
+inalldf_2002 <- inalldf[inalldf$year==2002,]
+
+inalldf$dr_both_fit <- exp(predict(glm_both))
+inalldf$dr_both_pred <- exp(predict(glm_both,input_data))
+inalldf_2018_predfit <- inalldf[inalldf$year==2018,]
+
+
+input_data <- as.data.frame(scale(select(inalldf_2002, covars_mixed)))
+inalldf_2002$dr_both <- exp(predict(glm_both,input_data))
+
+input_data <- as.data.frame(scale(select(inalldf_2002, covars_n)))
+inalldf_2002$dr_n <- exp(predict(glm_n,input_data))
+
+input_data <- as.data.frame(scale(select(inalldf_2002, covars_l)))
+inalldf_2002$dr_l <- exp(predict(glm_l,input_data))
+
+
+
