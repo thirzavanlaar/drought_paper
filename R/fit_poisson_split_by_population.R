@@ -1,6 +1,7 @@
 rm(list=ls())
 
 library(dplyr)
+library(MASS)
 
 get_simdat <- function() {
   climsoil<-read.table("data/climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
@@ -138,8 +139,8 @@ climxdf <-
     year = rep(seq(1961, 2023), length(plot_ids)),
     traid = rep(plot_ids, each = 63)
   ) %>% 
-  inner_join(select(simdat, id, WSTAT), join_by(traid == id)) %>%
-  inner_join(select(climdwd_df, MAT, MAP, vegKWB, gdd5, year, WSTAT), by=c("year", "WSTAT"))
+  inner_join(dplyr::select(simdat, id, WSTAT), join_by(traid == id)) %>%
+  inner_join(dplyr::select(climdwd_df, MAT, MAP, vegKWB, gdd5, year, WSTAT), by=c("year", "WSTAT"))
 
 # Merge stand and climate variables
 inxdf <- merge(xdf, climxdf, by.x = c("trae", "year"), by.y = c("traid", "year"))
@@ -160,7 +161,7 @@ inydf <- data.frame(
   year = seq(1961, 2023),
   plot_id=rep(unique(xdf$trae), each=63)
 )
-inydf <- inner_join(inydf, select(simdat, id, rootNFK), join_by(plot_id==id)) %>% 
+inydf <- inner_join(inydf, dplyr::select(simdat, id, rootNFK), join_by(plot_id==id)) %>% 
   rename(nfk = rootNFK)
 inydf <- inner_join(inydf, drall, join_by(plot_id==plot_id, year==year))
 
@@ -169,41 +170,42 @@ inalldf <- merge(inxdf, inydf, by.x = c("trae", "year"), by.y = c("plot_id", "ye
 
 # end data preprocessing
 ###################################################################################
-# linear models
+# models
 
 # model for mixed use plots
 covar <- c('age_nb', 'age_lb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
 df_both <- na.omit(inalldf)
 dr <- df_both$dr
-X_both <- scale(select(df_both, covar))
-glm_both <- glm(dr ~ age_nb + age_lb + prop_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
-                family=poisson, data=data.frame(X_both))
+X_both <- scale(dplyr::select(df_both, covar))
+glm_both <- glm.nb(dr ~ age_nb + age_lb + prop_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area, 
+                   data=data.frame(X_both))
 
 # only N
 covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
 df_n <- na.omit(
-  select(inalldf[is.na(inalldf$prop_lb), ],
+  dplyr::select(inalldf[is.na(inalldf$prop_lb), ],
          -prop_lb, -age_lb)
 )
 dr <- df_n$dr
-X_n <- scale(select(df_n, covar))
-glm_n <- glm(
+X_n <- scale(dplyr::select(df_n, covar))
+#glm_n <- glm(dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+#  family=poisson,
+#  data=data.frame(X_n))
+glm_n <- glm.nb(
   dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
-  family=poisson,
   data=data.frame(X_n)
 )
 
 # only L
 covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
 df_l <- na.omit(
-  select(inalldf[is.na(inalldf$prop_nb), ],
+  dplyr::select(inalldf[is.na(inalldf$prop_nb), ],
          -prop_nb, -age_nb)
 )
 dr <- df_l$dr
-X_l <- scale(select(df_l, covar))
-glm_l <- glm(
+X_l <- scale(dplyr::select(df_l, covar))
+glm_l <- glm.nb(
   dr ~ age_lb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
-  family=poisson,
   data=data.frame(X_l)
 )
 
@@ -211,68 +213,77 @@ exp(glm_both$coefficients)
 exp(glm_n$coefficients)
 exp(glm_l$coefficients)
 ################################
+# Do some testing, apply models to the plots in the Wuchsgebiet
 
-# Apply these models to the plots in the Wuchsgebiet
+covars_mixed <- c('age_nb', 'age_lb','prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+input_data_mixed <- as.data.frame(scale(select(inalldf, covars_mixed)))
+inalldf$dr_both_pred <- exp(predict(glm_both,input_data_mixed))
 
-# select 2018 from df with all data
+covars_n <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area') 
+input_data_n <- as.data.frame(scale(select(inalldf, covars_n))) #TODO why does this work if prop_nb is always 1?
+inalldf$dr_n_pred <- exp(predict(glm_n,input_data_n))
 
-#inalldf_2018 <- inalldf[inalldf$year==2018,]
-
-# first apply the mixed model, get all ages
-#inalldf_2018_mixed <- inalldf_2018
-#inalldf_2018_mixed$age_lb[is.na(inalldf_2018_mixed$age_lb)] <- inalldf_2018_mixed$age_nb[is.na(inalldf_2018_mixed$age_lb)]
-#inalldf_2018_mixed$age_nb[is.na(inalldf_2018_mixed$age_nb)] <- inalldf_2018_mixed$age_lb[is.na(inalldf_2018_mixed$age_nb)]
-
-#percentage_vector <- seq(0.01, 0.99, 0.01)
-
-#for (perc in percentage_vector) {
-#perc <- 0.45
-#inalldf_2018_mixed$prop_nb <- perc
-#inalldf_2018_mixed$prop_lb <- 1-perc
-#inalldf_2018_mixed$dr <- 
-#}
-    
-
-
-inalldf_2018 <- inalldf[inalldf$year==2018,]
-
-covars_mixed <- c('prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
-input_data <- as.data.frame(scale(select(inalldf, covars_mixed)))
-#inalldf_2018$dr_both_pred <- exp(predict(glm_both,input_data))
-#inalldf_2018$dr_both_fit <- exp(predict(glm_both))
+covars_l <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+input_data_l <- as.data.frame(scale(select(inalldf, covars_l)))
+inalldf$dr_l_pred <- exp(predict(glm_l,input_data_l))
 
 inalldf$dr_both_fit <- exp(predict(glm_both))
-inalldf$dr_both_pred <- exp(predict(glm_both,input_data))
+#inalldf$dr_n_fit <- exp(predict(glm_n))
+#inalldf$dr_l_fit <- exp(predict(glm_l))
+
+
 inalldf_2018_predfit <- inalldf[inalldf$year==2018,]
 inalldf_2002_predfit <- inalldf[inalldf$year==2002,]
 inalldf_2003_predfit <- inalldf[inalldf$year==2003,]
 
 
-covars_n <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
-input_data <- as.data.frame(scale(select(inalldf_2018, covars_n)))
-inalldf_2018$dr_n <- exp(predict(glm_n,input_data))
+only_l <- inalldf_2003_predfit[inalldf_2003_predfit$prop_lb==1.0,]
+hist(only_l$dr - only_l$dr_l_pred)
+
+############################################################
+# Make some figures
+
+inalldf_2018 <- inalldf[inalldf$year==2018,]
+
+inalldf_2018$prop_lb[which(inalldf_2018$prop_nb==1.0)] <- 0.0
+inalldf_2018$prop_nb[which(inalldf_2018$prop_lb==1.0)] <- 0.0
+
+inalldf_2018$age_nb[which(is.na(inalldf_2018$age_nb))] <- inalldf_2018$age_lb[which(is.na(inalldf_2018$age_nb))]
+inalldf_2018$age_lb[which(is.na(inalldf_2018$age_lb))] <- inalldf_2018$age_nb[which(is.na(inalldf_2018$age_lb))]
 
 
-covars_l <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk')
-input_data <- as.data.frame(scale(select(inalldf_2018, covars_l)))
-inalldf_2018$dr_l <- exp(predict(glm_l,input_data))
+
+covars_mixed <- c('age_nb', 'age_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+input_data_mixed <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_mixed)))
+
+df_percentages <- as.data.frame(seq(0.05, 0.95, 0.05))
+names(df_percentages) <- 'percentages_nb'
+
+for (i in seq_along(df_percentages$percentages_nb)) {
+  print(df_percentages$percentages_nb[i])
+  input_data_mixed$prop_nb <- df_percentages$percentages_nb[i]
+  inalldf_2018$dr_pred <- exp(predict(glm_both,input_data_mixed))
+  
+  df_percentages$dr_pred[i] <- mean(inalldf_2018$dr_pred) # do weighted mean with repha?
+}
 
 
-inalldf_2002 <- inalldf[inalldf$year==2002,]
 
-inalldf$dr_both_fit <- exp(predict(glm_both))
-inalldf$dr_both_pred <- exp(predict(glm_both,input_data))
-inalldf_2018_predfit <- inalldf[inalldf$year==2018,]
+covars_n <- c('age_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+input_data_n <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_n)))
+input_data_n$prop_nb <- 1.0
+inalldf_2018$dr_pred <- exp(predict(glm_n,input_data_n))
+
+df_percentages <- rbind(df_percentages, c(1.0, mean(inalldf_2018$dr_pred)))
 
 
-input_data <- as.data.frame(scale(select(inalldf_2002, covars_mixed)))
-inalldf_2002$dr_both <- exp(predict(glm_both,input_data))
+covars_l <- c('age_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+input_data_l <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_l)))
+input_data_n$prop_lb <- 1.0
+inalldf_2018$dr_pred <- exp(predict(glm_l,input_data_l))
 
-input_data <- as.data.frame(scale(select(inalldf_2002, covars_n)))
-inalldf_2002$dr_n <- exp(predict(glm_n,input_data))
+df_percentages <- rbind(df_percentages, c(0.0, mean(inalldf_2018$dr_pred)))
 
-input_data <- as.data.frame(scale(select(inalldf_2002, covars_l)))
-inalldf_2002$dr_l <- exp(predict(glm_l,input_data))
 
 
 
