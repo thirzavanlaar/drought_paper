@@ -3,6 +3,10 @@ rm(list=ls())
 library(dplyr)
 library(MASS)
 library(broom)
+library(ggplot2)
+library(cowplot)
+library(ggtext)
+
 
 get_simdat <- function() {
   climsoil<-read.table("data/climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
@@ -176,4 +180,66 @@ anova_all$pvalue[anova_all$wg==wg] <- fit$p.value[1]
 
 anova_all$significant[anova_all$pvalue<0.05] <- TRUE
 
-ifelse(anova_all$pvalue<0.05, anova_all$significant <- TRUE, anova_all$significant <- FALSE)
+#ifelse(anova_all$pvalue<0.05, anova_all$significant <- TRUE, anova_all$significant <- FALSE)
+
+##########################################################################################
+
+calculate_b3_ecke_raum <- function() {
+  b3_ecke_raum <- read.csv("figures_recreation_max/data/input_data/b3_ecke_raum.csv") #data from NFI 
+  b3_ecke_raum <- subset(b3_ecke_raum, select = c(Tnr, Enr, Wb))
+  b3_ecke_raum$traeck <- paste0(b3_ecke_raum$Tnr, "x", b3_ecke_raum$Enr)
+  #b3_ecke_raum$Wb <- as.integer(gsub('.{2}$', '', b3_ecke_raum$Wb))
+  b3_ecke_raum$Wb <- as.integer(gsub('.{2}$', '', b3_ecke_raum$Wb))
+  #b3_ecke_raum <- subset(b3_ecke_raum, traeck %in% plots)
+  
+  return(b3_ecke_raum)
+}
+
+
+
+shp_growth_area <- raster::shapefile("data/wgwb_wuchsbezirke_2011.shp")
+repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+
+#merge repha and data 
+var_to_merge <- 'significant'
+input_data <- anova_all
+var_out <- 'significant'
+
+df <- merge(input_data, repha, by.x = var_to_merge, by.y = "standid_bwi", all.x = TRUE)
+plots <- df$standid_old
+b3_ecke_raum <- subset(tar_read(b3_ecke_raum), traeck %in% plots)
+
+#merge df with traeck_wb 
+df <- merge(df, b3_ecke_raum, by.x = "standid_old", by.y = "traeck", all.x = TRUE)
+df <- subset(df, standid_old %in% plots)
+df[[var_out]] <- as.numeric(df[[var_out]])
+
+#build weighted mean for each forest growing area 
+#df <- df %>% 
+#  group_by(Wb) %>%
+#  dplyr::summarize(var_of_interest = weighted.mean(!! sym(var_out), repha, na.rm = TRUE))
+#colnames(df) <- c("Wb", var_out)
+
+shp_growth_area_merged <- terra::merge(shp_growth_area, df, by.x = "wg_bu", by.y = "wg") 
+#shp_growth_area_merged@data$id <- rownames(shp_growth_area_merged@data)
+shp_growth_area_mergeddata <- sf::st_as_sf(shp_growth_area_merged)
+
+
+
+
+p_anova <- ggplot(shp_growth_area_mergeddata) +
+  geom_sf(aes(fill = significant)) 
+
+
+
+png("_targets/user/figures/significance_anova.png",width=15,height=10,units="cm",res=300)
+plot_grid(p_anova,
+          labels = 'AUTO',
+          hjust = 0, vjust = 1)
+dev.off()
+
+  
+  
+
+
+
