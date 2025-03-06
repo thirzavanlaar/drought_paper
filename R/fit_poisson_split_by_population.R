@@ -2,6 +2,8 @@ rm(list=ls())
 
 library(dplyr)
 library(MASS)
+library(pscl)
+
 
 get_simdat <- function() {
   climsoil<-read.table("data/climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
@@ -87,7 +89,7 @@ wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgeb
 # select wuchsgebiet
 # for WG 5, the mixed plots have only one value of nfk: there is a numerical stability
 # issue when fitting the glm.
-wg <- 6 #TODO check if this is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
+wg <- 12 #TODO check if this is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
 
 # id (trae) of plots in this wg
 plot_ids <- simdat$id[simdat$wgeb == wgebv[wg]] 
@@ -188,13 +190,19 @@ df_n <- na.omit(
 )
 dr <- df_n$dr
 X_n <- scale(dplyr::select(df_n, covar))
+
 #glm_n <- glm(dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
 #  family=poisson,
 #  data=data.frame(X_n))
+
 glm_n <- glm.nb(
   dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
   data=data.frame(X_n)
 )
+
+#glm_n <- zeroinfl(dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+#                  data = data.frame(X_n), dist = "negbin")
+
 
 # only L
 covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
@@ -209,9 +217,13 @@ glm_l <- glm.nb(
   data=data.frame(X_l)
 )
 
-exp(glm_both$coefficients)
-exp(glm_n$coefficients)
-exp(glm_l$coefficients)
+#glm_l <- zeroinfl(dr ~ age_lb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+#               data = data.frame(X_l), dist = "negbin")
+
+
+#exp(glm_both$coefficients)
+#exp(glm_n$coefficients)
+#exp(glm_l$coefficients)
 ################################
 # Do some testing, apply models to the plots in the Wuchsgebiet
 
@@ -274,12 +286,13 @@ input_data_n <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_n)))
 input_data_n$prop_nb <- 1.0
 inalldf_2018$dr_pred <- exp(predict(glm_n,input_data_n))
 
+
 df_percentages <- rbind(df_percentages, c(1.0, mean(inalldf_2018$dr_pred)))
 
 
 covars_l <- c('age_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
 input_data_l <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_l)))
-input_data_n$prop_lb <- 1.0
+input_data_l$prop_lb <- 1.0 #is this correct now?
 inalldf_2018$dr_pred <- exp(predict(glm_l,input_data_l))
 
 df_percentages <- rbind(df_percentages, c(0.0, mean(inalldf_2018$dr_pred)))
