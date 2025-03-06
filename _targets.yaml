@@ -1,0 +1,6 @@
+main:
+  script: _targets.R
+  store: main
+maps_rp:
+  script: _targets_maps_rp.R
+  store: maps_rp

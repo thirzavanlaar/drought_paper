@@ -12,3 +12,4 @@ ipynb/
 *.nc
 *.nc4
 *.Rproj
+_targets/meta/meta

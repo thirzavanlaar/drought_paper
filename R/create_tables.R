@@ -8,7 +8,8 @@ make_ssp_short <- function(ssp_data) {
 
 make_hist_short <- function(dataset) {
   data <- subset(dataset, select = -c(maximum, minimum))
-  data <- data[1:63,] # first 63 rows 
+  #data <- data[1:63,] # first 63 rows 
+  data <- tail(as.vector(data),63) # last 63 rows
   return(data)
 }
 
@@ -115,7 +116,7 @@ create_dwd_values <- function(dwd_data, threshold) {
 
 
 print_table1 <- function(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values) {
-  
+  print('print table 1')
   options(digits=0)
   #print(table1_stds)
   print(table1_avgs, digits=0)
@@ -129,7 +130,9 @@ print_table1 <- function(table1_avgs, table1_stds, table1_maxs, table1_gt18, all
 
 
 create_table2_rp <- function(datasets, reference_rl) {
-  df_rp <- data.frame(matrix(ncol=7,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five","median"))))
+  print('reference_rl:')
+  print(reference_rl)
+  df_rp <- data.frame(matrix(ncol=8,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five","median", "mean"))))
   for (i in seq(1, length(datasets))){
     scenario_name <- names(datasets)[i]
     scenario_list <- c()
@@ -139,13 +142,17 @@ create_table2_rp <- function(datasets, reference_rl) {
       scenario_list[length(scenario_list)+1] <- rp
     }
     median_value <- median(scenario_list)
-    df_rp[nrow(df_rp) + 1,] <- c(scenario_name, scenario_list, median_value)
+    mean_value <- mean(scenario_list)
+    df_rp[nrow(df_rp) + 1,] <- c(scenario_name, scenario_list, median_value, mean_value)
   }
   return(df_rp)
 }
 
 create_table2_rl <- function(datasets, reference_rp) {
-  df_rl <- data.frame(matrix(ncol=7,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five","median"))))
+  df_rl <- data.frame(matrix(ncol=8,nrow=0, dimnames=list(NULL, c("Scenario", "one", "two", "three", "four", "five","median","mean"))))
+  
+  print('reference_rp:')
+  print(reference_rp)
   
   for (i in seq(1, length(datasets))){
     scenario_name <- names(datasets)[i]
@@ -157,7 +164,8 @@ create_table2_rl <- function(datasets, reference_rp) {
       scenario_list[length(scenario_list)+1] <- target.index
     }
     median_value <- median(scenario_list)
-    df_rl[nrow(df_rl) + 1,] <- c(scenario_name, scenario_list, median_value)
+    mean_value <- mean(scenario_list)
+    df_rl[nrow(df_rl) + 1,] <- c(scenario_name, scenario_list, median_value, mean_value)
   }
   
   return(df_rl)
