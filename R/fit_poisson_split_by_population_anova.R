@@ -180,6 +180,8 @@ anova_all$pvalue[anova_all$wg==wg] <- fit$p.value[1]
 
 anova_all$significant[anova_all$pvalue<0.05] <- TRUE
 
+write.csv(anova_all, "data/anova_significance.csv", row.names=FALSE)
+
 #ifelse(anova_all$pvalue<0.05, anova_all$significant <- TRUE, anova_all$significant <- FALSE)
 
 ##########################################################################################
@@ -232,11 +234,11 @@ p_anova <- ggplot(shp_growth_area_mergeddata) +
 
 
 
-png("_targets/user/figures/significance_anova.png",width=15,height=10,units="cm",res=300)
-plot_grid(p_anova,
-          labels = 'AUTO',
-          hjust = 0, vjust = 1)
-dev.off()
+# png("_targets/user/figures/significance_anova.png",width=15,height=10,units="cm",res=300)
+# plot_grid(p_anova,
+#           labels = 'AUTO',
+#           hjust = 0, vjust = 1)
+# dev.off()
 
   
   

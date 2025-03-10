@@ -1,8 +1,9 @@
 
 
-library(MASS)
-library(pscl)
-
+#library(MASS)
+#library(pscl)
+library(dplyr)
+library(magrittr)
 
 get_simdat <- function() {
   climsoil <- read.table("data/climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
@@ -75,35 +76,39 @@ get_climdwd_df <- function() {
 
 
 #########################################################################
-# Load tree data
-#wehamdata <- get_weham()
-
-# Load simulation output, aka number of drought days
-#dwdall <- get_dwdall_2023()
 
 
-wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgebiete 
+
+#wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgebiete 
 
 #########################################################################
 data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
   # Do regression per Wuchsgebiet
   
   #TODO check if wg is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
-  
+  wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgebiete 
   
   # id (trae) of plots in this wg
   plot_ids <- simdat$id[simdat$wgeb == wgebv[wg]] 
   # tree data for the WG. Ba3 is tree species
   tmp.weham <- subset(wehamdata, id %in% plot_ids & !is.na(Ba3))
+  print(tmp.weham)
+  test <-tmp.weham[tmp.weham$Ba3 < 100,]
+  print(test)
   
   # split by tree species, group by plot
   nb_weham <- tmp.weham %>% filter(Ba3 < 100) %>% group_by(id)
   lb_weham <- tmp.weham %>% filter(Ba3 >= 100) %>% group_by(id)
   nl_weham <- tmp.weham %>% group_by(id)
   
+  print(nb_weham)
+  
+  
   # basal area
   gfNB <- nb_weham %>% summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
   gfLB <- lb_weham %>% summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
+  
+  #print(gfNB)
   
   # average age nadel and laub:
   alterNB <- nb_weham %>% summarise(age = mean(Al_ba3, na.rm=T))
@@ -112,6 +117,8 @@ data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
   # basal area all (?): this does not count plots twice if they appear in both categories
   gfAL <-  tmp.weham %>% group_by(id) %>%
     summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
+  
+  print(gfAL)
   
   gfantNB <- 
     merge(gfNB, gfAL, by='id', suffixes=c('.nb', '.all')) %>%
@@ -175,7 +182,7 @@ data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
 ###################################################################################
 # models
 
-get_glm_n <- function() {
+get_glm_n <- function(inalldf) {
   # only Nadel
   covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
   df_n <- na.omit(
@@ -201,7 +208,7 @@ get_glm_n <- function() {
 }
 
 
-get_glm_l <- function() {
+get_glm_l <- function(inalldf) {
   # only L
   covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
   df_l <- na.omit(
@@ -221,52 +228,6 @@ get_glm_l <- function() {
   return(glm_l)
 }
 
-
-
-############################################################
-# Make some figures
-
-inalldf_2018 <- inalldf[inalldf$year==2018,]
-
-inalldf_2018$prop_lb[which(inalldf_2018$prop_nb==1.0)] <- 0.0
-inalldf_2018$prop_nb[which(inalldf_2018$prop_lb==1.0)] <- 0.0
-
-inalldf_2018$age_nb[which(is.na(inalldf_2018$age_nb))] <- inalldf_2018$age_lb[which(is.na(inalldf_2018$age_nb))]
-inalldf_2018$age_lb[which(is.na(inalldf_2018$age_lb))] <- inalldf_2018$age_nb[which(is.na(inalldf_2018$age_lb))]
-
-
-
-covars_mixed <- c('age_nb', 'age_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
-input_data_mixed <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_mixed)))
-
-df_percentages <- as.data.frame(seq(0.05, 0.95, 0.05))
-names(df_percentages) <- 'percentages_nb'
-
-for (i in seq_along(df_percentages$percentages_nb)) {
-  print(df_percentages$percentages_nb[i])
-  input_data_mixed$prop_nb <- df_percentages$percentages_nb[i]
-  inalldf_2018$dr_pred <- exp(predict(glm_both,input_data_mixed))
-  
-  df_percentages$dr_pred[i] <- mean(inalldf_2018$dr_pred) # do weighted mean with repha?
-}
-
-
-
-covars_n <- c('age_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
-input_data_n <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_n)))
-input_data_n$prop_nb <- 1.0
-inalldf_2018$dr_pred <- exp(predict(glm_n,input_data_n))
-
-
-df_percentages <- rbind(df_percentages, c(1.0, mean(inalldf_2018$dr_pred)))
-
-
-covars_l <- c('age_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
-input_data_l <- as.data.frame(scale(dplyr::select(inalldf_2018, covars_l)))
-input_data_l$prop_lb <- 1.0 #is this correct now?
-inalldf_2018$dr_pred <- exp(predict(glm_l,input_data_l))
-
-df_percentages <- rbind(df_percentages, c(0.0, mean(inalldf_2018$dr_pred)))
 
 
 

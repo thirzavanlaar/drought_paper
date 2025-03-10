@@ -4,3 +4,6 @@ main:
 maps_rp:
   script: _targets_maps_rp.R
   store: maps_rp
+conversion:
+  script: _targets_conversion.R
+  store: conversion

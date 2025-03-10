@@ -14,17 +14,32 @@ shp_growth_area <- tar_read(shp_growth_area, store = "main")
 tar_option_set(
   # Packages that your targets need for their tasks.
   packages = c("tibble", 
+               "fitdistrplus", 
                "tidyverse", 
                "RColorBrewer", 
+               "caTools",
                "terra",
                "dplyr",
                "plyr",
                "sf",
-               "sp")
+               "magrittr")
 )
+
+# packages = c("tibble", 
+#              "tidyverse", 
+#              "RColorBrewer", 
+#              "terra",
+#              "dplyr",
+#              "plyr",
+#              "sf",
+#              "sp",
+#              "MASS",
+#              "pscl")
+
 
 # R source code.
 tar_source("R/fit_glm_wuchsgebiet.R")
+tar_source("R/maps_conversion.R")
 
 # Target list.
 tar_plan(
@@ -37,6 +52,8 @@ tar_plan(
   #dwdall = get_dwdall_2023(),
   #climdwd_df = get_climdwd_df(),
   
+  #run anova script and make figure and such,
+  maps_conversion = make_maps_conversion(), 
 )
 
 

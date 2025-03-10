@@ -89,7 +89,7 @@ wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgeb
 # select wuchsgebiet
 # for WG 5, the mixed plots have only one value of nfk: there is a numerical stability
 # issue when fitting the glm.
-wg <- 12 #TODO check if this is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
+wg <- 13 #TODO check if this is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
 
 # id (trae) of plots in this wg
 plot_ids <- simdat$id[simdat$wgeb == wgebv[wg]] 
