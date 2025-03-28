@@ -55,6 +55,3 @@ make_maps_conversion <- function() {
 }
 
 
-do_something_random <- function() {
-  print('hello')
-}

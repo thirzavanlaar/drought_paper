@@ -92,33 +92,28 @@ data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
   plot_ids <- simdat$id[simdat$wgeb == wgebv[wg]] 
   # tree data for the WG. Ba3 is tree species
   tmp.weham <- subset(wehamdata, id %in% plot_ids & !is.na(Ba3))
-  print(tmp.weham)
-  test <-tmp.weham[tmp.weham$Ba3 < 100,]
-  print(test)
+  
+  # Get elevation for plots
+  idx_plots <- match(plot_ids,tmp.weham$id) # first occurrence
+  elevation <- tmp.weham$Hoehe3[idx_plots]
+  elevation_df <- data.frame(plot_id=plot_ids, elevation=elevation)
   
   # split by tree species, group by plot
-  nb_weham <- tmp.weham %>% filter(Ba3 < 100) %>% group_by(id)
-  lb_weham <- tmp.weham %>% filter(Ba3 >= 100) %>% group_by(id)
+  nb_weham <- tmp.weham %>% dplyr::filter(Ba3 < 100) %>% group_by(id)
+  lb_weham <- tmp.weham %>% dplyr::filter(Ba3 >= 100) %>% group_by(id)
   nl_weham <- tmp.weham %>% group_by(id)
   
-  print(nb_weham)
-  
-  
   # basal area
-  gfNB <- nb_weham %>% summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
-  gfLB <- lb_weham %>% summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
-  
-  #print(gfNB)
+  gfNB <- nb_weham %>% dplyr::summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
+  gfLB <- lb_weham %>% dplyr::summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
   
   # average age nadel and laub:
-  alterNB <- nb_weham %>% summarise(age = mean(Al_ba3, na.rm=T))
-  alterLB <- lb_weham %>% summarise(age = mean(Al_ba3, na.rm=T))
-  
+  alterNB <- nb_weham %>% dplyr::summarise(age = mean(Al_ba3, na.rm=T))
+  alterLB <- lb_weham %>% dplyr::summarise(age = mean(Al_ba3, na.rm=T))
+
   # basal area all (?): this does not count plots twice if they appear in both categories
   gfAL <-  tmp.weham %>% group_by(id) %>%
-    summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
-  
-  print(gfAL)
+    dplyr::summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
   
   gfantNB <- 
     merge(gfNB, gfAL, by='id', suffixes=c('.nb', '.all')) %>%
@@ -133,13 +128,15 @@ data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
     trae = rep(plot_ids, each=63)
   )
   # add age column -- here add two instead, one for N, one for L
-  xdf <- left_join(xdf, alterNB %>% rename(age_nb = age), join_by(trae == id))
-  xdf <- left_join(xdf, alterLB %>% rename(age_lb = age), join_by(trae == id))
+  xdf <- left_join(xdf, alterNB %>% dplyr::rename(age_nb = age), join_by(trae == id))
+  xdf <- left_join(xdf, alterLB %>% dplyr::rename(age_lb = age), join_by(trae == id))
   # add columns with proportions
   xdf <- left_join(xdf, gfantNB, join_by(trae == id))
   xdf <- left_join(xdf, gfantLB, join_by(trae == id))
   # add gf (basal area) columns
-  xdf <- left_join(xdf, gfAL, join_by(trae == id)) %>% rename(basal_area = area)
+  xdf <- left_join(xdf, gfAL, join_by(trae == id)) %>% dplyr::rename(basal_area = area)
+  # add elevation
+  xdf <- left_join(xdf, elevation_df, join_by(trae==plot_id))
   
   # Dataframe with climate variables
   climxdf <-
@@ -148,7 +145,7 @@ data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
       traid = rep(plot_ids, each = 63)
     ) %>% 
     inner_join(dplyr::select(simdat, id, WSTAT), join_by(traid == id)) %>%
-    inner_join(dplyr::select(climdwd_df, MAT, MAP, vegKWB, gdd5, year, WSTAT), by=c("year", "WSTAT"))
+    inner_join(dplyr::select(climdwd_df, MAT, MAP, vegKWB, gdd5, vegP, syear, WSTAT), by=c("year", "WSTAT"))
   
   # Merge stand and climate variables
   inxdf <- merge(xdf, climxdf, by.x = c("trae", "year"), by.y = c("traid", "year"))
@@ -170,7 +167,7 @@ data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
     plot_id=rep(unique(xdf$trae), each=63)
   )
   inydf <- inner_join(inydf, dplyr::select(simdat, id, rootNFK), join_by(plot_id==id)) %>% 
-    rename(nfk = rootNFK)
+    dplyr::rename(nfk = rootNFK)
   inydf <- inner_join(inydf, drall, join_by(plot_id==plot_id, year==year))
   
   # merge dataframes
@@ -183,8 +180,7 @@ data_wuchsgebiet <- function(wg, simdat, wehamdata, dwdall, climdwd_df) {
 # models
 
 get_glm_n <- function(inalldf) {
-  # only Nadel
-  covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+  covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area','vegP','elevation')
   df_n <- na.omit(
     dplyr::select(inalldf[is.na(inalldf$prop_lb), ],
                   -prop_lb, -age_lb)
@@ -197,7 +193,7 @@ get_glm_n <- function(inalldf) {
   #  data=data.frame(X_n))
   
   glm_n <- glm.nb(
-    dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+    dr ~ age_nb + MAT + vegKWB + gdd5 + nfk + basal_area + vegP + elevation, #without MAP
     data=data.frame(X_n)
   )
   
@@ -209,8 +205,7 @@ get_glm_n <- function(inalldf) {
 
 
 get_glm_l <- function(inalldf) {
-  # only L
-  covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+  covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area','vegP','elevation')
   df_l <- na.omit(
     dplyr::select(inalldf[is.na(inalldf$prop_nb), ],
                   -prop_nb, -age_nb)
@@ -218,12 +213,13 @@ get_glm_l <- function(inalldf) {
   dr <- df_l$dr
   X_l <- scale(dplyr::select(df_l, covar))
   glm_l <- glm.nb(
-    dr ~ age_lb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+    dr ~ age_lb + MAT + vegKWB + gdd5 + nfk + basal_area + vegP + elevation, #without MAP
     data=data.frame(X_l)
   )
   
   #glm_l <- zeroinfl(dr ~ age_lb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
   #               data = data.frame(X_l), dist = "negbin")
+  
   
   return(glm_l)
 }

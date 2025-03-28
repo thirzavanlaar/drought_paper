@@ -89,17 +89,25 @@ wgebv <- unique(simdat$wgeb)[order(unique(simdat$wgeb))] #these are the Wuchsgeb
 # select wuchsgebiet
 # for WG 5, the mixed plots have only one value of nfk: there is a numerical stability
 # issue when fitting the glm.
-wg <- 13 #TODO check if this is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
+wg <- 12 #TODO check if this is correct -> is there a Wuchsgebiet 0? -> index and Wuchsgebiet are not the same
 
 # id (trae) of plots in this wg
 plot_ids <- simdat$id[simdat$wgeb == wgebv[wg]] 
 # tree data for the WG. Ba3 is tree species
 tmp.weham <- subset(wehamdata, id %in% plot_ids & !is.na(Ba3))
 
+# Get elevation for plots
+idx_plots <- match(plot_ids,tmp.weham$id) # first occurrence
+elevation <- tmp.weham$Hoehe3[idx_plots]
+elevation_df <- data.frame(plot_id=plot_ids, elevation=elevation)
+
 # split by tree species, group by plot
 nb_weham <- tmp.weham %>% filter(Ba3 < 100) %>% group_by(id)
 lb_weham <- tmp.weham %>% filter(Ba3 >= 100) %>% group_by(id)
 nl_weham <- tmp.weham %>% group_by(id)
+
+nb_weham_dplyr <- tmp.weham %>% dplyr::filter(Ba3 < 100)
+nb_weham_stats <- tmp.weham %>% dplyr::filter(Ba3 < 100)
 
 # basal area
 gfNB <- nb_weham %>% summarise(area = sum((Bhd3**2 * pi / 4) * N_ha3 / 1000000))
@@ -133,7 +141,8 @@ xdf <- left_join(xdf, gfantNB, join_by(trae == id))
 xdf <- left_join(xdf, gfantLB, join_by(trae == id))
 # add gf (basal area) columns
 xdf <- left_join(xdf, gfAL, join_by(trae == id)) %>% rename(basal_area = area)
-
+# add elevation
+xdf <- left_join(xdf, elevation_df, join_by(trae==plot_id))
 
 # Dataframe with climate variables
 climxdf <-
@@ -142,7 +151,7 @@ climxdf <-
     traid = rep(plot_ids, each = 63)
   ) %>% 
   inner_join(dplyr::select(simdat, id, WSTAT), join_by(traid == id)) %>%
-  inner_join(dplyr::select(climdwd_df, MAT, MAP, vegKWB, gdd5, year, WSTAT), by=c("year", "WSTAT"))
+  inner_join(dplyr::select(climdwd_df, MAT, MAP, vegKWB, gdd5, vegP, year, WSTAT), by=c("year", "WSTAT"))
 
 # Merge stand and climate variables
 inxdf <- merge(xdf, climxdf, by.x = c("trae", "year"), by.y = c("traid", "year"))
@@ -183,7 +192,7 @@ glm_both <- glm.nb(dr ~ age_nb + age_lb + prop_nb + MAT + MAP + vegKWB + gdd5 + 
                    data=data.frame(X_both))
 
 # only N
-covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+covar <- c('age_nb', 'prop_nb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area','vegP','elevation')
 df_n <- na.omit(
   dplyr::select(inalldf[is.na(inalldf$prop_lb), ],
          -prop_lb, -age_lb)
@@ -196,7 +205,7 @@ X_n <- scale(dplyr::select(df_n, covar))
 #  data=data.frame(X_n))
 
 glm_n <- glm.nb(
-  dr ~ age_nb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+  dr ~ age_nb + MAT + vegKWB + gdd5 + nfk + basal_area + vegP + elevation, #without MAP
   data=data.frame(X_n)
 )
 
@@ -205,7 +214,7 @@ glm_n <- glm.nb(
 
 
 # only L
-covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area')
+covar <- c('age_lb', 'prop_lb', 'MAT', 'MAP', 'vegKWB', 'gdd5', 'nfk','basal_area','vegP','elevation')
 df_l <- na.omit(
   dplyr::select(inalldf[is.na(inalldf$prop_nb), ],
          -prop_nb, -age_nb)
@@ -213,7 +222,7 @@ df_l <- na.omit(
 dr <- df_l$dr
 X_l <- scale(dplyr::select(df_l, covar))
 glm_l <- glm.nb(
-  dr ~ age_lb + MAT + MAP + vegKWB + gdd5 + nfk + basal_area,
+  dr ~ age_lb + MAT + vegKWB + gdd5 + nfk + basal_area + vegP + elevation, #without MAP
   data=data.frame(X_l)
 )
 

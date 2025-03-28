@@ -273,7 +273,7 @@ for (year in avg_difference$year) {
   for (wg in all_wg) {
     print(wg)
     if (anova$significant[anova$wg==wg]) { #TODO still think about this index vs wg thing
-      inalldf <- get_data(wg)
+      inalldf <- get_data(wg) #TODO this should not be in this loop -> make a list of dfs
       
       if (nrow(inalldf[inalldf$prop_nb==1.0 & !is.na(inalldf$prop_nb),]) > 2) {
         glm_n <- get_glm_n(inalldf)
@@ -284,6 +284,8 @@ for (year in avg_difference$year) {
         glm_l <- get_glm_l(inalldf)
       } 
       
+      
+      # Only here there should be a loop over all the years
       # Predict dr for conversion
       inalldf_2018 <- inalldf[inalldf$year==year,]
       
@@ -457,10 +459,33 @@ p_difference <- ggplot(shp_growth_area_mergeddata) +
 #           hjust = 0, vjust = 1)
 # dev.off()
 
+############################################################
+# Get goodness of fit and figure per wuchsgebiet
 
+for (wg in all_wg) {
+  print(wg)
+  if (anova$significant[anova$wg==wg]) { #TODO still think about this index vs wg thing
+    inalldf <- get_data(wg) #TODO this should not be in this loop -> make a list of dfs
+    
+    if (nrow(inalldf[inalldf$prop_nb==1.0 & !is.na(inalldf$prop_nb),]) > 2) {
+      glm_n <- get_glm_n(inalldf)
+    }
+    
+    if ((nrow(inalldf[inalldf$prop_lb==1.0 & !is.na(inalldf$prop_lb),])) > 2) {
+      print('in the glm_l')
+      glm_l <- get_glm_l(inalldf)
+    } 
+    
+  } 
+    
+  
+  
+    
+}
 
+df_l$dr_fit <- predict(glm_l)
 
-
+fit_wg <- tapply(df_l$dr_fit,df_l$year,mean,na.rm=T)
 
 
 
