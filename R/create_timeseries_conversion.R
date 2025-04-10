@@ -14,6 +14,8 @@ compute_avg <- function(data) {
 simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt",header=T,sep=";")
 
 without_conversion <- readRDS("data/outlist_day40_1_48503.rds")
+without_conversion_2017 <- readRDS("data/outlist_day40_1_48503_start2017.rds")
+without_conversion_2016 <- readRDS("data/outlist_day40_1_48503_start2016.rds")
 
 conversion1 <- readRDS("data/outlist_day40_1_48503_conversion1.rds")
 conversion2 <- readRDS("data/outlist_day40_1_48503_conversion2.rds")
@@ -27,6 +29,8 @@ conversion4_slow <- readRDS("data/outlist_day40_1_48503_conversion4_slow.rds")
 
 # compute average values over the whole country
 noconversion_avg <- compute_avg(without_conversion)
+noconversion_avg_2017 <- compute_avg(without_conversion_2017)[2]
+noconversion_avg_2016 <- compute_avg(without_conversion_2016)[3]
 
 conversion1_avg <- compute_avg(conversion1)
 conversion2_avg <- compute_avg(conversion2)
