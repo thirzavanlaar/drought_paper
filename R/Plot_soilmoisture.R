@@ -1,8 +1,10 @@
 library(ggplot2)
 library(cowplot)
-library(RColorBrewer)
+#library(RColorBrewer)
 library(raster)
 library(tidyterra)
+library(terra)
+
 
 # Soil moisture figures
 mycols <- c(lightblue = "#64B5F6", blue = '#2196F3', darkblue='#1976D2', orange = "#ff7f0e", green = "#57C254")
@@ -86,7 +88,8 @@ x.grace_rds <- readRDS("plot_input/map_grace.rds")
 
 #plot(x.grace_rds,col=rev(tim.colors()))
 
-mask2_rds <- raster::rasterize(gerpolyWGS,x.grace_rds)
+mask2_rds <- terra::rasterize(gerpolyWGS,x.grace_rds)
+
 
 copygrace_rds <- x.grace_rds
 values(copygrace_rds) <- NA
@@ -160,7 +163,8 @@ p_somo
 
 x.4c <- readRDS("plot_input/map_4c.rds")
 out <- rasterize(x.4c, x.somo_rds, "value", fun = mean, na.rm=TRUE)
-plot(out,col=rev(tim.colors()))
+#plot(out,col=rev(tim.colors()))
+
 
 copyout<-out
 values(copyout)<-NA

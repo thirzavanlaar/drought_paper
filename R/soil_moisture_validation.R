@@ -161,6 +161,7 @@ make_map_grace <- function(dv.grace, perc.grace) {
                   ymax=max(lonlat_grace$lat[latGRACE]))
   
   values(x.grace) <- t(mirror(gracemap))
+  saveRDS(x.grace, "plot_input/map_grace.rds")
 }
 
 make_map_somo <- function(somomap, gerpolyWGS) {
