@@ -60,11 +60,17 @@ axis.Date(1, at=seq(min(datetime), max(datetime), by="1 year"), format="%Y")
 pb <- recordPlot()
 
 ##################################################
-#png("_targets/user/figures/figure_soilmoisture_timeseries.png",width=45,height=10,units="cm",res=300)
-#plot_grid(pa, pb,
-#          labels = 'AUTO',
-#          hjust = 0, vjust = 1, rel_widths = c(2,1)) # fix this later #TODO
-#dev.off()
+png("_targets/user/figures/figure_soilmoisture_timeseries_both.png",width=35,height=10,units="cm",res=300)
+plot_grid(pa, pb,
+          labels = 'AUTO',
+          hjust = 0, vjust = 1, # location of the labels
+          rel_widths = c(1.5,1)) # fix this later #TODO
+dev.off()
+
+####
+library(egg)      
+ggarrange(pa, pb,ncol = 2)
+
 
 
 png("_targets/user/figures/figure_soilmoisture_timeseries.png",width=15,height=10,units="cm",res=300)
