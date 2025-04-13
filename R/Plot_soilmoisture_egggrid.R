@@ -66,24 +66,56 @@ pb <- recordPlot()
 zmin_yearly$time <- datetime_year
 yearly_long <- melt(zmin_yearly, id='time')
 
-
-pa <- ggplot(data=yearly_long, aes(x=time, y=value, group=variable)) +
-  geom_line(aes(color=variable))
-pa
-
-
 zmin_daily_grace <- data.frame(
   time = grace_time,
   grace = grace_short
 )
 
 
+
 pb <- ggplot() +
-  geom_line(data=zmin_daily, aes(x=time, y=X4C), color='blue') +
-  geom_line(data=zmin_daily, aes(x=time, y=SoMo.ml), color='red') + 
-  geom_line(data=zmin_daily_grace, aes(x=time, y=grace), color='green')
+  geom_line(data=zmin_yearly, aes(x=time, y=z4c.min, color="4C")) +
+  geom_line(data=zmin_yearly, aes(x=time, y=zsomo.min, color="SOMOml")) +
+  geom_line(data=zmin_yearly, aes(x=time, y=zgra.min, color="GRACE")) +
+  theme(axis.line = element_line(),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.border = element_blank(),
+        panel.background = element_blank()) +
+  labs(tag = "B",
+       x = NULL, 
+       y = "", 
+       colour = NULL,) +
+  scale_color_manual(name="",
+                     breaks=c('4C', 'SOMOml', 'GRACE'),
+                     values=c('4C'="darkblue", 'SOMOml'="green", 'GRACE'="orange")) +
+  geom_vline(xintercept=as.Date("2018-01-01"), linetype='dashed', color='grey', size=1) +
+  geom_vline(xintercept=as.Date("2003-01-01"), linetype='dashed', color='grey', size=1) +
+  annotate("text", x=as.Date("2003-12-30"), y=-0.5, label= "2003") +
+  annotate("text", x=as.Date("2018-12-30"), y=-0.5, label= "2018")
 pb
 
+pa <- ggplot() +
+  geom_line(data=zmin_daily, aes(x=time, y=X4C), col="darkblue") +
+  geom_line(data=zmin_daily, aes(x=time, y=SoMo.ml), col="green") + 
+  geom_line(data=zmin_daily_grace, aes(x=time, y=grace), col="orange") +
+  theme(axis.line = element_line(),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.border = element_blank(),
+        panel.background = element_blank()) +
+  labs(tag = "A",
+       x = NULL, 
+       y = "Minimum z-value", 
+       colour = NULL,)+
+  geom_vline(xintercept=as.Date("2018-08-30"), linetype='dashed', color='grey', size=1) +
+  geom_vline(xintercept=as.Date("2003-08-30"), linetype='dashed', color='grey', size=1) +
+  annotate("text", x=as.Date("2004-10-30"), y=3.5, label= "2003") +
+  annotate("text", x=as.Date("2019-10-30"), y=3.5, label= "2018")
+pa
 
-ggarrange(pa, pb,ncol = 2)
-
+png("_targets/user/figures/figure_soilmoisture_correlation2.png",width=30,height=10,units="cm",res=300)
+ggarrange(pa, pb,ncol = 2, labels=c("a", "b"))
+#pab
+#ggsave(plot = pab, width = 5, height = 3, dpi = 300, filename = "timeseries.pdf")
+dev.off()

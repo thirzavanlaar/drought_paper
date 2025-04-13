@@ -42,7 +42,7 @@ tar_plan(
   
   map_somo = make_map_somo(list_somo[[2]], gerpolyWGS),
   map_grace = make_map_grace(date_axes[[4]], list_grace[[1]]),
-  map_4c = make_map_4c(climsoil, date_axes[[3]]),
+  map_4c = make_map_4c(climsoil),
   
   # Make correlation maps
   ts_somo_4c_empty = make_empty_4c_somo(date_axes[[3]]),

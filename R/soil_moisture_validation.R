@@ -83,12 +83,12 @@ read_4c_soilmoisture <- function(climsoil) {
 
 read_grace <- function() {
   ## Lade GRACE Zeitserien
-  perc.grace<-readRDS("soildata/grace_2003_2020_GER.rds") # where does this one come from!?!?
+  #perc.grace<-readRDS("soildata/grace_2003_2020_GER.rds") # where does this one come from!?!?
+  perc.grace <- readRDS("soildata/grace_2003_2020_GER_v3.rds") # from build_grace_df.R (on cluster)
   
   mean.pgrace <- apply(perc.grace,c(1),mean,na.rm=T)
   zgrace <- (mean.pgrace-mean(mean.pgrace))/sd(mean.pgrace) 
 
-  
   return(list(perc.grace,zgrace))
 }
 
@@ -105,7 +105,9 @@ date_axes_grace <- function() {
   month.grace<-as.integer(substr(dates,5,6))
   day.grace<-as.integer(substr(dates,7,8))
   
-  datvek<-seq(from=as.Date("2003/01/01"),to=as.Date("2020/12/31"),by="day")
+  #datvek<-seq(from=as.Date("2003/01/01"),to=as.Date("2020/12/31"),by="day")
+  #Jahre: 2003-2024 (2003-02-03 bis 2024-03-25)
+  datvek<-seq(from=as.Date("2003/02/03"),to=as.Date("2024/03/25"),by="day")
   mvec <-  as.integer(sapply(strsplit(as.character(datvek),"-"),function(x){return(x[[2]])}))
   yvec <-  as.integer(sapply(strsplit(as.character(datvek),"-"),function(x){return(x[[1]])}))
   
@@ -201,11 +203,12 @@ make_map_somo <- function(somomap, gerpolyWGS) {
 }
 
 
-make_map_4c <- function(climsoil, datvek) {
+make_map_4c <- function(climsoil) {
   summer18 <- seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
+  datvek <- seq(from=as.Date("2003/01/01"),to=as.Date("2020/12/31"),by="day")
   
   indexlist<-list(seq(1,7000),seq(7001,14000),seq(14001,21000),seq(21001,28000),seq(28001,35000),seq(35001,42000),seq(42001,48503))
-  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020.rds")
+  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020.rds") #TODO replace these with new ones!
   c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020.rds")
   c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020.rds")
   c4.mm4<-readRDS("soildata/ergeb4c_4_2003_2020.rds")
