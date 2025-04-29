@@ -17,20 +17,8 @@ tar_option_set(
                "dplyr")
 )
 
-# packages = c("tibble", 
-#              "tidyverse", 
-#              "RColorBrewer", 
-#              "terra",
-#              "dplyr",
-#              "plyr",
-#              "sf",
-#              "sp",
-#              "MASS",
-#              "pscl")
-
-
 # R source code.
-#tar_source("R/fit_glm_wuchsgebiet.R")
+tar_source("R/plot_selection_conversion.R")
 
 
 # Target list.
@@ -39,12 +27,50 @@ tar_plan(
   ### Figure 5 ####
   #################
   
-  #simdat = get_simdat(),
-  #wehamdata = get_weham(),
-  #dwdall = get_dwdall_2023(),
-  #climdwd_df = get_climdwd_df(),
+  simdat = get_simdat(),
+  wehamdata = get_weham(),
+  dwdall = get_dwdall_2023(),
   
+  df_weham = make_df_weham(wehamdata),
+  df_for_selection = complete_df(simdat, dwdall, df_weham),
+  df_spruce_ordered = make_df_spruce(df_for_selection),
+  df_pine_ordered = make_df_pine(df_for_selection),
+  df_needle_random = make_df_random(df_for_selection),
   
+  nadel_cutoff = 0.25,
+  df_all_laub = get_df_laub(df_for_selection, nadel_cutoff),
+  spruce_fast_tobeconverted = plot_selection(df_spruce_ordered, scenario='fast', species='spruce'),
+  spruce_slow_tobeconverted = plot_selection(df_spruce_ordered, scenario='slow', species='spruce'),
+  pine_fast_tobeconverted = plot_selection(df_pine_ordered, scenario='fast', species='pine'),
+  pine_slow_tobeconverted = plot_selection(df_pine_ordered, scenario='slow', species='pine'),
+  random_fast_tobeconverted = plot_selection(df_needle_random, scenario='fast', species='random'),
+  
+  fastspruce1_ranked = make_df_conversion1_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_1.csv"),
+  fastspruce2_ranked = make_df_conversion2_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_2.csv"),
+  fastspruce3_ranked = make_df_conversion3_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_3.csv"),
+  fastspruce4_ranked = make_df_conversion4_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_4.csv"),
+  
+  fastspruce1 = make_df_conversion1(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_1.csv"),
+  fastspruce2 = make_df_conversion2(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_2.csv"),
+  fastspruce3 = make_df_conversion3(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_3.csv"),
+  fastspruce4 = make_df_conversion4(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_4.csv"),
+  
+  slowspruce1 = make_df_conversion1(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_1.csv"),
+  slowspruce2 = make_df_conversion2(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_2.csv"),
+  slowspruce3 = make_df_conversion3(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_3.csv"),
+  slowspruce4 = make_df_conversion4(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_4.csv"),
+  
+  fastpine1 = make_df_conversion1(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_1.csv"),
+  fastpine2 = make_df_conversion2(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_2.csv"),
+  fastpine3 = make_df_conversion3(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_3.csv"),
+  fastpine4 = make_df_conversion4(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_4.csv"),
+  
+  slowpine1 = make_df_conversion1(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_1.csv"),
+  slowpine2 = make_df_conversion2(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_2.csv"),
+  slowpine3 = make_df_conversion3(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_3.csv"),
+  slowpine4 = make_df_conversion4(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_4.csv"),
+  
+  fastrandom4 = make_df_conversion4(random_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_random_4.csv"),
 )
 
 
