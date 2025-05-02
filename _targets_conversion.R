@@ -27,7 +27,7 @@ tar_plan(
   ### Figure 5 ####
   #################
   
-  simdat = get_simdat(),
+  simdat = get_simdat(), # or is this double with another targets file?
   wehamdata = get_weham(),
   dwdall = get_dwdall_2023(),
   
@@ -35,6 +35,7 @@ tar_plan(
   df_for_selection = complete_df(simdat, dwdall, df_weham),
   df_spruce_ordered = make_df_spruce(df_for_selection),
   df_pine_ordered = make_df_pine(df_for_selection),
+  df_pine_ordered_withoutage = make_df_pine_withoutage(df_for_selection),
   df_needle_random = make_df_random(df_for_selection),
   
   nadel_cutoff = 0.25,
@@ -42,7 +43,9 @@ tar_plan(
   spruce_fast_tobeconverted = plot_selection(df_spruce_ordered, scenario='fast', species='spruce'),
   spruce_slow_tobeconverted = plot_selection(df_spruce_ordered, scenario='slow', species='spruce'),
   pine_fast_tobeconverted = plot_selection(df_pine_ordered, scenario='fast', species='pine'),
+  pine_fast_tobeconverted_withoutage = plot_selection(df_pine_ordered_withoutage, scenario='fast', species='pine'),
   pine_slow_tobeconverted = plot_selection(df_pine_ordered, scenario='slow', species='pine'),
+  pine_slow_tobeconverted_withoutage = plot_selection(df_pine_ordered_withoutage, scenario='slow', species='pine'),
   random_fast_tobeconverted = plot_selection(df_needle_random, scenario='fast', species='random'),
   
   fastspruce1_ranked = make_df_conversion1_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_1.csv"),
@@ -71,7 +74,12 @@ tar_plan(
   slowpine4 = make_df_conversion4(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_4.csv"),
   
   fastrandom4 = make_df_conversion4(random_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_random_4.csv"),
-)
+  fastrandom4_withoutnfk = make_df_conversion4_withoutnfk(random_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_random_withoutnfk_4.csv"),
+  fastpinewithoutage4 = make_df_conversion4(pine_fast_tobeconverted_withoutage, df_for_selection, nadel_cutoff, "df_fast_pine_withoutage_4.csv"),
+  slowpinewithoutage4 = make_df_conversion4(pine_slow_tobeconverted_withoutage, df_for_selection, nadel_cutoff, "df_slow_pine_withoutage_4.csv"),
+  fastpinedpaw04 = make_df_conversion4_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_dpaw0_4.csv"),
+  fastpinenfk104 = make_df_conversion4_nfk10(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_nfk10_4.csv"),
+  )
 
 
 
