@@ -19,6 +19,7 @@ tar_option_set(
 
 # R source code.
 tar_source("R/plot_selection_conversion.R")
+tar_source("R/combine_conversion_scenarios.R")
 
 
 # Target list.
@@ -79,6 +80,12 @@ tar_plan(
   slowpinewithoutage4 = make_df_conversion4(pine_slow_tobeconverted_withoutage, df_for_selection, nadel_cutoff, "df_slow_pine_withoutage_4.csv"),
   fastpinedpaw04 = make_df_conversion4_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_dpaw0_4.csv"),
   fastpinenfk104 = make_df_conversion4_nfk10(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_nfk10_4.csv"),
+  
+  
+  # combined scenarios
+  fast_pinespruce_4 = combine_scenarios("fast_pine_4", "fast_spruce_4", fastspruce4, fastpine4)
+  
+  
   )
 
 

@@ -1,0 +1,69 @@
+
+
+combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spruce, df_conversion_pine ){
+  spruce1 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_1_7000.rds"))
+  spruce2 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_7001_14000.rds"))
+  spruce3 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_14001_21000.rds"))
+  spruce4 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_21001_28000.rds"))
+  spruce5 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_28001_35000.rds"))
+  spruce6 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_35001_42000.rds"))
+  spruce7 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_42001_48503.rds"))
+  spruce_all <- cbind(spruce1, spruce2, spruce3, spruce4, spruce5, spruce6, spruce7)
+  
+  spruce <- spruce_all[58,]
+  rm(spruce1, spruce2, spruce3, spruce4, spruce5, spruce6, spruce7)
+  
+  df_spruce <- data.frame(
+    plot=seq(1,48503),
+    dpaw = spruce
+  )
+  
+  ##### for pine
+  pine1 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_1_7000.rds"))
+  pine2 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_7001_14000.rds"))
+  pine3 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_14001_21000.rds"))
+  pine4 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_21001_28000.rds"))
+  pine5 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_28001_35000.rds"))
+  pine6 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_35001_42000.rds"))
+  pine7 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_42001_48503.rds"))
+  pine_all <- cbind(pine1, pine2, pine3, pine4, pine5, pine6, pine7)
+  
+  pine <- pine_all[58,]
+  rm(pine1, pine2, pine3, pine4, pine5, pine6, pine7)
+  
+  df_pine <- data.frame(
+    plot=seq(1,48503),
+    dpaw = pine
+  )
+  
+  #dwd data
+  original1 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_1_7000.rds")
+  original2 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_7001_14000.rds")
+  original3 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_14001_21000.rds")
+  original4 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_21001_28000.rds")
+  original5 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_28001_35000.rds")
+  original6 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_35001_42000.rds")
+  original7 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_42001_48503.rds")
+  original_all <- cbind(original1, original2, original3, original4, original5, original6, original7)
+  
+  original_2018 <- original_all[58,]
+  rm(original2, original3, original4, original5, original6, original7, original_all)
+  
+  df_dwd <- data.frame(
+    plot=seq(1,48503),
+    dpaw = original_2018
+  )
+  
+  # combine everything
+  df_combined <- df_dwd
+  df_combined$dpaw_new <- df_combined$dpaw
+  
+  df_combined[df_conversion_pine$plot_to_convert, "dpaw_new"] <- df_pine[df_conversion_pine$plot_to_convert, "dpaw"]
+  df_combined[df_conversion_spruce$plot_to_convert, "dpaw_new"] <- df_spruce[df_conversion_spruce$plot_to_convert, "dpaw"]
+  
+  
+}
+
+
+
+
