@@ -4,6 +4,11 @@ library(ggplot2)
 library(dplyr)
 # Using conversion_df and simdat from plot_selection_conversion.R
 
+
+
+
+
+
 df_coordinates <- left_join(conversion_df, select(simdat, c(id2, lat, lon)), join_by(plot_to_convert==id2))
 
 #plot(df_coordinates$lon, df_coordinates$lat)
@@ -12,11 +17,20 @@ df_coordinates <- left_join(conversion_df, select(simdat, c(id2, lat, lon)), joi
 shp_growth_area <- vect("data/wuchsgebiete_shp/wuchsgebiete_2011.shp")
 shp_growth_area <- sf::st_as_sf(shp_growth_area)
 
+
+shp_growth_area <- raster::shapefile("data/wgwb_wuchsbezirke_2011.shp")
+
+shp_growth_area_wg <- raster::shapefile("data/wuchsgebiete_shp/wuchsgebiete_2011.shp")
+shp_growth_area_wg <- sf::st_as_sf(shp_growth_area_wg)
+
 ggplot(shp_growth_area) +
+  geom_sf(aes(fill = diff), key_glyph = "polygon3") + 
   geom_point(data=df_coordinates,
              aes(x=lon, y=lat, colour=start_year))
 #ggsave('plots_to_convert_fast.png', path = '_targets/user/figures')  
 
+
+ggplot(shp_growth_area_wg) + geom_sf()
 
 
 #######
@@ -34,7 +48,7 @@ original7 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_42001_48503.rds"
 original_all <- cbind(original1, original2, original3, original4, original5, original6, original7)
 
 original_2018 <- original_all[58,]
-rm(original2, original3, original4, original5, original6, original7, original_all)
+rm(original1, original2, original3, original4, original5, original6, original7, original_all)
 
 
 
@@ -61,7 +75,8 @@ df_fastspruce <- data.frame(
 df_fastspruce_coordinates <- left_join(df_fastspruce, select(simdat, c(id2, lat, lon)), join_by(plot==id2))
 df_fastspruce_coordinates <- df_fastspruce_coordinates[!is.na(df_fastspruce_coordinates$dpaw_diff),]
 
-ggplot(shp_growth_area) +
+
+ggplot(shp_growth_area_wg) + geom_sf() +
   geom_point(data=df_fastspruce_coordinates,
              aes(x=lon, y=lat, colour=dpaw_diff))
 #ggsave('plots_to_convert_fast.png', path = '_targets/user/figures')  
@@ -69,7 +84,7 @@ ggplot(shp_growth_area) +
 
 df_fastspruce_actual <- df_fastspruce_coordinates[df_fastspruce_coordinates$dpaw_diff!=0,]
 df_fastspruce_positive <- df_fastspruce_coordinates[df_fastspruce_coordinates$dpaw_diff>0,]
-ggplot(shp_growth_area) +
+ggplot(shp_growth_area_wg) + geom_sf() +
   geom_point(data=df_fastspruce_positive,
              aes(x=lon, y=lat, colour=dpaw_diff))
 
@@ -111,7 +126,7 @@ df_fastpine_negative <- df_fastpine_coordinates[df_fastpine_coordinates$dpaw_dif
 df_fastspruce_negative <- df_fastspruce_coordinates[df_fastspruce_coordinates$dpaw_diff<0,]
 
 
-ggplot(shp_growth_area) +
+ggplot(shp_growth_area_wg) + geom_sf() +
   geom_point(data=df_fastpine_negative,
              aes(x=lon, y=lat, colour=dpaw_diff)) +
   geom_point(data=df_fastspruce_negative,

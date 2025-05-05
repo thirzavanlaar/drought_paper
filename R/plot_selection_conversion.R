@@ -608,6 +608,149 @@ make_df_conversion4_withoutnfk <- function(conversion_df, df_for_selection, nade
   return(df_conversion4)
 }
 
+#######################################################3
+#########################################################
+###########################################################
+
+make_df_conversion1_dpaw0 <- function(conversion_df, df_for_selection, nadel_cutoff, filename) {
+  df_conversion1 <- conversion_df[conversion_df$start_year==15,]
+  
+  for (plot in df_conversion1[,1]) {
+    #print(plot)
+    plot_age <- df_for_selection$age[plot]
+    plot_wg <- df_for_selection$wgeb[plot]
+    plot_nfk <- df_for_selection$rootNFK[plot]
+    
+    df_for_plot <- df_for_selection[df_for_selection$wgeb==plot_wg & df_for_selection$proportion_nadel<nadel_cutoff,]
+    if (nrow(df_for_plot)==0) {
+      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
+    }
+    
+    df_for_plot$age_difference <- abs(df_for_plot$age - conversion_df$start_year[conversion_df$plot_to_convert==plot])
+    df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
+    
+    df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
+    df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=30.0,]
+    
+    if (nrow(df_for_plot)==0) { #if no plot fullfills the conditions, look for a plot anywhere (not just the wg)
+      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
+      df_for_plot$age_difference <- abs(df_for_plot$age - conversion_df$start_year[conversion_df$plot_to_convert==plot])
+      df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
+      
+      df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
+      df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=30.0,]
+    }
+    
+    df_for_plot_dpaw <- df_for_plot[df_for_plot$dpaw==0,]
+    if (nrow(df_for_plot_dpaw)==0) { #rank and take the one with the least drought days
+      df_for_plot_dpaw <- df_for_plot[order(df_for_plot$dpaw),]
+      df_conversion1$convert_to[df_conversion1$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
+    } else {
+      df_for_plot_dpaw <- df_for_plot_dpaw[sample(nrow(df_for_plot_dpaw)),] #shuffle the rows around
+      df_conversion1$convert_to[df_conversion1$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
+    }
+  }
+  
+  write.csv(df_conversion1, paste0("data/input_conversion/",filename))
+  return(df_conversion1)
+}
+
+make_df_conversion2_dpaw0 <- function(conversion_df, df_for_selection, nadel_cutoff, filename) {
+  
+  df_conversion2 <- conversion_df[conversion_df$start_year<=20,]
+  
+  for (plot in df_conversion2[,1]) {
+    plot_age <- df_for_selection$age[plot]
+    plot_wg <- df_for_selection$wgeb[plot]
+    plot_nfk <- df_for_selection$rootNFK[plot]
+    
+    df_for_plot <- df_for_selection[df_for_selection$wgeb==plot_wg & df_for_selection$proportion_nadel<nadel_cutoff,]
+    if (nrow(df_for_plot)==0) {
+      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
+    }
+    
+    if (conversion_df$start_year[conversion_df$plot_to_convert==plot]==15) {
+      year_to_plant <- 20
+    } else {
+      year_to_plant <- 15 
+    }
+    df_for_plot$age_difference <- abs(df_for_plot$age - year_to_plant)
+    df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
+    
+    df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
+    df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=30.0,]
+    
+    if (nrow(df_for_plot)==0) { #if no plot fullfills the conditions, look for a plot anywhere (not just the wg)
+      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
+      df_for_plot$age_difference <- abs(df_for_plot$age - conversion_df$start_year[conversion_df$plot_to_convert==plot])
+      df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
+      
+      df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
+      df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=30.0,]
+    }
+    
+    df_for_plot_dpaw <- df_for_plot[df_for_plot$dpaw==0,]
+    if (nrow(df_for_plot_dpaw)==0) { #rank and take the one with the least drought days
+      df_for_plot_dpaw <- df_for_plot[order(df_for_plot$dpaw),]
+      df_conversion2$convert_to[df_conversion2$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
+    } else {
+      df_for_plot_dpaw <- df_for_plot_dpaw[sample(nrow(df_for_plot_dpaw)),] #shuffle the rows around
+      df_conversion2$convert_to[df_conversion2$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
+    }
+  }
+  write.csv(df_conversion2, paste0("data/input_conversion/",filename))
+  return(df_conversion2)
+}
+
+make_df_conversion3_dpaw0 <- function(conversion_df, df_for_selection, nadel_cutoff, filename) {
+  df_conversion3 <- conversion_df[conversion_df$start_year<=25,]
+  
+  for (plot in df_conversion3[,1]) {
+    plot_age <- df_for_selection$age[plot]
+    plot_wg <- df_for_selection$wgeb[plot]
+    plot_nfk <- df_for_selection$rootNFK[plot]
+    
+    df_for_plot <- df_for_selection[df_for_selection$wgeb==plot_wg & df_for_selection$proportion_nadel<nadel_cutoff,]
+    if (nrow(df_for_plot)==0) {
+      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
+    }
+    
+    if (conversion_df$start_year[conversion_df$plot_to_convert==plot]==15) {
+      year_to_plant <- 25
+    } else if (conversion_df$start_year[conversion_df$plot_to_convert==plot]==20) {
+      year_to_plant <- 20 
+    } else {
+      year_to_plant <- 15
+    }
+    
+    df_for_plot$age_difference <- abs(df_for_plot$age - year_to_plant)
+    df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
+    
+    df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
+    df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=30.0,]
+    
+    if (nrow(df_for_plot)==0) { #if no plot fullfills the conditions, look for a plot anywhere (not just the wg)
+      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
+      df_for_plot$age_difference <- abs(df_for_plot$age - conversion_df$start_year[conversion_df$plot_to_convert==plot])
+      df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
+      
+      df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
+      df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=30.0,]
+    }
+    
+    df_for_plot_dpaw <- df_for_plot[df_for_plot$dpaw==0,]
+    if (nrow(df_for_plot_dpaw)==0) { #rank and take the one with the least drought days
+      df_for_plot_dpaw <- df_for_plot[order(df_for_plot$dpaw),]
+      df_conversion3$convert_to[df_conversion3$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
+    } else {
+      df_for_plot_dpaw <- df_for_plot_dpaw[sample(nrow(df_for_plot_dpaw)),] #shuffle the rows around
+      df_conversion3$convert_to[df_conversion3$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
+    }
+  }
+  write.csv(df_conversion3, paste0("data/input_conversion/",filename))
+  return(df_conversion3)
+}
+
 
 make_df_conversion4_dpaw0 <- function(conversion_df, df_for_selection, nadel_cutoff, filename) {
   
@@ -663,50 +806,3 @@ make_df_conversion4_dpaw0 <- function(conversion_df, df_for_selection, nadel_cut
   return(df_conversion4)
 }
 
-make_df_conversion4_nfk10 <- function(conversion_df, df_for_selection, nadel_cutoff, filename) {
-  
-  df_conversion4 <- conversion_df[conversion_df$start_year<=30,]
-  
-  for (plot in df_conversion4[,1]) {
-    plot_age <- df_for_selection$age[plot]
-    plot_wg <- df_for_selection$wgeb[plot]
-    plot_nfk <- df_for_selection$rootNFK[plot]
-    
-    df_for_plot <- df_for_selection[df_for_selection$wgeb==plot_wg & df_for_selection$proportion_nadel<nadel_cutoff,]
-    if (nrow(df_for_plot)==0) {
-      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
-    }
-    
-    if (conversion_df$start_year[conversion_df$plot_to_convert==plot]==15) {
-      year_to_plant <- 30
-    } else if (conversion_df$start_year[conversion_df$plot_to_convert==plot]==20) {
-      year_to_plant <- 25 
-    } else if (conversion_df$start_year[conversion_df$plot_to_convert==plot]==25) {
-      year_to_plant <- 20 
-    } else {
-      year_to_plant <- 15
-    }
-    
-    df_for_plot$age_difference <- abs(df_for_plot$age - year_to_plant)
-    df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
-    
-    df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
-    df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=10.0,]
-    
-    if (nrow(df_for_plot)==0) { #if no plot fullfills the conditions, look for a plot anywhere (not just the wg)
-      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
-      df_for_plot$age_difference <- abs(df_for_plot$age - conversion_df$start_year[conversion_df$plot_to_convert==plot])
-      df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
-      
-      df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
-      df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=10.0,]
-    }
-    
-    df_for_plot <- df_for_plot[sample(nrow(df_for_plot)),] #shuffle the rows around
-    
-    df_conversion4$convert_to[df_conversion4$plot_to_convert==plot] <- df_for_plot$id2[1]
-  }
-  
-  write.csv(df_conversion4, paste0("data/input_conversion/",filename))
-  return(df_conversion4)
-}
