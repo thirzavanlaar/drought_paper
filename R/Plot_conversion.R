@@ -7,12 +7,13 @@ col2alpha <- function(col, alpha) {
 # read data
 
 results_conversion <- read.table("data/results_conversion_scenarios.csv",sep=",",header=T)
+results_conversion <- results_conversion[results_conversion$scenario!="fast_pine_dpaw0_4",]
+results_conversion <- results_conversion[results_conversion$scenario!="fast_pine_nfk10_4",]
+results_conversion <- results_conversion[results_conversion$scenario!="slow_pine_withoutage_4",]
 
-
+results_combination <- read.table("data/results_combination_conversion.csv",sep=",",header=T)
 
 dwd_original <- results_conversion$avg_dpaw40[results_conversion$scenario=="dwd_23_corrected"]
-
-
 slow_spruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_spruce", results_conversion$scenario, fixed=TRUE))])
 fast_spruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_spruce", results_conversion$scenario, fixed=TRUE))])
 slow_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_pine", results_conversion$scenario, fixed=TRUE))])
@@ -22,18 +23,9 @@ fast_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_pin
 #############
 # make figure
 
-time_axis <- c(2012, 2027, 2032, 2037, 2042)
+time_axis <- c(0, 15, 20, 25, 30)
 
-
-results_summary <- data.frame(
-  year = time_axis,
-  conversion_fast = fast_spruce,
-  conversion_slow = slow_spruce
-)
-
-
-
-plot(2012:2042,2012:2042,type="n",ylim=c(125,140),xlab="",ylab="Dpaw40",axes=F,tck = 0.5)
+plot(0:30,0:30,type="n",ylim=c(115,140),ylab="Dpaw40",xlab="Years after conversion",axes=F,tck = 0.5)
 axis(1)
 axis(2)
 
@@ -41,11 +33,11 @@ lines(time_axis, slow_spruce, col="red", type = "b", pch = 19)
 lines(time_axis, fast_spruce, col="green", type = "b", pch = 19)
 lines(time_axis, slow_pine, col="blue", type = "b", pch = 19)
 lines(time_axis, fast_pine, col="purple", type = "b", pch = 19)
+lines(time_axis, c(dwd_original, results_combination$combination_fast), col="orange", type = "b", pch = 19)
+lines(time_axis, c(dwd_original, results_combination$combination_slow), col="yellow", type = "b", pch = 19)
 
-legend(2012,133,c("slow","fast"),
-       col=c("red","green"),lty=c(1,1,1),lwd = c(2,2,2),bty="n",pt.cex = 2,cex=0.8)
-
-
+legend(0,125,c("Current rate spruce","Ambitious rate spruce", "Current rate pine", "Ambitious rate pine","combination fast", "combination slow"),
+       col=c("red","green", "blue", "purple","orange","yellow"),lty=c(1,1,1, 1),lwd = c(2,2,2, 2),bty="n",pt.cex = 2,cex=0.8)
 
 
 

@@ -20,6 +20,7 @@ tar_option_set(
 # R source code.
 tar_source("R/plot_selection_conversion.R")
 tar_source("R/combine_conversion_scenarios.R")
+tar_source("R/create_map_object.R")
 
 
 # Target list.
@@ -103,8 +104,33 @@ tar_plan(
   
   
   # combined scenarios
-  fast_pinespruce_4 = combine_scenarios("fast_pine_4", "fast_spruce_4", fastspruce4, fastpine4)
+  fast_pinespruce_4 = combine_scenarios("fast_pine_4", "fast_spruce_4", fastspruce4, fastpine4, simdat),
+  fast_pinespruce_3 = combine_scenarios("fast_pine_3", "fast_spruce_3", fastspruce3, fastpine3, simdat),
+  fast_pinespruce_2 = combine_scenarios("fast_pine_2", "fast_spruce_2", fastspruce2, fastpine2, simdat),
+  #fast_pinespruce_1 = combine_scenarios("fast_pine_1", "fast_spruce_1", fastspruce1, fastpine1, simdat),
   
+  slow_pinespruce_4 = combine_scenarios("slow_pine_4", "slow_spruce_4", slowspruce4, slowpine4, simdat),
+  slow_pinespruce_3 = combine_scenarios("slow_pine_3", "slow_spruce_3", slowspruce3, slowpine3, simdat),
+  slow_pinespruce_2 = combine_scenarios("slow_pine_2", "slow_spruce_2", slowspruce2, slowpine2, simdat),
+  slow_pinespruce_1 = combine_scenarios("slow_pine_1", "slow_spruce_1", slowspruce1, slowpine1, simdat),
+  
+  
+  combination_fast = c(fast_pinespruce_2, fast_pinespruce_2, fast_pinespruce_3, fast_pinespruce_4),
+  combination_slow = c(slow_pinespruce_1, slow_pinespruce_2, slow_pinespruce_3, slow_pinespruce_4),
+  
+  results_combination = make_overview_results(combination_fast, combination_slow),
+  
+  
+  # Make maps
+  #tar_target(map_conversion,
+  #           create_map_object(
+  #             input_data=input_map_dwd,
+  #             b3_ecke_raum=b3_ecke_raum,
+  #             shp_growth_area=shp_growth_area,
+  #             var_to_merge="traeck",
+  #             var_out="mean_Dpaw40", 
+  #             store_data=TRUE, 
+  #             filename="plot_input/map_conversion.rds")),
   
   )
 

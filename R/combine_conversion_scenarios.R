@@ -1,6 +1,11 @@
 
 
-combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spruce, df_conversion_pine ){
+compute_avg <- function(data, simdat) {
+    avg_value <- sum(data * simdat$repha, na.rm=T) / sum(simdat$repha)
+  return(avg_value)
+}
+
+combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spruce, df_conversion_pine, simdat){
   spruce1 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_1_7000.rds"))
   spruce2 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_7001_14000.rds"))
   spruce3 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_14001_21000.rds"))
@@ -61,9 +66,19 @@ combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spru
   df_combined[df_conversion_pine$plot_to_convert, "dpaw_new"] <- df_pine[df_conversion_pine$plot_to_convert, "dpaw"]
   df_combined[df_conversion_spruce$plot_to_convert, "dpaw_new"] <- df_spruce[df_conversion_spruce$plot_to_convert, "dpaw"]
   
-  
+  avg_value <- compute_avg(df_combined$dpaw_new, simdat)
+  print(avg_value)
+  return(avg_value)
 }
 
-
+make_overview_results <- function(combination_fast, combination_slow) {
+  time_axis <- c(15, 20, 25, 30)
+  results_combination <- data.frame(
+    year = time_axis,
+    combination_fast = combination_fast,
+    combination_slow = combination_slow
+  )
+  write.csv(results_combination, "data/results_combination_conversion.csv")
+}
 
 
