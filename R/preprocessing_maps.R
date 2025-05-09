@@ -10,7 +10,8 @@ create_map_dwd <- function() {
     raw <- readRDS(filelist[i])
     raw <- as.data.frame(raw)
     colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
-    raw <- raw[55:59,] #average over 2018-2022 (?)
+    #raw <- raw[55:59,] #average over 2018-2022 (?) TODO this is wrong!?
+    raw <- raw[58,] #average over 2018-2022 (?) TODO this is wrong!?
     means <- matrix(NA, nrow = ncol(raw), ncol = 2)
     means[,1] <- colnames(raw)
     means[,2]  <- colMeans(raw, na.rm = TRUE)

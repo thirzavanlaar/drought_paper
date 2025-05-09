@@ -10,6 +10,8 @@ library(tarchetypes)
 # target objects computed by the main pipeline that are needed here
 b3_ecke_raum <- tar_read(b3_ecke_raum, store = "main")
 shp_growth_area <- tar_read(shp_growth_area, store = "main")
+input_map_attribution <- tar_read(input_map_attribution, store = "main")
+input_map_dwd <- tar_read(input_map_dwd, store = "main")
 
 tar_option_set(
   # Packages that your targets need for their tasks.
@@ -20,7 +22,7 @@ tar_option_set(
 # R source code.
 tar_source("R/plot_selection_conversion.R")
 tar_source("R/combine_conversion_scenarios.R")
-tar_source("R/create_map_object.R")
+tar_source("R/create_map.R")
 
 
 # Target list.
@@ -115,22 +117,46 @@ tar_plan(
   slow_pinespruce_1 = combine_scenarios("slow_pine_1", "slow_spruce_1", slowspruce1, slowpine1, simdat),
   
   
-  combination_fast = c(fast_pinespruce_2, fast_pinespruce_2, fast_pinespruce_3, fast_pinespruce_4),
-  combination_slow = c(slow_pinespruce_1, slow_pinespruce_2, slow_pinespruce_3, slow_pinespruce_4),
+  combination_fast = c(fast_pinespruce_2[[1]], fast_pinespruce_2[[1]], fast_pinespruce_3[[1]], fast_pinespruce_4[[1]]),
+  combination_slow = c(slow_pinespruce_1[[1]], slow_pinespruce_2[[1]], slow_pinespruce_3[[1]], slow_pinespruce_4[[1]]),
   
   results_combination = make_overview_results(combination_fast, combination_slow),
   
+  values_fast_spruce = get_valuesallplots_scenario("fast_spruce_4"),
+  values_fast_pine = get_valuesallplots_scenario("fast_pine_4"),
+  
+  contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
+  contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce, input_map_attribution, input_map_dwd),
+  contribution_fast_pine = make_map_attribution_offset(values_fast_pine, input_map_attribution, input_map_dwd),
   
   # Make maps
-  #tar_target(map_conversion,
-  #           create_map_object(
-  #             input_data=input_map_dwd,
-  #             b3_ecke_raum=b3_ecke_raum,
-  #             shp_growth_area=shp_growth_area,
-  #             var_to_merge="traeck",
-  #             var_out="mean_Dpaw40", 
-  #             store_data=TRUE, 
-  #             filename="plot_input/map_conversion.rds")),
+  tar_target(map_fast_pinespruce,
+             create_map_object(
+               input_data=contribution_fast_pinespruce,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="plot",
+               var_out="contribution", 
+               store_data=TRUE, 
+               filename="plot_input/map_fast_pinespruce.rds")),
+  tar_target(map_fast_spruce,
+             create_map_object(
+               input_data=contribution_fast_spruce,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="plot",
+               var_out="contribution", 
+               store_data=TRUE, 
+               filename="plot_input/map_fast_spruce.rds")),
+  tar_target(map_fast_pine,
+             create_map_object(
+               input_data=contribution_fast_pine,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="plot",
+               var_out="contribution", 
+               store_data=TRUE, 
+               filename="plot_input/map_fast_pine.rds")),
   
   )
 

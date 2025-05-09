@@ -68,7 +68,7 @@ combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spru
   
   avg_value <- compute_avg(df_combined$dpaw_new, simdat)
   print(avg_value)
-  return(avg_value)
+  return(list(avg_value, df_combined))
 }
 
 make_overview_results <- function(combination_fast, combination_slow) {
@@ -80,5 +80,41 @@ make_overview_results <- function(combination_fast, combination_slow) {
   )
   write.csv(results_combination, "data/results_combination_conversion.csv")
 }
+
+make_map_attribution_offset <- function(conversed, attribution, dwd) {
+  #difference <- as.numeric(dwd$mean_Dpaw40) - conversed$dpaw_new
+  difference <- as.numeric(dwd$mean_Dpaw40) - conversed
+  contribution <- difference/attribution$diff
+  contribution[contribution==Inf] <- 0.
+  contribution[is.infinite(contribution)] <- 0.
+  contribution[is.na(contribution)] <- 0.
+  
+  df_difference <- data.frame(
+    conversion_gain = difference,
+    contribution = contribution,
+    plot = seq(1,48503)
+  )
+  
+  return(df_difference)
+}
+
+
+get_valuesallplots_scenario <- function(scenario) {
+  data1 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_1_7000.rds"))
+  data2 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_7001_14000.rds"))
+  data3 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_14001_21000.rds"))
+  data4 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_21001_28000.rds"))
+  data5 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_28001_35000.rds"))
+  data6 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_35001_42000.rds"))
+  data7 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_42001_48503.rds"))
+  data_all <- cbind(data1, data2, data3, data4, data5, data6, data7)
+  
+  data <- data_all[58,] # value for 2018
+  rm(data1, data2, data3, data4, data5, data6, data7)
+  return(data)
+}
+
+
+
 
 
