@@ -1,7 +1,10 @@
 
 get_data <- function(folder, file_start, spatial_average=TRUE) {
-  simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
-  simdat <- simdat[order(simdat$id2), ]
+  #simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
+  #simdat <- simdat[order(simdat$id2), ]
+  
+  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  
   file_endings <- c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
   
   
@@ -12,7 +15,14 @@ get_data <- function(folder, file_start, spatial_average=TRUE) {
   }
   
   if (spatial_average) {
-    mean_of_plots <- apply(data_all*matrix(rep(simdat$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(simdat$repha)
+    
+    # filter out the Nans and remove them from df repha
+    # but only when nans for all years? or also first only select plots with all years?
+    
+    #repha_matrix <- matrix(rep(repha$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T)
+    #mean_of_plots <- apply(weighted.mean(data_all, repha_matrix, na.rm = T))
+    
+    mean_of_plots <- apply(data_all*matrix(rep(repha$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(repha$repha)
     return(mean_of_plots)
   } else {
       return(data_all)
