@@ -95,7 +95,7 @@ read_grace <- function() {
 #########################################################################
 
 date_axes_grace <- function() {
-  lf<-list.files("soildata/grace_data")
+  lf<-list.files("soildata/grace_data") #TODO these are still the old files!? (different length of time axis)
   lf<-grep("GRACEDADM",lf,value = T)
   dates<-substr(lf,26,33)
   
