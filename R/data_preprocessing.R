@@ -1,3 +1,9 @@
+custom_weighted_mean <- function(row) {
+  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  result <- weighted.mean(row, repha$repha, na.rm=T)
+}
+
+
 
 get_data <- function(folder, file_start, spatial_average=TRUE) {
   #simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
@@ -16,13 +22,9 @@ get_data <- function(folder, file_start, spatial_average=TRUE) {
   
   if (spatial_average) {
     
-    # filter out the Nans and remove them from df repha
-    # but only when nans for all years? or also first only select plots with all years?
+    mean_of_plots <- apply(data_all, 1, custom_weighted_mean) # this can probably be solved easier
     
-    #repha_matrix <- matrix(rep(repha$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T)
-    #mean_of_plots <- apply(weighted.mean(data_all, repha_matrix, na.rm = T))
-    
-    mean_of_plots <- apply(data_all*matrix(rep(repha$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(repha$repha)
+    #mean_of_plots <- apply(data_all*matrix(rep(repha$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(repha$repha)
     return(mean_of_plots)
   } else {
       return(data_all)
@@ -45,12 +47,13 @@ calculate_wmean_counterfactuals <- function() {
   cf7 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_42001_48503.rds")
   cfall <- cbind(cf1, cf2, cf3, cf4, cf5, cf6, cf7)
   
-  cfallweimean <- apply(
-    cfall * matrix(rep(simdat$repha, length(cfall[, 1])),
-                   nrow = length(cfall[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #cfallweimean <- apply(
+  #  cfall * matrix(rep(simdat$repha, length(cfall[, 1])),
+  #                 nrow = length(cfall[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  cfallweimean <- apply(cfall, 1, custom_weighted_mean)
   
   cfCRv3_W5E5_1 <- readRDS("data/counterclim20CRv3-W5E5/outlist_day40_1_7000.rds")
   cfCRv3_W5E5_2 <- readRDS("data/counterclim20CRv3-W5E5/outlist_day40_7001_14000.rds")
@@ -60,12 +63,14 @@ calculate_wmean_counterfactuals <- function() {
   cfCRv3_W5E5_6 <- readRDS("data/counterclim20CRv3-W5E5/outlist_day40_35001_42000.rds")
   cfCRv3_W5E5_7 <- readRDS("data/counterclim20CRv3-W5E5/outlist_day40_42001_48503.rds")
   cfallCRv3_W5E5 <- cbind(cfCRv3_W5E5_1, cfCRv3_W5E5_2, cfCRv3_W5E5_3, cfCRv3_W5E5_4, cfCRv3_W5E5_5, cfCRv3_W5E5_6, cfCRv3_W5E5_7)
-  cfweimeanCRv3_W5E5 <- apply(
-    cfallCRv3_W5E5 * matrix(rep(simdat$repha, length(cfallCRv3_W5E5[, 1])),
-                            nrow = length(cfallCRv3_W5E5[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #cfweimeanCRv3_W5E5 <- apply(
+  #  cfallCRv3_W5E5 * matrix(rep(simdat$repha, length(cfallCRv3_W5E5[, 1])),
+  #                          nrow = length(cfallCRv3_W5E5[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  cfweimeanCRv3_W5E5 <- apply(cfallCRv3_W5E5, 1, custom_weighted_mean)
+  
   
   cfCRv3_1 <- readRDS("data/counterclim20CRv3/outlist_day40_1_7000.rds")
   cfCRv3_2 <- readRDS("data/counterclim20CRv3/outlist_day40_7001_14000.rds")
@@ -75,12 +80,13 @@ calculate_wmean_counterfactuals <- function() {
   cfCRv3_6 <- readRDS("data/counterclim20CRv3/outlist_day40_35001_42000.rds")
   cfCRv3_7 <- readRDS("data/counterclim20CRv3/outlist_day40_42001_48503.rds")
   cfallCRv3 <- cbind(cfCRv3_1, cfCRv3_2, cfCRv3_3, cfCRv3_4, cfCRv3_5, cfCRv3_6, cfCRv3_7)
-  cfweimeanCRv3 <- apply(
-    cfallCRv3 * matrix(rep(simdat$repha, length(cfallCRv3[, 1])),
-                       nrow = length(cfallCRv3[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #cfweimeanCRv3 <- apply(
+  #  cfallCRv3 * matrix(rep(simdat$repha, length(cfallCRv3[, 1])),
+  #                     nrow = length(cfallCRv3[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  cfweimeanCRv3 <- apply(cfallCRv3, 1, custom_weighted_mean)
   
   cfGSWP3_W5E5_1 <- readRDS("data/counterclimGSWP3-W5E5/outlist_day40_1_7000.rds")
   cfGSWP3_W5E5_2 <- readRDS("data/counterclimGSWP3-W5E5/outlist_day40_7001_14000.rds")
@@ -90,13 +96,14 @@ calculate_wmean_counterfactuals <- function() {
   cfGSWP3_W5E5_6 <- readRDS("data/counterclimGSWP3-W5E5/outlist_day40_35001_42000.rds")
   cfGSWP3_W5E5_7 <- readRDS("data/counterclimGSWP3-W5E5/outlist_day40_42001_48503.rds")
   cfallGSWP3_W5E5 <- cbind(cfGSWP3_W5E5_1, cfGSWP3_W5E5_2, cfGSWP3_W5E5_3, cfGSWP3_W5E5_4, cfGSWP3_W5E5_5, cfGSWP3_W5E5_6, cfGSWP3_W5E5_7)
-  cfweimeanGSWP3_W5E5 <- apply(
-    cfallGSWP3_W5E5 * matrix(rep(simdat$repha, length(cfallGSWP3_W5E5[, 1])),
-                             nrow = length(cfallGSWP3_W5E5[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
- 
+  #cfweimeanGSWP3_W5E5 <- apply(
+  #  cfallGSWP3_W5E5 * matrix(rep(simdat$repha, length(cfallGSWP3_W5E5[, 1])),
+  #                           nrow = length(cfallGSWP3_W5E5[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  cfweimeanGSWP3_W5E5 <- apply(cfallGSWP3_W5E5, 1, custom_weighted_mean) 
+  
   cfweimean <- data.frame(
     era5 = cfallweimean,
     CRv3_W5E5 = c(cfweimeanCRv3_W5E5, NA, NA, NA, NA),
@@ -123,12 +130,14 @@ calculate_wmean_observed <- function() {
   obs6 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_35001_42000.rds")
   obs7 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_42001_48503.rds")
   obsall <- cbind(obs1, obs2, obs3, obs4, obs5, obs6, obs7)
-  obsallweimean <- apply(
-    obsall * matrix(rep(simdat$repha, length(obsall[, 1])),
-                    nrow = length(obsall[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #obsallweimean <- apply(
+  #  obsall * matrix(rep(simdat$repha, length(obsall[, 1])),
+  #                  nrow = length(obsall[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  obsallweimean <- apply(obsall, 1, custom_weighted_mean)
+  
   
   obsCRv3_W5E5_1 <- readRDS("data/obsclim20CRv3-W5E5/outlist_day40_1_7000.rds")
   obsCRv3_W5E5_2 <- readRDS("data/obsclim20CRv3-W5E5/outlist_day40_7001_14000.rds")
@@ -138,12 +147,14 @@ calculate_wmean_observed <- function() {
   obsCRv3_W5E5_6 <- readRDS("data/obsclim20CRv3-W5E5/outlist_day40_35001_42000.rds")
   obsCRv3_W5E5_7 <- readRDS("data/obsclim20CRv3-W5E5/outlist_day40_42001_48503.rds")
   obsallCRv3_W5E5 <- cbind(obsCRv3_W5E5_1, obsCRv3_W5E5_2, obsCRv3_W5E5_3, obsCRv3_W5E5_4, obsCRv3_W5E5_5, obsCRv3_W5E5_6, obsCRv3_W5E5_7)
-  obsweimeanCRv3_W5E5 <- apply(
-    obsallCRv3_W5E5 * matrix(rep(simdat$repha, length(obsallCRv3_W5E5[, 1])),
-                             nrow = length(obsallCRv3_W5E5[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #obsweimeanCRv3_W5E5 <- apply(
+  #  obsallCRv3_W5E5 * matrix(rep(simdat$repha, length(obsallCRv3_W5E5[, 1])),
+  #                           nrow = length(obsallCRv3_W5E5[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  obsweimeanCRv3_W5E5 <- apply(obsallCRv3_W5E5, 1, custom_weighted_mean)
+  
   
   obsCRv3_1 <- readRDS("data/obsclim20CRv3/outlist_day40_1_7000.rds")
   obsCRv3_2 <- readRDS("data/obsclim20CRv3/outlist_day40_7001_14000.rds")
@@ -153,12 +164,13 @@ calculate_wmean_observed <- function() {
   obsCRv3_6 <- readRDS("data/obsclim20CRv3/outlist_day40_35001_42000.rds")
   obsCRv3_7 <- readRDS("data/obsclim20CRv3/outlist_day40_42001_48503.rds")
   obsallCRv3 <- cbind(obsCRv3_1, obsCRv3_2, obsCRv3_3, obsCRv3_4, obsCRv3_5, obsCRv3_6, obsCRv3_7)
-  obsweimeanCRv3 <- apply(
-    obsallCRv3 * matrix(rep(simdat$repha, length(obsallCRv3[, 1])),
-                        nrow = length(obsallCRv3[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #obsweimeanCRv3 <- apply(
+  #  obsallCRv3 * matrix(rep(simdat$repha, length(obsallCRv3[, 1])),
+  #                      nrow = length(obsallCRv3[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  obsweimeanCRv3 <- apply(obsallCRv3, 1, custom_weighted_mean)
   
   obsGSWP3_W5E5_1 <- readRDS("data/obsclimGSWP3-W5E5/outlist_day40_1_7000.rds")
   obsGSWP3_W5E5_2 <- readRDS("data/obsclimGSWP3-W5E5/outlist_day40_7001_14000.rds")
@@ -168,12 +180,13 @@ calculate_wmean_observed <- function() {
   obsGSWP3_W5E5_6 <- readRDS("data/obsclimGSWP3-W5E5/outlist_day40_35001_42000.rds")
   obsGSWP3_W5E5_7 <- readRDS("data/obsclimGSWP3-W5E5/outlist_day40_42001_48503.rds")
   obsallGSWP3_W5E5 <- cbind(obsGSWP3_W5E5_1, obsGSWP3_W5E5_2, obsGSWP3_W5E5_3, obsGSWP3_W5E5_4, obsGSWP3_W5E5_5, obsGSWP3_W5E5_6, obsGSWP3_W5E5_7)
-  obsweimeanGSWP3_W5E5 <- apply(
-    obsallGSWP3_W5E5 * matrix(rep(simdat$repha, length(obsallGSWP3_W5E5[, 1])),
-                              nrow = length(obsallGSWP3_W5E5[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #obsweimeanGSWP3_W5E5 <- apply(
+  #  obsallGSWP3_W5E5 * matrix(rep(simdat$repha, length(obsallGSWP3_W5E5[, 1])),
+  #                            nrow = length(obsallGSWP3_W5E5[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  obsweimeanGSWP3_W5E5 <- apply(obsallGSWP3_W5E5, 1, custom_weighted_mean)
   
   obsweimean <- data.frame(
     era5 = obsallweimean,
@@ -200,12 +213,14 @@ calculate_wmean_dwd <- function() {
   dwd7 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_42001_48503.rds")
   dwdall <- cbind(dwd1, dwd2, dwd3, dwd4, dwd5, dwd6, dwd7)
   
-  weimean <- apply(
-    dwdall * matrix(rep(simdat$repha, length(dwdall[, 1])),
-                    nrow = length(dwdall[, 1]), byrow = T),
-    1,
-    sum,
-    na.rm = T) / sum(simdat$repha)
+  #weimean <- apply(
+  #  dwdall * matrix(rep(simdat$repha, length(dwdall[, 1])),
+  #                  nrow = length(dwdall[, 1]), byrow = T),
+  #  1,
+  #  sum,
+  #  na.rm = T) / sum(simdat$repha)
+  weimean <- apply(dwdall, 1, custom_weighted_mean)
+  
   
   dwdweimean <- data.frame(value=weimean)
   
