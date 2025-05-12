@@ -5,6 +5,8 @@ library(ggplot2)
 library(cowplot)
 library(RColorBrewer)
 library(ggtext)
+library(dplyr)
+library(reshape2)
 
 
 draw_key_polygon3 <- function(data, params, size) {
@@ -94,27 +96,55 @@ lines(x_axis[1:122],attribution_data$runmean[1:122],lwd=1.0,col='black',lty=2)
 lines(x_axis[118:122],rep(attribution_data$runmean_era5[122],5),lwd=2.0,col="#2B661A")
 
 lines(x_axis,rep(attribution_data$avg[which(1901:2023 %in% c(2018))], 123),lty=2,col='grey50')
+print(attribution_data$avg[which(1901:2023 %in% c(2018))])
 abline(v=c(2018),lty=2,col='grey50')
 points(c(2018),attribution_data$avg[which(1901:2023 %in% c(2018))],pch=19,col=mycols["orange"])
 #text(2018,25,"2018",pos=2,cex=0.9)
-text(1905,16.8,"17 days",pos=3,cex=0.9)
+text(1905,16.0,"18 days",pos=3,cex=0.9)
 
 lines(x_axis,rep(attribution_data$avg[which(1901:2023 %in% c(2003))], 123),lty=2,col='grey50')
+print(attribution_data$avg[which(1901:2023 %in% c(2003))])
 abline(v=c(2003),lty=2,col='grey50')
 points(c(2003),attribution_data$avg[which(1901:2023 %in% c(2003))],pch=19,col=mycols["orange"])
 #text(2003,25,"2003",pos=2,cex=0.9)
-text(1905,14.0,"14 days",pos=3,cex=0.9) 
+text(1905,12.6,"15 days",pos=3,cex=0.9) 
 
 lines(x_axis,rep(attribution_data$avg[which(1901:2023 %in% c(1976))], 123),lty=2,col='grey50')
+print(attribution_data$avg[which(1901:2023 %in% c(1976))])
 abline(v=c(1976),lty=2,col='grey50')
 points(c(1976),attribution_data$avg[which(1901:2023 %in% c(1976))],pch=19,col=mycols["orange"])
 #text(1976,25,"1976",pos=2,cex=0.9)
-text(1905,5.8,"6 days",pos=3,cex=0.9)
+text(1905,4.2,"7 days",pos=3,cex=0.9)
 
 legend(1900,30,c("range obsclim-counterclim","5-year running mean","annual mean","20CRv3-ERA5 average 2018-2022"),pch=c(15,NA,NA,NA),
        col=c(col2alpha(mycols['green'], 0.5),"black","grey50","#2B661A"),lty=c(NA,2,1,1),lwd = c(NA,2,2,3),bty="n",pt.cex = 2,cex=0.8)
 
 pc <- recordPlot()  
+
+
+attribution_data$year <- seq(1901,2023)
+
+attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean, runmean_era5)), id="year")
+
+positions <- data.frame(
+  x = c(x_axis[1:119], rev(x_axis[1:119])),
+  y = c(attribution_data$max_runmean[1:119], rev(attribution_data$min_runmean[1:119]))
+)
+
+pc_new <- ggplot(data=positions, aes(x = x, y = y)) +
+  geom_polygon(fill="lightblue") +
+  geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable)) +
+  geom_vline(xintercept = 2018, linetype="dotted", color = "blue", size=1.5) +
+  geom_hline(yintercept = 20, linetype="dotted", color = "blue", size=0.5) +
+  scale_color_manual(values=c("blue","green","red")) +
+  scale_linetype_manual(values=c("twodash", "dotted","dotted")) +
+  annotate("text", x=1900, y=20, label="the text") +
+  geom_point(aes(x=1950,y=10),colour="red") +
+  theme(legend.key = element_rect(fill = "yellow",colour = "yellow")) 
+pc_new
+
+
+
 
 
 ###############
@@ -130,8 +160,8 @@ legendtitle <- expression(paste(atop(italic(D[paw40])," [days/year]")))
 pb <- ggplot(shp_growth_area_mergeddata_obs) +
   geom_sf(aes(fill = mean_Dpaw40)) +
   scale_fill_stepsn(colours = colours_for_plot,
-                    limits = c(0, 120),
-                    n.breaks = 5,
+                    limits = c(0, 240),
+                    n.breaks = 6,
   #name = expression(paste(atop(italic(D[paw40])," [days/year]")))) +
   #name = expression(paste(italic(D[paw40])," [",days %*% year^-1,"]"))) +
   name = legendtitle) +

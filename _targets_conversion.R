@@ -23,6 +23,7 @@ tar_option_set(
 tar_source("R/plot_selection_conversion.R")
 tar_source("R/combine_conversion_scenarios.R")
 tar_source("R/create_map.R")
+tar_source("R/data_preprocessing.R")
 
 
 # Target list.
@@ -124,10 +125,16 @@ tar_plan(
   
   values_fast_spruce = get_valuesallplots_scenario("fast_spruce_4"),
   values_fast_pine = get_valuesallplots_scenario("fast_pine_4"),
+  values_slow_spruce = get_valuesallplots_scenario("slow_spruce_4"),
+  values_slow_pine = get_valuesallplots_scenario("slow_pine_4"),
   
   contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
   contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce, input_map_attribution, input_map_dwd),
   contribution_fast_pine = make_map_attribution_offset(values_fast_pine, input_map_attribution, input_map_dwd),
+  
+  contribution_slow_pinespruce = make_map_attribution_offset(slow_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
+  contribution_slow_spruce = make_map_attribution_offset(values_slow_spruce, input_map_attribution, input_map_dwd),
+  contribution_slow_pine = make_map_attribution_offset(values_slow_pine, input_map_attribution, input_map_dwd),
   
   # Make maps
   tar_target(map_fast_pinespruce,
@@ -157,6 +164,33 @@ tar_plan(
                var_out="contribution", 
                store_data=TRUE, 
                filename="plot_input/map_fast_pine.rds")),
+  tar_target(map_slow_pinespruce,
+             create_map_object(
+               input_data=contribution_slow_pinespruce,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="plot",
+               var_out="contribution", 
+               store_data=TRUE, 
+               filename="plot_input/map_slow_pinespruce.rds")),
+  tar_target(map_slow_spruce,
+             create_map_object(
+               input_data=contribution_slow_spruce,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="plot",
+               var_out="contribution", 
+               store_data=TRUE, 
+               filename="plot_input/map_slow_spruce.rds")),
+  tar_target(map_slow_pine,
+             create_map_object(
+               input_data=contribution_slow_pine,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="plot",
+               var_out="contribution", 
+               store_data=TRUE, 
+               filename="plot_input/map_slow_pine.rds")),
   
   )
 
