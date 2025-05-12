@@ -126,22 +126,10 @@ attribution_data$year <- seq(1901,2023)
 
 attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean, runmean_era5)), id="year")
 
-
-positions <- data.frame(
-  id = rep(ids, each = 4),
-  x = c(2, 1, 1.1, 2.2, 1, 0, 0.3, 1.1, 2.2, 1.1, 1.2, 2.5, 1.1, 0.3,
-        0.5, 1.2, 2.5, 1.2, 1.3, 2.7, 1.2, 0.5, 0.6, 1.3),
-  y = c(-0.5, 0, 1, 0.5, 0, 0.5, 1.5, 1, 0.5, 1, 2.1, 1.7, 1, 1.5,
-        2.2, 2.1, 1.7, 2.1, 3.2, 2.8, 2.1, 2.2, 3.3, 3.2)
-)
-
 positions <- data.frame(
   x = c(x_axis[1:119], rev(x_axis[1:119])),
   y = c(attribution_data$max_runmean[1:119], rev(attribution_data$min_runmean[1:119]))
 )
-
-
-
 
 pc_new <- ggplot(data=positions, aes(x = x, y = y)) +
   geom_polygon(fill="lightblue") +
