@@ -5,6 +5,8 @@ library(ggplot2)
 library(cowplot)
 library(RColorBrewer)
 library(ggtext)
+library(dplyr)
+library(reshape2)
 
 
 draw_key_polygon3 <- function(data, params, size) {
@@ -118,6 +120,43 @@ legend(1900,30,c("range obsclim-counterclim","5-year running mean","annual mean"
        col=c(col2alpha(mycols['green'], 0.5),"black","grey50","#2B661A"),lty=c(NA,2,1,1),lwd = c(NA,2,2,3),bty="n",pt.cex = 2,cex=0.8)
 
 pc <- recordPlot()  
+
+
+attribution_data$year <- seq(1901,2023)
+
+attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean, runmean_era5)), id="year")
+
+
+positions <- data.frame(
+  id = rep(ids, each = 4),
+  x = c(2, 1, 1.1, 2.2, 1, 0, 0.3, 1.1, 2.2, 1.1, 1.2, 2.5, 1.1, 0.3,
+        0.5, 1.2, 2.5, 1.2, 1.3, 2.7, 1.2, 0.5, 0.6, 1.3),
+  y = c(-0.5, 0, 1, 0.5, 0, 0.5, 1.5, 1, 0.5, 1, 2.1, 1.7, 1, 1.5,
+        2.2, 2.1, 1.7, 2.1, 3.2, 2.8, 2.1, 2.2, 3.3, 3.2)
+)
+
+positions <- data.frame(
+  x = c(x_axis[1:119], rev(x_axis[1:119])),
+  y = c(attribution_data$max_runmean[1:119], rev(attribution_data$min_runmean[1:119]))
+)
+
+
+
+
+pc_new <- ggplot(data=positions, aes(x = x, y = y)) +
+  geom_polygon(fill="lightblue") +
+  geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable)) +
+  geom_vline(xintercept = 2018, linetype="dotted", color = "blue", size=1.5) +
+  geom_hline(yintercept = 20, linetype="dotted", color = "blue", size=0.5) +
+  scale_color_manual(values=c("blue","green","red")) +
+  scale_linetype_manual(values=c("twodash", "dotted","dotted")) +
+  annotate("text", x=1900, y=20, label="the text") +
+  geom_point(aes(x=1950,y=10),colour="red") +
+  theme(legend.key = element_rect(fill = "yellow",colour = "yellow")) 
+pc_new
+
+
+
 
 
 ###############
