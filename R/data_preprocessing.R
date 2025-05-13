@@ -5,14 +5,11 @@ custom_weighted_mean <- function(row) {
 
 
 
-get_data <- function(folder, file_start, spatial_average=TRUE) {
+get_data <- function(folder, file_start, spatial_average=TRUE, only2018=FALSE) {
   #simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
   #simdat <- simdat[order(simdat$id2), ]
-  
   repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
-  
   file_endings <- c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
-  
   
   data_all = c()
   for (ending in file_endings){
@@ -20,10 +17,10 @@ get_data <- function(folder, file_start, spatial_average=TRUE) {
     data_all <- cbind(data_all, data)
   }
   
-  if (spatial_average) {
-    
+  if (only2018) {
+    return(data_all[58,]) # value for 2018
+  } else if (spatial_average) {
     mean_of_plots <- apply(data_all, 1, custom_weighted_mean) # this can probably be solved easier
-    
     #mean_of_plots <- apply(data_all*matrix(rep(repha$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(repha$repha)
     return(mean_of_plots)
   } else {

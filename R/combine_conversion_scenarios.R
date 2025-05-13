@@ -6,6 +6,7 @@ compute_avg <- function(data, simdat) {
 }
 
 combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spruce, df_conversion_pine, simdat){
+  #TODO replace this with get_data function in data_preprocessing?
   spruce1 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_1_7000.rds"))
   spruce2 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_7001_14000.rds"))
   spruce3 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_14001_21000.rds"))
@@ -99,6 +100,7 @@ make_map_attribution_offset <- function(conversed, attribution, dwd) {
 }
 
 
+#TODO remove this one
 get_valuesallplots_scenario <- function(scenario) {
   data1 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_1_7000.rds"))
   data2 <- readRDS(paste0("data/conversion_scenarios/",scenario,"/outlist_day40_7001_14000.rds"))
