@@ -124,28 +124,69 @@ pc <- recordPlot()
 
 attribution_data$year <- seq(1901,2023)
 
-attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean, runmean_era5)), id="year")
+attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean)), id="year")
 
 positions <- data.frame(
   x = c(x_axis[1:119], rev(x_axis[1:119])),
   y = c(attribution_data$max_runmean[1:119], rev(attribution_data$min_runmean[1:119]))
 )
 
-pc_new <- ggplot(data=positions, aes(x = x, y = y)) +
-  geom_polygon(fill="lightblue") +
-  geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable)) +
-  geom_vline(xintercept = 2018, linetype="dotted", color = "blue", size=1.5) +
-  geom_hline(yintercept = 20, linetype="dotted", color = "blue", size=0.5) +
-  scale_color_manual(values=c("blue","green","red")) +
-  scale_linetype_manual(values=c("twodash", "dotted","dotted")) +
-  annotate("text", x=1900, y=20, label="the text") +
-  geom_point(aes(x=1950,y=10),colour="red") +
-  theme(legend.key = element_rect(fill = "yellow",colour = "yellow")) 
+positions_points <- data.frame(
+  x = c(1976, 2003, 2018),
+  y = c(attribution_data$avg[which(1901:2023 %in% c(1976, 2003, 2018))])
+)
+
+pc_new <- ggplot() +
+  geom_polygon(data=positions, aes(x = x, y = y, fill="range obsclim-counterclim")) +
+  geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable, size=variable)) +
+  scale_fill_manual(name="legend",
+                    values = c(col2alpha(mycols['green'], 0.5)),
+                    labels = c("range obsclim-counterclim")) +
+  scale_color_manual(name = "legend", 
+                     values=c("grey50","black"),
+                     labels=c("annual mean","5-year running mean")) +
+  scale_linetype_manual(name = "legend", 
+                     values=c("solid", "longdash"),
+                     labels=c("annual mean","5-year running mean")) +
+  scale_size_manual(name = "legend", 
+                        values=c(0.5,1),
+                        labels=c("annual mean","5-year running mean")) +
+  # extras
+  geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
+  geom_hline(yintercept = positions_points$y, linetype="dashed", color = "grey50", size=0.2) +
+  annotate("text", x=1910, y=20, label="18 days") +
+  annotate("text", x=1910, y=17, label="15 days") +
+  annotate("text", x=1910, y=9, label="7 days") +
+  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"]) +
+  # labels and legend
+  labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
+  #theme(legend.position="inside",legend.position.inside = c(0.2, 0.8)) +
+  #theme(legend.position = c(0.2, 0.8), legend.background = element_rect(fill = "white")) +
+  guides(colour = guide_legend(position="inside"),
+         fill = guide_legend(position="inside"),
+         linetype = guide_legend(position="inside"))+
+  theme_classic() +
+  theme(legend.position.inside = c(0.2, 0.8),legend.title=element_blank()) 
 pc_new
 
 
+scale_colour_manual(name = "Treatment & State",
+                    labels = c("Control, Non-F", "Control, Flwr", "Exclosure, Non-F", "Exclosure, Flwr"),
+                    values = c("blue", "red", "blue", "red")) +   
+scale_shape_manual(name = "Treatment & State",
+                     labels = c("Control, Non-F", "Control, Flwr", "Exclosure, Non-F", "Exclosure, Flwr"),
+                     values = c(19, 19, 17, 17))
 
 
+
+
+
+pc_new2 <- ggplot() +
+  geom_polygon(data=positions, aes(x = x, y = y, fill=col2alpha(mycols['green'],0.5))) +
+  geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable)) 
+  #scale_color_manual(values=c('grey50',"black")) +
+  #scale_linetype_manual(values=c("twodash", "dotted","dotted")) +
+pc_new2
 
 ###############
 ### Panel b ###
