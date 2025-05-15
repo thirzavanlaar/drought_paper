@@ -7,6 +7,7 @@ library(RColorBrewer)
 library(ggtext)
 library(dplyr)
 library(reshape2)
+library(patchwork)
 
 
 draw_key_polygon3 <- function(data, params, size) {
@@ -77,39 +78,42 @@ positions_obs <- data.frame(
   y1 = c(counterclim_time$maximum, rev(counterclim_time$minimum)),
   y2 = c(obsclim_time$maximum, rev(obsclim_time$minimum))
 )
+positions_points <- data.frame(
+  x = c(1976, 2003, 2018),
+  y = c(dwd_data_23$dwd[which(1961:2021 %in% c(1976, 2003, 2018))])
+)
 
 pa_new <- ggplot() +
   geom_polygon(data=positions_obs, aes(x = x, y = y1, fill="range counterclim")) +
   geom_polygon(data=positions_obs, aes(x = x, y = y2, fill="range obsclim")) +
   geom_line(data=dwd_data_23, aes(x=year, y=dwd, linetype="longdash")) +
-  # scale_fill_manual(name="legend",
-  #                   values = c(col2alpha(mycols['green'], 0.5)),
-  #                   labels = c("range obsclim-counterclim")) +
+  scale_fill_manual(name="legend",
+                     values = c(col2alpha(mycols['lightblue'], 0.5), col2alpha(mycols['darkblue'], 0.5)),
+                     labels = c("range counterclim","range obslim")) +
   # scale_color_manual(name = "legend",
   #                    values=c("grey50","black"),
   #                    labels=c("annual mean","5-year running mean")) +
-  # scale_linetype_manual(name = "legend",
-  #                       values=c("solid", "longdash"),
-  #                       labels=c("annual mean","5-year running mean")) +
+  scale_linetype_manual(name = "legend",
+                       values=c("longdash"),
+                       labels=c("obs-DWD")) +
   # scale_size_manual(name = "legend",
   #                   values=c(0.5,1),
   #                   labels=c("annual mean","5-year running mean")) +
   # extras
-  # geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
+  geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
   # geom_hline(yintercept = positions_points$y, linetype="dashed", color = "grey50", size=0.2) +
   # annotate("text", x=1910, y=20, label="18 days") +
   # annotate("text", x=1910, y=17, label="15 days") +
   # annotate("text", x=1910, y=9, label="7 days") +
-  # geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"]) +
+  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
   # # labels and legend
-  # labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
+  labs(x = "", y= expression(paste(italic(D[paw40])," [days/year]"))) +
   # #theme(legend.position="inside",legend.position.inside = c(0.2, 0.8)) +
   # #theme(legend.position = c(0.2, 0.8), legend.background = element_rect(fill = "white")) +
-  # guides(colour = guide_legend(position="inside"),
-  #        fill = guide_legend(position="inside"),
-  #        linetype = guide_legend(position="inside"))+
-  theme_classic() 
-  #theme(legend.position.inside = c(0.2, 0.8),legend.title=element_blank())
+  guides(fill = guide_legend(position="inside"),
+        linetype = guide_legend(position="inside"))+
+  theme_classic() +
+  theme(legend.position.inside = c(0.2, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),axis.line.x=element_blank())
 pa_new
 ###############
 ### Panel c ###
@@ -162,13 +166,7 @@ pc <- recordPlot()
 
 attribution_data$year <- seq(1901,2023)
 attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean)), id="year")
-# attribution_for_plot <- select(attribution_data, c(year, avg, runmean))
-# attribution_for_plot$max_runmean <- attribution_data$max_runmean
-# attribution_for_plot$min_runmean <- attribution_data$min_runmean
-# attribution_for_plot$max_runmean[120:123] <- NaN
-# attribution_for_plot$min_runmean[120:123] <- NaN
-# attribution_for_plot$year_short <- attribution_for_plot$year
-# attribution_for_plot$year_short[120:123] <- NaN
+
 
 
 positions <- data.frame(
@@ -180,11 +178,6 @@ positions_points <- data.frame(
   x = c(1976, 2003, 2018),
   y = c(attribution_data$avg[which(1901:2023 %in% c(1976, 2003, 2018))])
 )
-
-# pc_new2 <- ggplot() +
-#   geom_line(data=attribution_for_plot, aes(x=year, y=avg)) +
-#   geom_polygon(data=attribution_for_plot, aes(x = c(year_short, rev(year_short)), y = c(max_runmean, rev(min_runmean)), fill="range obsclim-counterclim"))
-# pc_new2
 
 
 
@@ -209,7 +202,7 @@ pc_new <- ggplot() +
   annotate("text", x=1910, y=20, label="18 days") +
   annotate("text", x=1910, y=17, label="15 days") +
   annotate("text", x=1910, y=9, label="7 days") +
-  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"]) +
+  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
   # labels and legend
   labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
   #theme(legend.position="inside",legend.position.inside = c(0.2, 0.8)) +
@@ -316,3 +309,27 @@ plot_grid(pa, pb, pc, pd,
           labels = 'AUTO',
           hjust = 0, vjust = 1, rel_widths = c(1.3,0.7,1.3,0.7))
 dev.off()
+
+
+
+
+###########################
+### All panels together ###
+###########################
+
+
+
+p_total <- pa_new + patchwork::plot_spacer() + pc_new + pb + patchwork::plot_spacer() + pd + patchwork::plot_layout(nrow = 3, 
+                                                                                         byrow = FALSE, 
+                                                                                         heights= c(5, -1.4, 5, 5, -1.4, 5),
+                                                                                         widths = c(17, 17, 17, 4, 4, 4))
+
+
+p_total[[1]] = p_total[[1]] + theme(axis.text.x = element_blank(),
+                                        axis.ticks.x = element_blank(),
+                                        axis.title.x = element_blank() )
+
+p_total + patchwork::plot_annotation(tag_levels = "a")
+
+
+p_total
