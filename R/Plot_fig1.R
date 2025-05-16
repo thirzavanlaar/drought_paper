@@ -320,16 +320,59 @@ dev.off()
 
 
 p_total <- pa_new + patchwork::plot_spacer() + pc_new + pb + patchwork::plot_spacer() + pd + patchwork::plot_layout(nrow = 3, 
-                                                                                         byrow = FALSE, 
-                                                                                         heights= c(5, -1.4, 5, 5, -1.4, 5),
-                                                                                         widths = c(17, 17, 17, 4, 4, 4))
+                                                                                         byrow = FALSE)
+                                                                                         #heights= c(5, -1.4, 5, 5, -1.4, 5),
+                                                                                         #widths = c(17, 17, 17, 4, 4, 4))
 
 
 p_total[[1]] = p_total[[1]] + theme(axis.text.x = element_blank(),
                                         axis.ticks.x = element_blank(),
                                         axis.title.x = element_blank() )
 
-p_total + patchwork::plot_annotation(tag_levels = "a")
-
-
+#p_total + patchwork::plot_annotation(tag_levels = "a")
 p_total
+
+
+
+
+#############
+
+p_total <- pa_new + patchwork::plot_spacer() + pc_new + patchwork::plot_layout(nrow = 3, byrow = FALSE, heights= c(5, -1.001, 5))
+#heights= c(5, -1.4, 5, 5, -1.4, 5),
+#widths = c(17, 17, 17, 4, 4, 4))
+
+
+p_total[[1]] = p_total[[1]] + theme(axis.text.x = element_blank(),
+                                    axis.ticks.x = element_blank(),
+                                    axis.title.x = element_blank() )
+
+#p_total + patchwork::plot_annotation(tag_levels = "a")
+p_total
+
+#############################
+
+layout <- c(
+  patchwork::area(t = 1, l = 1, b = 4, r = 4),
+  patchwork::area(t = 4, l = 1, b = 7, r = 4)
+)
+
+layout <- c(
+  patchwork::area(1, 1, 1, 2),
+  patchwork::area(2, 1, 2, 2),
+  patchwork::area(1, 3),
+  patchwork::area(2, 3)
+)
+
+pa_new + pc_new + pb + pd
+  patchwork::plot_layout(design = layout, byrow=FALSE)
+
+
+
+################
+
+
+patchwork::wrap_plots(pa_new, pc_new, pb, pd, ncol = 2, byrow=FALSE) +
+  patchwork::plot_layout(ncol = 2,
+                         heights = c(2,2),
+                         widths = c(4,2)) +
+  patchwork::plot_annotation(tag_levels = 'A')
