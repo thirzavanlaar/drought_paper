@@ -2,7 +2,7 @@
 
 
 library(ggplot2)
-library(cowplot)
+#library(cowplot)
 library(RColorBrewer)
 library(ggtext)
 library(dplyr)
@@ -107,13 +107,14 @@ pa_new <- ggplot() +
   # annotate("text", x=1910, y=9, label="7 days") +
   geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
   # # labels and legend
-  labs(x = "", y= expression(paste(italic(D[paw40])," [days/year]"))) +
+  labs(x = "", y= expression(paste(italic(D[paw40])," [days/year]")), tag="A") +
   # #theme(legend.position="inside",legend.position.inside = c(0.2, 0.8)) +
   # #theme(legend.position = c(0.2, 0.8), legend.background = element_rect(fill = "white")) +
   guides(fill = guide_legend(position="inside"),
         linetype = guide_legend(position="inside"))+
   theme_classic() +
-  theme(legend.position.inside = c(0.2, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),axis.line.x=element_blank())
+  theme(legend.position.inside = c(0.2, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),axis.line.x=element_blank(),
+        plot.tag = element_text())
 pa_new
 ###############
 ### Panel c ###
@@ -204,14 +205,15 @@ pc_new <- ggplot() +
   annotate("text", x=1910, y=9, label="7 days") +
   geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
   # labels and legend
-  labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
+  labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]")), tag="C") +
   #theme(legend.position="inside",legend.position.inside = c(0.2, 0.8)) +
   #theme(legend.position = c(0.2, 0.8), legend.background = element_rect(fill = "white")) +
   guides(colour = guide_legend(position="inside"),
          fill = guide_legend(position="inside"),
          linetype = guide_legend(position="inside"))+
   theme_classic() +
-  theme(legend.position.inside = c(0.2, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'))
+  theme(legend.position.inside = c(0.2, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+        plot.tag = element_text())
 pc_new
 
 
@@ -234,7 +236,7 @@ pb <- ggplot(shp_growth_area_mergeddata_obs) +
   #name = expression(paste(italic(D[paw40])," [",days %*% year^-1,"]"))) +
   name = legendtitle) +
   #labs(fill = stringr::str_wrap(expression(paste(italic(D[paw40]),"  \n  [days/year]"))),width=20) +
-  
+  annotate("text", x=5.0, y=55.5, label="B") +
   
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -264,6 +266,7 @@ shp_growth_area_mergeddata_att <- readRDS("plot_input/map_attribution.rds")
 colours_for_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
 #legendtitle <- expression(paste("Attributed", italic(D[paw40]), "[days/year]"))
 legendtitle <- expression(paste(atop(italic(D[paw40])," [days/year]")))
+legendtitle_test <- expression(atop(paste("Attributed ", italic(D[paw40])), "[days/year]"))
 
 pd <- ggplot(data = shp_growth_area_mergeddata_att)+
   geom_sf(aes(fill = diff), key_glyph = "polygon3")+ 
@@ -272,8 +275,10 @@ pd <- ggplot(data = shp_growth_area_mergeddata_att)+
                     n.breaks = 7 ) +
                     #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
                     #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
-  labs(fill = legendtitle) +
+  labs(fill = legendtitle_test) +
   theme_classic(base_size = 2) + 
+  annotate("text", x=5.2, y=55.5, label="D") +
+  mtext(2, text = "D-2", cex=5) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         legend.key.size = unit(1.5, "cm"),
         legend.key = element_rect(color = NA, fill = NA),
@@ -286,10 +291,16 @@ pd <- ggplot(data = shp_growth_area_mergeddata_att)+
         axis.ticks=element_blank(),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 1,  # Bottom margin
                              l = 0,  # Left margin
                             unit = "cm"))  
+pd
 
+
+
+mtext(2, text = expression(" "^14*C*"-glyphosate line1"), line = 3)
+
+mtext(2, text = "line2", line = 2)
 
 ###########################
 ### All panels together ###
@@ -304,11 +315,11 @@ pd <- ggplot(data = shp_growth_area_mergeddata_att)+
 #cowplot::save_plot("_targets/user/figures/figure1.png", final_figure, base_height = 7.8, base_width = 11)
 
 
-png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
-plot_grid(pa, pb, pc, pd,
-          labels = 'AUTO',
-          hjust = 0, vjust = 1, rel_widths = c(1.3,0.7,1.3,0.7))
-dev.off()
+#png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
+#plot_grid(pa, pb, pc, pd,
+#          labels = 'AUTO',
+#          hjust = 0, vjust = 1, rel_widths = c(1.3,0.7,1.3,0.7))
+#dev.off()
 
 
 
@@ -332,47 +343,53 @@ p_total[[1]] = p_total[[1]] + theme(axis.text.x = element_blank(),
 #p_total + patchwork::plot_annotation(tag_levels = "a")
 p_total
 
+############################
+# best one so far:
+(pa_new + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
+  (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
 
 
+##########
 
-#############
+# try from here:
+pa_new2 <- pa_new + theme(axis.text.x = element_blank(),
+                          axis.ticks.x = element_blank(),
+                          axis.title.x = element_blank() )
 
-p_total <- pa_new + patchwork::plot_spacer() + pc_new + patchwork::plot_layout(nrow = 3, byrow = FALSE, heights= c(5, -1.001, 5))
-#heights= c(5, -1.4, 5, 5, -1.4, 5),
-#widths = c(17, 17, 17, 4, 4, 4))
 
-
-p_total[[1]] = p_total[[1]] + theme(axis.text.x = element_blank(),
-                                    axis.ticks.x = element_blank(),
-                                    axis.title.x = element_blank() )
+p_total <- (pa_new2 + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
+  (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
 
 #p_total + patchwork::plot_annotation(tag_levels = "a")
 p_total
 
+
 #############################
 
-layout <- c(
-  patchwork::area(t = 1, l = 1, b = 4, r = 4),
-  patchwork::area(t = 4, l = 1, b = 7, r = 4)
+layout1 <- c(
+  patchwork::area(t = 1, l = 1, b = 1, r = 2),
+  patchwork::area(t = 2, l = 1, b = 2, r = 2)
 )
+
+pa_new + pc_new 
+patchwork::plot_layout(design = layout1, byrow=FALSE)
+
 
 layout <- c(
   patchwork::area(1, 1, 1, 2),
   patchwork::area(2, 1, 2, 2),
-  patchwork::area(1, 3),
-  patchwork::area(2, 3)
+  patchwork::area(1, 4),
+  patchwork::area(2, 4)
 )
 
 pa_new + pc_new + pb + pd
   patchwork::plot_layout(design = layout, byrow=FALSE)
 
 
-
+  
+  
+  patchwork3 <- (pa_new+pb + plot_layout(widths = c(2, 1)))/(pc_new + pd) + plot_layout(widths=c(2,1))
+  
 ################
 
 
-patchwork::wrap_plots(pa_new, pc_new, pb, pd, ncol = 2, byrow=FALSE) +
-  patchwork::plot_layout(ncol = 2,
-                         heights = c(2,2),
-                         widths = c(4,2)) +
-  patchwork::plot_annotation(tag_levels = 'A')
