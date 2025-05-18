@@ -129,10 +129,10 @@ tar_plan(
   #values_slow_pine = get_valuesallplots_scenario("slow_pine_4"),
   
   # Values for maps
-  values_fast_spruce = get_data("data/conversion_scenarios/fast_spruce_4", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_fast_pine = get_data("data/conversion_scenarios/fast_pine_4", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_slow_spruce = get_data("data/conversion_scenarios/slow_spruce_4", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_slow_pine = get_data("data/conversion_scenarios/slow_pine_4", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_spruce = get_data("data/conversion_scenarios/fast_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_pine = get_data("data/conversion_scenarios/fast_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_spruce = get_data("data/conversion_scenarios/slow_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_pine = get_data("data/conversion_scenarios/slow_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
   
   contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
   contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce, input_map_attribution, input_map_dwd),

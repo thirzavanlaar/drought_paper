@@ -115,6 +115,9 @@ make_df_spruce <- function(df_for_selection) {
 make_df_pine <- function(df_for_selection) {
   df_pine_selection <- df_for_selection[df_for_selection$proportion_pine>0.75,]
   df_pine_selection <- df_pine_selection[!is.na(df_pine_selection$repha),]
+  #df_pine_selection <- df_pine_selection[df_pine_selection$rootNFK>60 & df_pine_selection$rootNFK<120,]
+  #or:
+  #df_pine_selection <- df_pine_selection[df_pine_selection$rootNFK>60 & df_pine_selection$rootNFK<120,]
   
   df_pine_ordered <- df_pine_selection[order(-df_pine_selection$age, -df_pine_selection$dpaw, -df_pine_selection$proportion_pine), ]
   total_area_pine_plots <- sum(df_pine_selection$repha, na.rm=TRUE) 
