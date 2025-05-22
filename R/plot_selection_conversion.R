@@ -8,6 +8,9 @@ get_simdat <- function() {
   # load and add climate station data for simulations till 2023
   map_plot_to_climatestation <- read.table("data/zuordn_drought_dwd6123_4180_bwi3.txt", sep=";", header=TRUE)
   simdat <- merge(simdat, map_plot_to_climatestation, by.x = "id2", by.y = "plot")
+  
+  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  simdat$repha <- repha$repha
   return(simdat)
 }
 
@@ -115,15 +118,35 @@ make_df_spruce <- function(df_for_selection) {
 make_df_pine <- function(df_for_selection) {
   df_pine_selection <- df_for_selection[df_for_selection$proportion_pine>0.75,]
   df_pine_selection <- df_pine_selection[!is.na(df_pine_selection$repha),]
-  #df_pine_selection <- df_pine_selection[df_pine_selection$rootNFK>60 & df_pine_selection$rootNFK<120,]
+  df_pine_selection <- df_pine_selection[df_pine_selection$rootNFK>60 & df_pine_selection$rootNFK<120,]
   #or:
-  #df_pine_selection <- df_pine_selection[df_pine_selection$rootNFK>60 & df_pine_selection$rootNFK<120,]
+  #df_pine_selection <- df_pine_selection[df_pine_selection$rootNFK<90,]
   
   df_pine_ordered <- df_pine_selection[order(-df_pine_selection$age, -df_pine_selection$dpaw, -df_pine_selection$proportion_pine), ]
   total_area_pine_plots <- sum(df_pine_selection$repha, na.rm=TRUE) 
   
   return(df_pine_ordered)
 }
+
+
+make_df_all_pine <- function(df_for_selection) {
+  df_pine_selection <- df_for_selection[df_for_selection$proportion_pine>0.75,]
+  df_pine_selection <- df_pine_selection[!is.na(df_pine_selection$repha),]
+  
+  total_area_pine_plots <- sum(df_pine_selection$repha, na.rm=TRUE) 
+  
+  return(df_pine_selection)
+}
+
+
+make_df_pinespruce <- function(df_spruce_ordered, df_pine_ordered) {
+  df_total <- rbind(df_pine_ordered, df_spruce_ordered)
+  df_pinespruce_ordered <- df_total[order(-df_total$age, -df_total$dpaw, -df_total$proportion_nadel), ]
+  
+  return(df_pinespruce_ordered)
+}
+
+
 
 
 make_df_pine_withoutage <- function(df_for_selection) {
@@ -146,7 +169,13 @@ make_df_random <- function(df_for_selection) {
 }
 
 
-plot_selection <- function(df_ordered, scenario, species) {
+plot_selection <- function(df_ordered, scenario, species, df_all_pine) {
+  # slow rate for pine
+  total_area_pine <- sum(df_all_pine$repha, na.rm=TRUE) 
+  area_brandenburg <- 0.7 * 1.1E6 #70% of 1.1 million ha
+  slowrate_pine <- 1500/area_brandenburg * total_area_pine
+  
+  # compute all rates
   total_area_plots <- sum(df_ordered$repha, na.rm=TRUE) 
   if (species=='spruce') {
     if (scenario=='fast') {
@@ -162,9 +191,8 @@ plot_selection <- function(df_ordered, scenario, species) {
       print(paste0('total area pine: ', total_area_plots))
       print(paste0('fast rate of conversion pine: ', rate))
     } else { #slow rate
-      area_brandenburg <- 0.7 * 1.1E6 #70% of 1.1 million ha
-      rate <- 1500/area_brandenburg * total_area_plots
-      print(paste0('total area pine: ', total_area_plots))
+      rate <- slowrate_pine
+      #print(paste0('total area pine: ', total_area_plots))
       print(paste0('slow rate of conversion pine: ', rate))
       }
   } else if (species=='random') {
@@ -173,6 +201,15 @@ plot_selection <- function(df_ordered, scenario, species) {
       rate <- 51735
       print(paste0('total area random (>0.75 needle): ', total_area_plots))
       print(paste0('fast rate of random: ', rate))
+    }
+  } else if (species=='both') {
+    if (scenario=='fast') {
+      rate <- total_area_plots/30
+      print(paste0('total area combination: ', total_area_plots))
+      print(paste0('fast rate of combination: ', rate))
+    } else { #slow rate
+      rate <- slowrate_pine + 22000
+      print(paste0('slow rate of combination: ', rate))
     }
   }
   
