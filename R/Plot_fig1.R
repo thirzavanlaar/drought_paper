@@ -7,6 +7,7 @@ library(RColorBrewer)
 library(ggtext)
 library(dplyr)
 library(reshape2)
+library(patchwork)
 
 
 draw_key_polygon3 <- function(data, params, size) {
@@ -72,7 +73,40 @@ legend(1900,150,c("range obsclim","range counterclim","obs-DWD"),pch=c(15,15,NA)
        col=c(col2alpha(mycols['darkblue'], 0.5),col2alpha(mycols['lightblue'], 0.5),"black"),lty=c(NA,NA,2),lwd = c(NA,NA,2),bty="n",pt.cex = 2,cex=0.8)
 pa <- recordPlot()
 
+positions_obs <- data.frame(
+  x = c(x_axis, rev(x_axis)),
+  y1 = c(counterclim_time$maximum, rev(counterclim_time$minimum)),
+  y2 = c(obsclim_time$maximum, rev(obsclim_time$minimum))
+)
+positions_points <- data.frame(
+  x = c(1976, 2003, 2018),
+  y = c(dwd_data_23$dwd[which(1961:2021 %in% c(1976, 2003, 2018))])
+)
 
+pa_new <- ggplot() +
+  geom_polygon(data=positions_obs, aes(x = x, y = y1, fill="range counterclim")) +
+  geom_polygon(data=positions_obs, aes(x = x, y = y2, fill="range obsclim")) +
+  geom_line(data=dwd_data_23, aes(x=year, y=dwd, linetype="longdash")) +
+  scale_fill_manual(name="legend",
+                     values = c(col2alpha(mycols['lightblue'], 0.5), col2alpha(mycols['darkblue'], 0.5)),
+                     labels = c("range counterclim","range obslim")) +
+  scale_linetype_manual(name = "legend",
+                       values=c("longdash"),
+                       labels=c("obs-DWD")) +
+  # extras
+  geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
+  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
+  # labels and legend
+  labs(x = "", y= expression(paste(italic(D[paw40])," [days/year]"))) +
+  xlim(c(1900, 2023)) +
+  guides(fill = guide_legend(position="inside", order=1),
+        linetype = guide_legend(position="inside", order=2))+
+  theme_classic() +
+  theme(legend.position.inside = c(0.13, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+        axis.line.x=element_blank(),axis.text.x = element_blank(),axis.ticks.x = element_blank(),
+        plot.tag = element_text(),
+        plot.margin=unit(c(0,0,0,0.5), 'cm'))
+pa_new
 ###############
 ### Panel c ###
 ###############
@@ -123,28 +157,55 @@ pc <- recordPlot()
 
 
 attribution_data$year <- seq(1901,2023)
+attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean)), id="year")
 
-attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean, runmean_era5)), id="year")
+
 
 positions <- data.frame(
   x = c(x_axis[1:119], rev(x_axis[1:119])),
   y = c(attribution_data$max_runmean[1:119], rev(attribution_data$min_runmean[1:119]))
 )
 
-pc_new <- ggplot(data=positions, aes(x = x, y = y)) +
-  geom_polygon(fill="lightblue") +
-  geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable)) +
-  geom_vline(xintercept = 2018, linetype="dotted", color = "blue", size=1.5) +
-  geom_hline(yintercept = 20, linetype="dotted", color = "blue", size=0.5) +
-  scale_color_manual(values=c("blue","green","red")) +
-  scale_linetype_manual(values=c("twodash", "dotted","dotted")) +
-  annotate("text", x=1900, y=20, label="the text") +
-  geom_point(aes(x=1950,y=10),colour="red") +
-  theme(legend.key = element_rect(fill = "yellow",colour = "yellow")) 
+positions_points <- data.frame(
+  x = c(1976, 2003, 2018),
+  y = c(attribution_data$avg[which(1901:2023 %in% c(1976, 2003, 2018))])
+)
+
+
+
+pc_new <- ggplot() +
+  geom_polygon(data=positions, aes(x = x, y = y, fill="range obsclim-counterclim")) +
+  geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable, size=variable)) +
+  scale_fill_manual(name="legend",
+                    values = c(col2alpha(mycols['green'], 0.5)),
+                    labels = c("range obsclim-counterclim")) +
+  scale_color_manual(name = "legend",
+                     values=c("grey50","black"),
+                     labels=c("annual mean","5-year running mean")) +
+  scale_linetype_manual(name = "legend",
+                     values=c("solid", "longdash"),
+                     labels=c("annual mean","5-year running mean")) +
+  scale_size_manual(name = "legend",
+                        values=c(0.5,0.5),
+                        labels=c("annual mean","5-year running mean")) +
+  # extras
+  geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
+  geom_hline(yintercept = positions_points$y, linetype="dashed", color = "grey50", size=0.2) +
+  annotate("text", x=1900, y=19.8, label="18 days") +
+  annotate("text", x=1900, y=16.7, label="15 days") +
+  annotate("text", x=1900, y=8.3, label="7 days") +
+  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
+  # labels and legend
+  labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
+  xlim(c(1900, 2023)) +
+  guides(fill = guide_legend(position="inside"),
+         colour = guide_legend(position="inside"),
+         linetype = guide_legend(position="inside")) +
+  theme_classic() +
+  theme(legend.position.inside = c(0.17, 0.9),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+        plot.tag = element_text(),
+        plot.margin=unit(c(0,0,0,0.5), 'cm'))
 pc_new
-
-
-
 
 
 ###############
@@ -155,7 +216,7 @@ shp_growth_area_mergeddata_obs <- readRDS("plot_input/map_dwd.rds")
 
 colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
 legendtitle <- expression(paste(atop(italic(D[paw40])," [days/year]")))
-
+legendtitle_test <- expression(atop(paste("      ", italic(D[paw40]), "        "), "[days/year]"))
 
 pb <- ggplot(shp_growth_area_mergeddata_obs) +
   geom_sf(aes(fill = mean_Dpaw40)) +
@@ -164,10 +225,8 @@ pb <- ggplot(shp_growth_area_mergeddata_obs) +
                     n.breaks = 6,
   #name = expression(paste(atop(italic(D[paw40])," [days/year]")))) +
   #name = expression(paste(italic(D[paw40])," [",days %*% year^-1,"]"))) +
-  name = legendtitle) +
+  name = legendtitle_test) +
   #labs(fill = stringr::str_wrap(expression(paste(italic(D[paw40]),"  \n  [days/year]"))),width=20) +
-  
-  
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         #legend.key.size = unit(1.5, "cm"),
@@ -182,7 +241,7 @@ pb <- ggplot(shp_growth_area_mergeddata_obs) +
         axis.ticks=element_blank(),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                             unit = "cm"))  
 
@@ -196,6 +255,7 @@ shp_growth_area_mergeddata_att <- readRDS("plot_input/map_attribution.rds")
 colours_for_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
 #legendtitle <- expression(paste("Attributed", italic(D[paw40]), "[days/year]"))
 legendtitle <- expression(paste(atop(italic(D[paw40])," [days/year]")))
+legendtitle_test <- expression(atop(paste("Attributed ", italic(D[paw40])), "[days/year]"))
 
 pd <- ggplot(data = shp_growth_area_mergeddata_att)+
   geom_sf(aes(fill = diff), key_glyph = "polygon3")+ 
@@ -204,8 +264,10 @@ pd <- ggplot(data = shp_growth_area_mergeddata_att)+
                     n.breaks = 7 ) +
                     #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
                     #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
-  labs(fill = legendtitle) +
+  labs(fill = legendtitle_test) +
   theme_classic(base_size = 2) + 
+  #annotate("text", x=5.2, y=55.5, label="D") +
+  #mtext(2, text = "D-2", cex=5) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         legend.key.size = unit(1.5, "cm"),
         legend.key = element_rect(color = NA, fill = NA),
@@ -218,10 +280,16 @@ pd <- ggplot(data = shp_growth_area_mergeddata_att)+
         axis.ticks=element_blank(),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                             unit = "cm"))  
+pd
 
+
+
+#mtext(2, text = expression(" "^14*C*"-glyphosate line1"), line = 3)
+
+#mtext(2, text = "line2", line = 2)
 
 ###########################
 ### All panels together ###
@@ -236,8 +304,40 @@ pd <- ggplot(data = shp_growth_area_mergeddata_att)+
 #cowplot::save_plot("_targets/user/figures/figure1.png", final_figure, base_height = 7.8, base_width = 11)
 
 
+#png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
+#plot_grid(pa, pb, pc, pd,
+#          labels = 'AUTO',
+#          hjust = 0, vjust = 1, rel_widths = c(1.3,0.7,1.3,0.7))
+#dev.off()
+
 png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
-plot_grid(pa, pb, pc, pd,
-          labels = 'AUTO',
-          hjust = 0, vjust = 1, rel_widths = c(1.3,0.7,1.3,0.7))
+plot_grid(pa_new, pb, pc_new, pd,
+          labels = 'AUTO', hjust = 0, vjust = 1,
+          align = "hv", axis="l",rel_widths = c(1.2,0.8,1.2,0.8))
 dev.off()
+
+
+
+###########################
+### All panels together ###
+###########################
+
+
+
+##########
+
+# try from here:
+pa_new2 <- pa_new + theme(axis.text.x = element_blank(),
+                          axis.ticks.x = element_blank(),
+                          axis.title.x = element_blank() )
+
+
+p_total <- (pa_new2 + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
+  (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
+
+#p_total + patchwork::plot_annotation(tag_levels = "a")
+p_total
+
+
+
+
