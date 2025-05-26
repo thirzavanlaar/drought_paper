@@ -64,26 +64,30 @@ tar_plan(
   #fastspruce3_ranked = make_df_conversion3_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_3.csv"),
   #fastspruce4_ranked = make_df_conversion4_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_4.csv"),
   
-  fastspruce1 = make_df_conversion1(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_1.csv"),
-  fastspruce2 = make_df_conversion2(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_2.csv"),
-  fastspruce3 = make_df_conversion3(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_3.csv"),
-  fastspruce4 = make_df_conversion4(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_4.csv"),
-  
-  slowspruce1 = make_df_conversion1(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_1.csv"),
-  slowspruce2 = make_df_conversion2(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_2.csv"),
-  slowspruce3 = make_df_conversion3(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_3.csv"),
-  slowspruce4 = make_df_conversion4(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_4.csv"),
-  
-  fastpine1 = make_df_conversion1(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_1.csv"),
-  fastpine2 = make_df_conversion2(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_2.csv"),
-  fastpine3 = make_df_conversion3(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_3.csv"),
-  fastpine4 = make_df_conversion4(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_4.csv"),
-  
-  slowpine1 = make_df_conversion1(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_1.csv"),
-  slowpine2 = make_df_conversion2(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_2.csv"),
-  slowpine3 = make_df_conversion3(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_3.csv"),
-  slowpine4 = make_df_conversion4(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_4.csv"),
-  
+  # fastspruce1 = make_df_conversion1(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_1.csv"),
+  # fastspruce2 = make_df_conversion2(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_2.csv"),
+  # fastspruce3 = make_df_conversion3(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_3.csv"),
+  # fastspruce4 = make_df_conversion4(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_4.csv"),
+  # fastspruce4_dpaw0 = make_df_conversion4_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_sprucedpaw0_4.csv"),
+  # 
+  # slowspruce1 = make_df_conversion1(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_1.csv"),
+  # slowspruce2 = make_df_conversion2(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_2.csv"),
+  # slowspruce3 = make_df_conversion3(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_3.csv"),
+  # slowspruce4 = make_df_conversion4(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_4.csv"),
+  # slowspruce4_dpaw0 = make_df_conversion4_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_sprucedpaw0_4.csv"),
+  # 
+  # fastpine1 = make_df_conversion1(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_1.csv"),
+  # fastpine2 = make_df_conversion2(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_2.csv"),
+  # fastpine3 = make_df_conversion3(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_3.csv"),
+  # fastpine4 = make_df_conversion4(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_4.csv"),
+  # fastpine4_dpaw0 = make_df_conversion4_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinedpaw0_4.csv"),
+  # 
+  # slowpine1 = make_df_conversion1(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_1.csv"),
+  # slowpine2 = make_df_conversion2(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_2.csv"),
+  # slowpine3 = make_df_conversion3(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_3.csv"),
+  # slowpine4 = make_df_conversion4(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_4.csv"),
+  # slowpine4_dpaw0 = make_df_conversion4_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinedpaw0_4.csv"),
+  # 
   #fastrandom4 = make_df_conversion4(random_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_random_4.csv"),
   #fastrandom4_withoutnfk = make_df_conversion4_withoutnfk(random_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_random_withoutnfk_4.csv"),
   #fastpinewithoutage4 = make_df_conversion4(pine_fast_tobeconverted_withoutage, df_for_selection, nadel_cutoff, "df_fast_pine_withoutage_4.csv"),
@@ -91,28 +95,41 @@ tar_plan(
   #fastpinedpaw04 = make_df_conversion4_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_dpaw0_4.csv"),
   
   # dpaw scenarios
-  # fastspruce1 = make_df_conversion1_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_1.csv"),
-  # fastspruce2 = make_df_conversion2_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_2.csv"),
-  # fastspruce3 = make_df_conversion3_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_3.csv"),
-  # fastspruce4 = make_df_conversion4_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_4.csv"),
-  # 
-  # slowspruce1 = make_df_conversion1_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_1.csv"),
-  # slowspruce2 = make_df_conversion2_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_2.csv"),
-  # slowspruce3 = make_df_conversion3_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_3.csv"),
-  # slowspruce4 = make_df_conversion4_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_4.csv"),
-  # 
-  # fastpine1 = make_df_conversion1_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_1.csv"),
-  # fastpine2 = make_df_conversion2_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_2.csv"),
-  # fastpine3 = make_df_conversion3_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_3.csv"),
-  # fastpine4 = make_df_conversion4_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_4.csv"),
-  # 
-  # slowpine1 = make_df_conversion1_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_1.csv"),
-  # slowpine2 = make_df_conversion2_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_2.csv"),
-  # slowpine3 = make_df_conversion3_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_3.csv"),
-  # slowpine4 = make_df_conversion4_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_4.csv"),
+  fastspruce1 = make_df_conversion1_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_1.csv"),
+  fastspruce2 = make_df_conversion2_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_2.csv"),
+  fastspruce3 = make_df_conversion3_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_3.csv"),
+  fastspruce4 = make_df_conversion4_dpaw0(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_4.csv"),
+
+  slowspruce1 = make_df_conversion1_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_1.csv"),
+  slowspruce2 = make_df_conversion2_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_2.csv"),
+  slowspruce3 = make_df_conversion3_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_3.csv"),
+  slowspruce4 = make_df_conversion4_dpaw0(spruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_spruce_4.csv"),
+
+  fastpine1 = make_df_conversion1_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_1.csv"),
+  fastpine2 = make_df_conversion2_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_2.csv"),
+  fastpine3 = make_df_conversion3_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_3.csv"),
+  fastpine4 = make_df_conversion4_dpaw0(pine_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pine_4.csv"),
+
+  slowpine1 = make_df_conversion1_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_1.csv"),
+  slowpine2 = make_df_conversion2_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_2.csv"),
+  slowpine3 = make_df_conversion3_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_3.csv"),
+  slowpine4 = make_df_conversion4_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_4.csv"),
   
-  fastpinespruce4 = make_df_conversion4(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_4.csv"),
-  slowpinespruce4 = make_df_conversion4(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_4.csv"),
+  #fastpinespruce4 = make_df_conversion4(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_4.csv"),
+  #slowpinespruce4 = make_df_conversion4(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_4.csv"),
+  fastpinespruce1 = make_df_conversion1_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_1.csv"),
+  fastpinespruce2 = make_df_conversion2_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_3.csv"),
+  fastpinespruce3 = make_df_conversion3_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_3.csv"),
+  fastpinespruce4 = make_df_conversion4_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_4.csv"),
+  
+  slowpinespruce1 = make_df_conversion1_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_1.csv"),
+  slowpinespruce2 = make_df_conversion2_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_2.csv"),
+  slowpinespruce3 = make_df_conversion3_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_3.csv"),
+  slowpinespruce4 = make_df_conversion4_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_4.csv"),
+  
+  
+  #fastpinespruce4_dpaw0 = make_df_conversion4_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinesprucedpaw0_4.csv"),
+  #slowpinespruce4_dpaw0 = make_df_conversion4_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinesprucedpaw0_4.csv"),
   
   
   
@@ -121,16 +138,16 @@ tar_plan(
   fast_pinespruce_3 = combine_scenarios("fast_pine_3", "fast_spruce_3", fastspruce3, fastpine3, simdat),
   fast_pinespruce_2 = combine_scenarios("fast_pine_2", "fast_spruce_2", fastspruce2, fastpine2, simdat),
   #fast_pinespruce_1 = combine_scenarios("fast_pine_1", "fast_spruce_1", fastspruce1, fastpine1, simdat),
-  
+
   slow_pinespruce_4 = combine_scenarios("slow_pine_4", "slow_spruce_4", slowspruce4, slowpine4, simdat),
   slow_pinespruce_3 = combine_scenarios("slow_pine_3", "slow_spruce_3", slowspruce3, slowpine3, simdat),
   slow_pinespruce_2 = combine_scenarios("slow_pine_2", "slow_spruce_2", slowspruce2, slowpine2, simdat),
   slow_pinespruce_1 = combine_scenarios("slow_pine_1", "slow_spruce_1", slowspruce1, slowpine1, simdat),
-  
-  
+
+
   combination_fast = c(fast_pinespruce_2[[1]], fast_pinespruce_2[[1]], fast_pinespruce_3[[1]], fast_pinespruce_4[[1]]),
   combination_slow = c(slow_pinespruce_1[[1]], slow_pinespruce_2[[1]], slow_pinespruce_3[[1]], slow_pinespruce_4[[1]]),
-  
+
   results_combination = make_overview_results(combination_fast, combination_slow),
   
   #values_fast_spruce = get_valuesallplots_scenario("fast_spruce_4"),
