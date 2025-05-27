@@ -96,6 +96,9 @@ pa_new <- ggplot() +
   # extras
   geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
   geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
+  annotate("text", x=1971, y=150, label="1976") +
+  annotate("text", x=1998, y=150, label="2003") +
+  annotate("text", x=2013, y=150, label="2018") +
   # labels and legend
   labs(x = "", y= expression(paste(italic(D[paw40])," [days/year]"))) +
   xlim(c(1900, 2023)) +
@@ -178,7 +181,7 @@ pc_new <- ggplot() +
   geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable, size=variable)) +
   scale_fill_manual(name="legend",
                     values = c(col2alpha(mycols['green'], 0.5)),
-                    labels = c("range obsclim-counterclim")) +
+                    labels = c("range 5-year running mean obsclim-counterclim")) +
   scale_color_manual(name = "legend",
                      values=c("grey50","black"),
                      labels=c("annual mean","5-year running mean")) +
@@ -202,7 +205,7 @@ pc_new <- ggplot() +
          colour = guide_legend(position="inside"),
          linetype = guide_legend(position="inside")) +
   theme_classic() +
-  theme(legend.position.inside = c(0.17, 0.9),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+  theme(legend.position.inside = c(0.27, 0.9),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
         plot.tag = element_text(),
         plot.margin=unit(c(0,0,0,0.5), 'cm'))
 pc_new
@@ -312,7 +315,7 @@ pd
 
 png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
 plot_grid(pa_new, pb, pc_new, pd,
-          labels = 'AUTO', hjust = 0, vjust = 1,
+          labels = 'AUTO', hjust = -1, vjust = 1,
           align = "hv", axis="l",rel_widths = c(1.2,0.8,1.2,0.8))
 dev.off()
 
@@ -327,16 +330,16 @@ dev.off()
 ##########
 
 # try from here:
-pa_new2 <- pa_new + theme(axis.text.x = element_blank(),
-                          axis.ticks.x = element_blank(),
-                          axis.title.x = element_blank() )
-
-
-p_total <- (pa_new2 + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
-  (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
-
-#p_total + patchwork::plot_annotation(tag_levels = "a")
-p_total
+# pa_new2 <- pa_new + theme(axis.text.x = element_blank(),
+#                           axis.ticks.x = element_blank(),
+#                           axis.title.x = element_blank() )
+# 
+# 
+# p_total <- (pa_new2 + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
+#   (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
+# 
+# #p_total + patchwork::plot_annotation(tag_levels = "a")
+# p_total
 
 
 
