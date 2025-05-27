@@ -150,16 +150,15 @@ tar_plan(
 
   results_combination = make_overview_results(combination_fast, combination_slow),
   
-  #values_fast_spruce = get_valuesallplots_scenario("fast_spruce_4"),
-  #values_fast_pine = get_valuesallplots_scenario("fast_pine_4"),
-  #values_slow_spruce = get_valuesallplots_scenario("slow_spruce_4"),
-  #values_slow_pine = get_valuesallplots_scenario("slow_pine_4"),
-  
   # Values for maps
   values_fast_spruce = get_data("data/conversion_scenarios/fast_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
   values_fast_pine = get_data("data/conversion_scenarios/fast_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
   values_slow_spruce = get_data("data/conversion_scenarios/slow_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
   values_slow_pine = get_data("data/conversion_scenarios/slow_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  
+  # prep for create_map_object input
+  values_fast_spruce_map = values_for_maps(values_fast_spruce),
+  
   
   contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
   contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce, input_map_attribution, input_map_dwd),
@@ -170,6 +169,7 @@ tar_plan(
   contribution_slow_pine = make_map_attribution_offset(values_slow_pine, input_map_attribution, input_map_dwd),
   
   # Make map objects
+  # Contribution
   tar_target(map_fast_pinespruce,
              create_map_object(
                input_data=contribution_fast_pinespruce,
@@ -224,6 +224,16 @@ tar_plan(
                var_out="contribution", 
                store_data=TRUE, 
                filename="plot_input/map_slow_pine.rds")),
+  # Original value
+  tar_target(map_valuesconversion_fast_spruce,
+             create_map_object(
+               input_data=values_fast_spruce_map,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="plot",
+               var_out="dpaw", 
+               store_data=TRUE, 
+               filename="plot_input/map_valuesconversion_fast_spruce.rds")),
   
   )
 

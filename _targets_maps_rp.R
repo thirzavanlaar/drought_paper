@@ -28,6 +28,7 @@ tar_option_set(
 
 # R source code.
 tar_source("R/return_period_maps.R")
+tar_source("R/data_preprocessing.R")
 
 # Target list.
 tar_plan(
@@ -73,7 +74,18 @@ tar_plan(
     shp_growth_area=shp_growth_area, 
     store_data=TRUE,
     filename="plot_input/map_rp_ssp585.rds"
+  ),
+  # maps for difference because of conversion
+  map_conversion = compute_data_for_map_rp_conversion(
+    scenario="ssp585",
+    scenario_conversion="fast_pinespruce",
+    b3_ecke_raum=b3_ecke_raum, 
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_diff_ssp585_fastpinespruce.rds"
   )
+  
+  
   # now run Plot_fig4.R separately
 )
 

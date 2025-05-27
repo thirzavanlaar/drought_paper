@@ -3,7 +3,10 @@ custom_weighted_mean <- function(row) {
   result <- weighted.mean(row, repha$repha, na.rm=T)
 }
 
-
+custom_weighted_mean_wuchsgebiet <- function(row, idx_wb) {
+  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  result <- weighted.mean(row, repha$repha[idx_wb], na.rm=T)
+}
 
 get_data <- function(folder, file_start, spatial_average=TRUE, only2018=FALSE) {
   #simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")

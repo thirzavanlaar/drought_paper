@@ -82,6 +82,16 @@ make_overview_results <- function(combination_fast, combination_slow) {
   write.csv(results_combination, "data/results_combination_conversion.csv")
 }
 
+
+values_for_maps <- function(values_per_plot) {
+  df_values <- data.frame(
+    dpaw = values_per_plot,
+    plot = seq(1,48503)
+  )
+  return(df_values)
+}
+
+
 make_map_attribution_offset <- function(conversed, attribution, dwd) {
   #difference <- as.numeric(dwd$mean_Dpaw40) - conversed$dpaw_new
   difference <- as.numeric(dwd$mean_Dpaw40) - conversed
