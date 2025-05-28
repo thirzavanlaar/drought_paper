@@ -75,15 +75,49 @@ tar_plan(
     store_data=TRUE,
     filename="plot_input/map_rp_ssp585.rds"
   ),
+  ############################################################
   # maps for difference because of conversion
-  map_conversion = compute_data_for_map_rp_conversion(
+  map_conversion_hist = compute_data_for_map_rp_conversion(
+    scenario="hist",
+    scenario_conversion="fast_pinespruce",
+    b3_ecke_raum=b3_ecke_raum, 
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_diff_hist_fastpinespruce.rds"
+  ),
+  map_conversion_ssp126 = compute_data_for_map_rp_conversion(
+    scenario="ssp126",
+    scenario_conversion="fast_pinespruce",
+    b3_ecke_raum=b3_ecke_raum, 
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_diff_ssp126_fastpinespruce.rds"
+  ),
+  map_conversion_ssp245 = compute_data_for_map_rp_conversion(
+    scenario="ssp245",
+    scenario_conversion="fast_pinespruce",
+    b3_ecke_raum=b3_ecke_raum, 
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_diff_ssp245_fastpinespruce.rds"
+  ),
+  map_conversion_ssp370 = compute_data_for_map_rp_conversion(
+    scenario="ssp370",
+    scenario_conversion="fast_pinespruce",
+    b3_ecke_raum=b3_ecke_raum, 
+    shp_growth_area=shp_growth_area, 
+    store_data=TRUE,
+    filename="plot_input/map_rp_diff_ssp370_fastpinespruce.rds"
+  ),
+  map_conversion_ssp585 = compute_data_for_map_rp_conversion(
     scenario="ssp585",
     scenario_conversion="fast_pinespruce",
     b3_ecke_raum=b3_ecke_raum, 
     shp_growth_area=shp_growth_area, 
     store_data=TRUE,
     filename="plot_input/map_rp_diff_ssp585_fastpinespruce.rds"
-  )
+  ),
+
   
   
   # now run Plot_fig4.R separately

@@ -118,7 +118,7 @@ tar_plan(
   #fastpinespruce4 = make_df_conversion4(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_4.csv"),
   #slowpinespruce4 = make_df_conversion4(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_4.csv"),
   fastpinespruce1 = make_df_conversion1_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_1.csv"),
-  fastpinespruce2 = make_df_conversion2_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_3.csv"),
+  fastpinespruce2 = make_df_conversion2_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_2.csv"),
   fastpinespruce3 = make_df_conversion3_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_3.csv"),
   fastpinespruce4 = make_df_conversion4_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_4.csv"),
   
@@ -151,90 +151,92 @@ tar_plan(
   results_combination = make_overview_results(combination_fast, combination_slow),
   
   # Values for maps
-  values_fast_spruce = get_data("data/conversion_scenarios/fast_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_fast_pine = get_data("data/conversion_scenarios/fast_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_slow_spruce = get_data("data/conversion_scenarios/slow_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_slow_pine = get_data("data/conversion_scenarios/slow_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  
-  # prep for create_map_object input
-  values_fast_spruce_map = values_for_maps(values_fast_spruce),
-  
-  
-  contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
-  contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce, input_map_attribution, input_map_dwd),
-  contribution_fast_pine = make_map_attribution_offset(values_fast_pine, input_map_attribution, input_map_dwd),
-  
-  contribution_slow_pinespruce = make_map_attribution_offset(slow_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
-  contribution_slow_spruce = make_map_attribution_offset(values_slow_spruce, input_map_attribution, input_map_dwd),
-  contribution_slow_pine = make_map_attribution_offset(values_slow_pine, input_map_attribution, input_map_dwd),
-  
+  # values_fast_spruce = get_data("data/conversion_scenarios/fast_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  # values_fast_pine = get_data("data/conversion_scenarios/fast_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  # values_slow_spruce = get_data("data/conversion_scenarios/slow_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  # values_slow_pine = get_data("data/conversion_scenarios/slow_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_pinespruce = get_data("data/conversion_scenarios/fast_pinespruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  # 
+  # # prep for create_map_object input
+  # values_fast_spruce_map = values_for_maps(values_fast_spruce),
+  values_fast_pinespruce_map = values_for_maps(values_fast_pinespruce),
+  # 
+  # 
+  # contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
+  # contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce, input_map_attribution, input_map_dwd),
+  # contribution_fast_pine = make_map_attribution_offset(values_fast_pine, input_map_attribution, input_map_dwd),
+  # 
+  # contribution_slow_pinespruce = make_map_attribution_offset(slow_pinespruce_4[[2]]$dpaw_new, input_map_attribution, input_map_dwd),
+  # contribution_slow_spruce = make_map_attribution_offset(values_slow_spruce, input_map_attribution, input_map_dwd),
+  # contribution_slow_pine = make_map_attribution_offset(values_slow_pine, input_map_attribution, input_map_dwd),
+  # 
   # Make map objects
   # Contribution
-  tar_target(map_fast_pinespruce,
-             create_map_object(
-               input_data=contribution_fast_pinespruce,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="plot",
-               var_out="contribution", 
-               store_data=TRUE, 
-               filename="plot_input/map_fast_pinespruce.rds")),
-  tar_target(map_fast_spruce,
-             create_map_object(
-               input_data=contribution_fast_spruce,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="plot",
-               var_out="contribution", 
-               store_data=TRUE, 
-               filename="plot_input/map_fast_spruce.rds")),
-  tar_target(map_fast_pine,
-             create_map_object(
-               input_data=contribution_fast_pine,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="plot",
-               var_out="contribution", 
-               store_data=TRUE, 
-               filename="plot_input/map_fast_pine.rds")),
-  tar_target(map_slow_pinespruce,
-             create_map_object(
-               input_data=contribution_slow_pinespruce,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="plot",
-               var_out="contribution", 
-               store_data=TRUE, 
-               filename="plot_input/map_slow_pinespruce.rds")),
-  tar_target(map_slow_spruce,
-             create_map_object(
-               input_data=contribution_slow_spruce,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="plot",
-               var_out="contribution", 
-               store_data=TRUE, 
-               filename="plot_input/map_slow_spruce.rds")),
-  tar_target(map_slow_pine,
-             create_map_object(
-               input_data=contribution_slow_pine,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="plot",
-               var_out="contribution", 
-               store_data=TRUE, 
-               filename="plot_input/map_slow_pine.rds")),
+  # tar_target(map_fast_pinespruce,
+  #            create_map_object(
+  #              input_data=contribution_fast_pinespruce,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="plot",
+  #              var_out="contribution", 
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_fast_pinespruce.rds")),
+  # tar_target(map_fast_spruce,
+  #            create_map_object(
+  #              input_data=contribution_fast_spruce,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="plot",
+  #              var_out="contribution", 
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_fast_spruce.rds")),
+  # tar_target(map_fast_pine,
+  #            create_map_object(
+  #              input_data=contribution_fast_pine,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="plot",
+  #              var_out="contribution", 
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_fast_pine.rds")),
+  # tar_target(map_slow_pinespruce,
+  #            create_map_object(
+  #              input_data=contribution_slow_pinespruce,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="plot",
+  #              var_out="contribution", 
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_slow_pinespruce.rds")),
+  # tar_target(map_slow_spruce,
+  #            create_map_object(
+  #              input_data=contribution_slow_spruce,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="plot",
+  #              var_out="contribution", 
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_slow_spruce.rds")),
+  # tar_target(map_slow_pine,
+  #            create_map_object(
+  #              input_data=contribution_slow_pine,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="plot",
+  #              var_out="contribution", 
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_slow_pine.rds")),
   # Original value
-  tar_target(map_valuesconversion_fast_spruce,
+  tar_target(map_valuesconversion_fast_pinespruce,
              create_map_object(
-               input_data=values_fast_spruce_map,
+               input_data=values_fast_pinespruce_map,
                b3_ecke_raum=b3_ecke_raum,
                shp_growth_area=shp_growth_area,
                var_to_merge="plot",
-               var_out="dpaw", 
-               store_data=TRUE, 
-               filename="plot_input/map_valuesconversion_fast_spruce.rds")),
-  
+               var_out="dpaw",
+               store_data=TRUE,
+               filename="plot_input/map_valuesconversion_fast_pinespruce.rds")),
+
   )
 
 
