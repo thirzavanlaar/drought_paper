@@ -203,6 +203,7 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   lines(med45, return_levels, col = other_cols[2], lwd = 2, type="o", pch=16, cex=0.7)
   lines(med70, return_levels, col = other_cols[3], lwd = 2, type="o", pch=17, cex=0.7)
   lines(med85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
+  lines(dwd, return_levels, col = "black", lwd = 2, type="o", pch=18, cex=0.7)
   
   abline(h = maxlevel, lwd = 1, lty = 3)
   abline(v = rp_maxevent, lwd = 1, lty = 3)
