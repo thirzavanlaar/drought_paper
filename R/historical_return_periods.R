@@ -116,6 +116,12 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
   print('cf:')
   print(rl_cf_maxevent)
   
+  # just to be sure also the dwd values
+  print('dwd values:')
+  print(rp_maxevent)
+  print(return_levels[maxlevel])
+  
+  
   
   # text(280, 158, "2018", col = "navyblue", pos = 2, cex = 0.8)
   # text(870, 140, "2018", col = "red3", pos = 2, cex = 0.8)
