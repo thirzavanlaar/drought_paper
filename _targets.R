@@ -78,6 +78,7 @@ tar_plan(
   cf_weighted_mean = calculate_wmean_counterfactuals(),
   obs_weighted_mean = calculate_wmean_observed(),
   dwd_weighted_mean = calculate_wmean_dwd(),
+  dwd_weighted_mean_conversion = calculate_wmean_dwd_conversion(),
   # Compare fit of different distributions to historical data.
   tar_target(compare_cf,
              plot_comparison(
@@ -89,6 +90,7 @@ tar_plan(
                filename='_targets/user/figures/obs_compare_plot.png')),
   # Calculate return periods for historical data.
   dwd_return_periods = calculate_return_periods(dwd_weighted_mean),
+  dwd_return_periods_conversion = calculate_return_periods(dwd_weighted_mean_conversion),
   cf_return_periods = calculate_return_periods(cf_weighted_mean),
   obs_return_periods = calculate_return_periods(obs_weighted_mean),
   max_events = get_extremes(
@@ -148,6 +150,7 @@ tar_plan(
                  "ssp85"=return_periods_ssp85
                ),
                dwd_return_periods,
+               dwd_return_periods_conversion,
                max_events=max_events,
                filename='_targets/user/figures/scenario_return_periods.png')
     ),

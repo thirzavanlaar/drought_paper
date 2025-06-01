@@ -140,7 +140,7 @@ col2alpha <- function(col, alpha) {
   rgb(col_rgb[1], col_rgb[2], col_rgb[3], alpha = alpha)
 }
 
-plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
+plot_scenario_return_periods <- function(datasets, dwd, dwd_conversion, max_events, filename) {
   # datasets : list with the five different sets of simulations
   # (historical, SSP26, SSP45, SSP70, SSP85).
   return_levels <- seq(1, 365)
@@ -203,19 +203,20 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   lines(med45, return_levels, col = other_cols[2], lwd = 2, type="o", pch=16, cex=0.7)
   lines(med70, return_levels, col = other_cols[3], lwd = 2, type="o", pch=17, cex=0.7)
   lines(med85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
-  lines(dwd, return_levels, col = "black", lwd = 2, type="o", pch=18, cex=0.7)
+  lines(dwd, return_levels, col = "grey", lwd = 2, type="o", pch=18, cex=0.7)
+  lines(dwd_conversion, return_levels, col = "black", lwd = 2, type="o", pch=18, cex=0.7)
   
   abline(h = maxlevel, lwd = 1, lty = 3)
   abline(v = rp_maxevent, lwd = 1, lty = 3)
   points(rp_maxevent, maxlevel, pch = 16)
   
-  legend("topleft", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","2018 values DWD"),
+  legend("topleft", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","DWD","DWD conversion"),
          bty = "n",
-         lty = c(NA, 1, 1, 1, 1, 1, NA),
-         lwd = c(2,2, 2, 2, 2, 2, 2),
+         lty = c(NA, 1, 1, 1, 1, 1, 1, 1),
+         lwd = c(2,2, 2, 2, 2, 2, 2, 2),
          #type = c(NA, "o", "o", "o", "o", NA),
          #pch = c(NA, 15, 16, 17, 18, NA),
-         col = c(col2alpha(greens_plot[2], 0.5), other_cols, col2alpha(blues_plot[3], 0.5),"black"), pch = c(15, 15, 16, 17, 18, 15, 16), pt.cex = c(2, 0.7, 0.7, 0.7, 0.7, 2, 1), cex = 0.8
+         col = c(col2alpha(greens_plot[2], 0.5), other_cols, col2alpha(blues_plot[3], 0.5),"grey","black"), pch = c(15, 15, 16, 17, 18, 15, 16, 15), pt.cex = c(2, 0.7, 0.7, 0.7, 0.7, 2, 1, 0.7), cex = 0.8
   )
   dev.off()
   
