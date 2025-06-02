@@ -831,7 +831,22 @@ make_df_conversion4_dpaw0 <- function(conversion_df, df_for_selection, nadel_cut
       df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0 & df_for_plot$nfk_difference<=30.0,]
     }
     
+    if (nrow(df_for_plot)==0) {
+      # remove nfk criterium
+      df_for_plot <- df_for_selection[df_for_selection$proportion_nadel<nadel_cutoff,]
+      df_for_plot$age_difference <- abs(df_for_plot$age - conversion_df$start_year[conversion_df$plot_to_convert==plot])
+      df_for_plot$nfk_difference <- abs(df_for_plot$rootNFK - plot_nfk)
+      
+      df_for_plot <- df_for_plot[!is.na(df_for_plot$repha),]
+      df_for_plot <- df_for_plot[df_for_plot$age_difference<=3.0,]
+    }
+    
     df_for_plot_dpaw <- df_for_plot[df_for_plot$dpaw==0,]
+    if ((nrow(df_for_plot))==0) {
+      print('no rows!')
+      print(plot)
+    }
+    
     if (nrow(df_for_plot_dpaw)==0) { #rank and take the one with the least drought days
       df_for_plot_dpaw <- df_for_plot[order(df_for_plot$dpaw),]
       df_conversion4$convert_to[df_conversion4$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
@@ -839,10 +854,11 @@ make_df_conversion4_dpaw0 <- function(conversion_df, df_for_selection, nadel_cut
       df_for_plot_dpaw <- df_for_plot_dpaw[sample(nrow(df_for_plot_dpaw)),] #shuffle the rows around
       df_conversion4$convert_to[df_conversion4$plot_to_convert==plot] <- df_for_plot_dpaw$id2[1]
     }
-    
   }
   
   write.csv(df_conversion4, paste0("data/input_conversion/",filename))
   return(df_conversion4)
 }
+
+
 
