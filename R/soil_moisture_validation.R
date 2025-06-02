@@ -56,13 +56,13 @@ get_climsoil <- function() {
 
 read_4c_soilmoisture <- function(climsoil) {
   #4c
-  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020.rds")
-  c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020.rds")
-  c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020.rds")
-  c4.mm4<-readRDS("soildata/ergeb4c_4_2003_2020.rds")
-  c4.mm5<-readRDS("soildata/ergeb4c_5_2003_2020.rds")
-  c4.mm6<-readRDS("soildata/ergeb4c_6_2003_2020.rds")
-  c4.mm7<-readRDS("soildata/ergeb4c_7_2003_2020.rds")
+  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020_corrected.rds")
+  c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020_corrected.rds")
+  c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020_corrected.rds")
+  c4.mm4<-readRDS("soildata/ergeb4c_4_2003_2020_corrected.rds")
+  c4.mm5<-readRDS("soildata/ergeb4c_5_2003_2020_corrected.rds")
+  c4.mm6<-readRDS("soildata/ergeb4c_6_2003_2020_corrected.rds")
+  c4.mm7<-readRDS("soildata/ergeb4c_7_2003_2020_corrected.rds")
   indexlist<-list(seq(1,7000),seq(7001,14000),seq(14001,21000),seq(21001,28000),seq(28001,35000),seq(35001,42000),seq(42001,48503))
   c4all<-rbind(c4.mm1,c4.mm2,c4.mm3,c4.mm4,c4.mm5,c4.mm6,c4.mm7)
   #rm(c4.mm1, c4.mm2, c4.mm3, c4.mm4, c4.mm5, c4.mm6, c4.mm7)
@@ -88,7 +88,6 @@ read_grace <- function() {
   
   mean.pgrace <- apply(perc.grace,c(1),mean,na.rm=T)
   zgrace <- (mean.pgrace-mean(mean.pgrace))/sd(mean.pgrace) 
-
   return(list(perc.grace,zgrace))
 }
 
@@ -97,26 +96,27 @@ read_grace <- function() {
 date_axes_grace <- function() {
   lf<-list.files("soildata/grace_data") #TODO these are still the old files!? (different length of time axis)
   lf<-grep("GRACEDADM",lf,value = T)
-  dates<-substr(lf,26,33)
-  
+  dates<-substr(lf,25,32)
   
   dv.grace<-as.Date(dates,"%Y%m%d")
   year.grace<-as.integer(substr(dates,1,4))
   month.grace<-as.integer(substr(dates,5,6))
   day.grace<-as.integer(substr(dates,7,8))
   
+  idx_2020 <- which(year.grace==2021)[1]-1
+  
   #datvek<-seq(from=as.Date("2003/01/01"),to=as.Date("2020/12/31"),by="day")
   #Jahre: 2003-2024 (2003-02-03 bis 2024-03-25)
   datvek<-seq(from=as.Date("2003/02/03"),to=as.Date("2024/03/25"),by="day")
+  datvek_all<-seq(from=as.Date("2003/01/01"),to=as.Date("2020/12/31"),by="day")
   mvec <-  as.integer(sapply(strsplit(as.character(datvek),"-"),function(x){return(x[[2]])}))
-  yvec <-  as.integer(sapply(strsplit(as.character(datvek),"-"),function(x){return(x[[1]])}))
-  
-  return(list(yvec, year.grace, datvek, dv.grace))
+  yvec <-  as.integer(sapply(strsplit(as.character(datvek_all),"-"),function(x){return(x[[1]])}))
+  return(list(yvec, year.grace, datvek, dv.grace, idx_2020, datvek_all))
 }
 
 
-plot_yearly_zmin <- function(zgrace, z4c, zsomo, yvec, year.grace) {
-  zgra.min<-tapply(zgrace,year.grace,min,na.rm=T)
+plot_yearly_zmin <- function(zgrace, z4c, zsomo, yvec, year.grace, idx_2020) {
+  zgra.min<-tapply(zgrace[1:idx_2020],year.grace[1:idx_2020],min,na.rm=T)
   z4c.min<-tapply(z4c,yvec,min,na.rm=T)
   zsomo.min<-tapply(zsomo,yvec,min,na.rm=T)
   
@@ -134,11 +134,11 @@ plot_yearly_zmin <- function(zgrace, z4c, zsomo, yvec, year.grace) {
   return(list(cor_somo_grace, cor_4c_grace, cor_4c_somo))
 }
 
-plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek, dv.grace) {
+plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek_all, dv.grace) {
 
-  zgrace2 <- rep(NA,length(datvek))
-  zgrace2[datvek %in% dv.grace] <- zgrace
-  vglday <- data.frame(time=as.Date(datvek), GRACE=zgrace2,SoMo.ml=zsomo, "4C"=z4c)
+  zgrace2 <- rep(NA,length(datvek_all))
+  zgrace2[datvek_all %in% dv.grace] <- zgrace
+  vglday <- data.frame(time=as.Date(datvek_all), GRACE=zgrace2,SoMo.ml=zsomo, "4C"=z4c)
   
   saveRDS(vglday, "plot_input/zmin_daily.rds")
 }
@@ -146,11 +146,11 @@ plot_daily_zmin <- function(zgrace, zsomo, z4c, datvek, dv.grace) {
 
 ####################################################################
 
-make_map_grace <- function(dv.grace, perc.grace) {
+make_map_grace <- function(dv.grace, perc.grace, idx_2020) {
   
   summer18 <- seq(from=as.Date("2018/06/01"),to=as.Date("2018/08/31"),by="day")
   
-  gracemap <- apply(perc.grace[dv.grace %in% summer18,,],c(2,3),mean,na.rm=T)
+  gracemap <- apply(perc.grace[dv.grace[1:idx_2020] %in% summer18,,],c(2,3),mean,na.rm=T)
  
   lonlat_grace<-readRDS("soildata/lonlat_europe.rds")
   lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
@@ -238,7 +238,7 @@ make_map_4c <- function(climsoil) {
 ### Correlation plots
 ###########################
 
-make_empty_4c_somo <- function(datvek) {
+make_empty_4c_somo <- function(datvek_all) {
   inputDir<-"soildata/layer2/"     # input path
   lf<-list.files(inputDir)
   ncdf_file_1<-nc_open(paste0(inputDir,lf[1]))
@@ -255,13 +255,13 @@ make_empty_4c_somo <- function(datvek) {
   nc_close(ncdf_file_1)
   rm(ncdf_file_1)
   
-  ts_somo_4c_empty <- array(NA,dim = c(time=length(datvek),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek,lonGsomo,latGsomo))
+  ts_somo_4c_empty <- array(NA,dim = c(time=length(datvek_all),lon=length(lonGsomo),lat=length(latGsomo)),dimnames = list(datvek_all,lonGsomo,latGsomo))
   
   return(ts_somo_4c_empty)
 }
 
 
-make_empty_4c_grace <- function(dv.grace) {
+make_empty_4c_grace <- function(dv.grace, idx_2020) {
   lonlat_grace<-readRDS("soildata/lonlat_europe.rds")
   
   lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
@@ -270,7 +270,7 @@ make_empty_4c_grace <- function(dv.grace) {
   longraceAR <- lonlat_grace$lon[lonGRACE]
   latgraceAR <- lonlat_grace$lat[latGRACE]  #has to be reverse
   
-  ts_grace_4c_empty <- array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
+  ts_grace_4c_empty <- array(NA,dim = c(time=length(dv.grace[1:idx_2020]),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace[1:idx_2020],longraceAR,latgraceAR))
   
   return(ts_grace_4c_empty)
 }
@@ -349,14 +349,14 @@ make_ts4c <- function(c4all, ts_somo_4c_empty, dis.4c) {
   return(ts4c)
 }
 
-make_tsgrace <- function(ts_grace_4c_empty, perc.grace) {
+make_tsgrace <- function(ts_grace_4c_empty, perc.grace, idx_2020) {
   tsgrace <- ts_grace_4c_empty
   for (i in seq(along=ts_grace_4c_empty[1,,1])){
     for (j in seq(along=ts_grace_4c_empty[1,1,])){
       if (all(is.na(perc.grace[,i,j]))) next
-      indNA <- which(is.na(perc.grace[,i,j]))
-      if (length(indNA)>0)tsx <- perc.grace[,i,j][-indNA]
-      else tsx <- perc.grace[,i,j]
+      indNA <- which(is.na(perc.grace[1:idx_2020,i,j]))
+      if (length(indNA)>0)tsx <- perc.grace[1:idx_2020,i,j][-indNA]
+      else tsx <- perc.grace[1:idx_2020,i,j]
       ztsx <- (tsx-mean(tsx))/sd(tsx)
       tsgrace[,i,j] <- ztsx
     }
@@ -450,9 +450,9 @@ make_regsomo4c <- function(ts4c, tssomo, ts_somo_4c_empty) {
 }
 
 
-make_ts_4c_grace <- function(ts_grace_4c_empty, perc.grace, c4all, dis.4c.grace, datvek, dv.grace) {
+make_ts_4c_grace <- function(ts_grace_4c_empty, perc.grace, c4all, dis.4c.grace, datvek_all, dv.grace, idx_2020) {
   
-  indtime <- which(datvek %in% dv.grace)
+  indtime <- which(datvek_all %in% dv.grace[1:2020])
   ts4c.grace <- ts_grace_4c_empty
   indexgrace <- 0
   for (j in seq(along=ts_grace_4c_empty[1,1,])){
@@ -499,7 +499,7 @@ make_reggrace4c <- function(tsgrace, ts4c.grace) {
   
 }
 
-make_empty_somo_grace <- function(dv.grace) {
+make_empty_somo_grace <- function(dv.grace, idx_2020) {
   # TODO is this one different than emtpy 4c grace?
   lonlat_grace<-readRDS("soildata/lonlat_europe.rds") #TODO dont read this one everywhere
   
@@ -509,13 +509,13 @@ make_empty_somo_grace <- function(dv.grace) {
   longraceAR <- lonlat_grace$lon[lonGRACE]
   latgraceAR <- lonlat_grace$lat[latGRACE]  #has to be reverse
   
-  ts_somo_grace_empty <- array(NA,dim = c(time=length(dv.grace),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace,longraceAR,latgraceAR))
+  ts_somo_grace_empty <- array(NA,dim = c(time=length(dv.grace[1:idx_2020]),lon=length(longraceAR),lat=length(latgraceAR)),dimnames = list(dv.grace[1:idx_2020],longraceAR,latgraceAR))
   
   return(ts_somo_grace_empty)
 }
 
 
-make_ts_somo_grace <- function(datvek, dv.grace, ts_somo_grace_empty, tssomo, dis.somo) {
+make_ts_somo_grace <- function(datvek_all, dv.grace, ts_somo_grace_empty, tssomo, dis.somo, idx_2020) {
   gerpoly <- vect("../shape_germany/de.shp")
   gerpolyWGS <- project(gerpoly,"+proj=lonlat +datum=WGS84")
   
@@ -526,7 +526,7 @@ make_ts_somo_grace <- function(datvek, dv.grace, ts_somo_grace_empty, tssomo, di
   values(copysomo)[!is.na(values(mask))] <- values(x.somo)[!is.na(values(mask))]
   somolonlat <- raster::xyFromCell(copysomo,seq(1,ncell(copysomo)))
   
-  indtime <- which(datvek %in% dv.grace)
+  indtime <- which(datvek_all %in% dv.grace[1:idx_2020])
   lonlat.unique <- list(xuni=unique(somolonlat[,1])[order(unique(somolonlat[,1]),decreasing = F)],yuni=unique(somolonlat[,2])[order(unique(somolonlat[,2]),decreasing = T)])
   tssomo.grace <- ts_somo_grace_empty
   

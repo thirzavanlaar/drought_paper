@@ -10,6 +10,7 @@ library(terra)
 mycols <- c(lightblue = "#64B5F6", blue = '#2196F3', darkblue='#1976D2', orange = "#ff7f0e", green = "#57C254")
 
 zmin_yearly <- as.data.frame(readRDS("plot_input/zmin_yearly.rds"))
+zmin_yearly <- zmin_yearly[1:18,]
 
 cor_4c_grace <- cor(zmin_yearly$zgra.min, zmin_yearly$z4c.min)
 cor_somo_grace <- cor(zmin_yearly$zsomo.min, zmin_yearly$zgra.min)
@@ -68,17 +69,17 @@ plot_grid(pa, pb,
 dev.off()
 
 ####
-library(egg)      
-ggarrange(pa, pb,ncol = 2)
-
-
-
-png("_targets/user/figures/figure_soilmoisture_timeseries.png",width=15,height=10,units="cm",res=300)
-pa
-dev.off()
-
-
-plot_grid(pa,pb)
+# library(egg)      
+# ggarrange(pa, pb,ncol = 2)
+# 
+# 
+# 
+# png("_targets/user/figures/figure_soilmoisture_timeseries.png",width=15,height=10,units="cm",res=300)
+# pa
+# dev.off()
+# 
+# 
+# plot_grid(pa,pb)
 
 ###############
 #### Maps #####
