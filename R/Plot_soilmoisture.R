@@ -4,6 +4,13 @@ library(cowplot)
 library(raster)
 library(tidyterra)
 library(terra)
+library(dplyr)
+library(reshape2)
+
+col2alpha <- function(col, alpha) {
+  col_rgb <- col2rgb(col)/255
+  rgb(col_rgb[1], col_rgb[2], col_rgb[3], alpha = alpha)
+}
 
 
 # Soil moisture figures
@@ -18,12 +25,31 @@ cor_4c_somo <- cor(zmin_yearly$zsomo.min, zmin_yearly$z4c.min)
 
 datetime_year <- seq(as.Date("2003-01-01"), as.Date("2020-01-01"), by="year")
 
+data_yearly <- zmin_yearly
+data_yearly$time <- datetime_year
+data_yearly_plot <- melt(data_yearly, id="time")
+
+pa_new <- ggplot() +
+  geom_line(data=data_yearly_plot, aes(x=time, y=value, group=variable, color=variable)) +
+  scale_color_manual(name = "legend",
+                     values=c(col2alpha(mycols["orange"],1),col2alpha(mycols["green"],1), col2alpha(mycols["darkblue"],1)),
+                     labels=c("GRACE","SOMOml", "4C")) +
+  geom_vline(xintercept = as.Date("2018-01-01"), linetype="dashed", color = "grey50", linewidth=0.2) +
+  annotate("text", x=as.Date("2017-01-01"), y=0.1, label="2018") +
+  # labels and legend
+  labs(x = "", y= "Minimum z-value") +
+  guides(colour = guide_legend(position="inside")) +
+  theme_classic() +
+  theme(legend.position.inside = c(0.15, 0.9),legend.title=element_blank())
+pa_new
+
+
+
 plot.new()
 par(mar=c(2,4,0,0))
 plot(datetime_year,datetime_year,type="n",ylim=c(-3.5,-0.5),xlab="",ylab='Minimum z values',axes=F,xaxt='n')
 axis(1,xaxt="n")
 axis(2)
-
 
 lines(datetime_year,zmin_yearly$z4c.min,col=mycols["darkblue"])
 lines(datetime_year,zmin_yearly$zsomo.min,col=mycols["green"],lwd=1.0)
@@ -41,8 +67,33 @@ zmin_daily <- as.data.frame(readRDS("plot_input/zmin_daily.rds"))
 
 datetime=seq(min(zmin_daily$time), max(zmin_daily$time), by="day")
 
-grace_short <- zmin_daily$GRACE[!is.na(zmin_daily$GRACE)]
-grace_time <- zmin_daily$time[!is.na(zmin_daily$GRACE)]
+#grace_short <- zmin_daily$GRACE[!is.na(zmin_daily$GRACE)]
+#grace_time <- zmin_daily$time[!is.na(zmin_daily$GRACE)]
+
+idx_grace <- which(!is.na(zmin_daily$GRACE))
+grace_short <- zmin_daily$GRACE[idx_grace]
+grace_time <- zmin_daily$time[idx_grace]
+
+
+data_daily_plot <- melt(select(zmin_daily, c(time, SoMo.ml, X4C)), id="time")
+
+
+pb_new <- ggplot() +
+  geom_line(data=data.frame(grace_short), aes(x=grace_time, y=grace_short, color=mycols["orange"])) +
+  geom_line(data=data_daily_plot, aes(x=time, y=value, group=variable, color=variable)) +
+  scale_color_manual(name = "legend",
+                     values=c(col2alpha(mycols["green"],1), col2alpha(mycols["darkblue"],1),col2alpha(mycols["orange"],1)),
+                     labels=c("SOMOml", "4C","GRACE")) +
+  geom_vline(xintercept = as.Date("2018-08-30"), linetype="dashed", color = "grey50", linewidth=0.2) +
+  annotate("text", x=as.Date("2017-09-01"), y=2.8, label="2018") +
+  # labels and legend
+  labs(x = "", y= "") +
+  #guides(colour = guide_legend(position="none")) +
+  theme_classic() +
+  theme(legend.position="none",legend.title=element_blank())
+pb_new
+
+
 
 par(mar=c(2,2,0,0))
 plot(datetime,datetime,type="n",ylim=c(-4.,4.5),xlab="",ylab='Minimum z values',axes=F,xaxt='n')
@@ -80,6 +131,14 @@ dev.off()
 # 
 # 
 # plot_grid(pa,pb)
+
+
+png("_targets/user/figures/figure_soilmoisture_timeseries_both2.png",width=25,height=10,units="cm",res=300)
+plot_grid(pa_new, pb_new,
+          labels = 'auto', hjust = -1, vjust = 1,
+          align = "h", rel_widths = c(1.0,1.0))
+dev.off()
+
 
 ###############
 #### Maps #####
