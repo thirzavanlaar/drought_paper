@@ -1,15 +1,18 @@
 
 create_map_dwd <- function() {
   
-  filelist <- list.files("../data/dwd6123_bwi3", full.names =TRUE)
+  filelist <- list.files("data/dwd6123_bwi3_corrected", full.names =TRUE)
   filelist <- str_sort(filelist, numeric = TRUE)
   
   files.list <- list()
+  print(filelist)
   for (i in 1:length(filelist)) {
     raw <- readRDS(filelist[i])
     raw <- as.data.frame(raw)
     colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
-    raw <- raw[55:59,] #average over 2018-2022 (?)
+    indeces_period <- which(1961:2021 %in% c(2018, 2019, 2020, 2021, 2022))
+    indeces_only2018 <- which(1961:2021 %in% c(2018))
+    raw <- raw[indeces_only2018,] #average over 2018-2022 (?) (was 55:59)
     means <- matrix(NA, nrow = ncol(raw), ncol = 2)
     means[,1] <- colnames(raw)
     means[,2]  <- colMeans(raw, na.rm = TRUE)
@@ -40,7 +43,8 @@ create_map_obsclim <- function() {
     
     for (i in 1:length(obsclim_list)) {
       raw <- as.data.frame(readRDS(obsclim_list[i]))
-      subset_raw <- raw[118:122,] # to get average over 2015-2019
+      indeces_only2018 <- which(1901:2023 %in% c(2018))
+      subset_raw <- raw[indeces_only2018,] # to get average over 2015-2019 (was 118:122)
       subset_raw_num <- subset_raw[sapply(subset_raw, is.numeric)]
       raw <- as.data.frame(colMeans(subset_raw_num, na.rm=TRUE))
       raw <- t(raw)
@@ -75,7 +79,8 @@ create_map_counterclim <- function() {
     files.list <- list()
     for (i in 1:length(counterclim_list)) {
       raw <- as.data.frame(readRDS(counterclim_list[i]))
-      subset_raw <- raw[118:122,] # to get average over 2018-2022
+      indeces_only2018 <- which(1901:2023 %in% c(2018))
+      subset_raw <- raw[indeces_only2018,] # to get average over 2018-2022 (was 118:122)
       raw <- as.data.frame(colMeans(subset_raw[sapply(subset_raw, is.numeric)]))
       raw <- t(raw)
       colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)

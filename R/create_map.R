@@ -11,7 +11,8 @@ calculate_b3_ecke_raum <- function() {
 }
 
 get_shp_growth_area <- function() {
-  shp_growth_area <- raster::shapefile("data/wgwb_wuchsbezirke_2011.shp")
+  #shp_growth_area <- raster::shapefile("data/wgwb_wuchsbezirke_2011.shp")
+  shp_growth_area <- raster::shapefile("data/wuchsgebiete_shp/wuchsgebiete_2011.shp")
   return(shp_growth_area)
 }
 
