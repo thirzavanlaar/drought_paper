@@ -259,8 +259,8 @@ p_4c <- ggplot() +
 
 png("_targets/user/figures/figure_soilmoisture_maps.png",width=30,height=10,units="cm",res=300)
 plot_grid(p_grace, p_somo, p_4c,
-          labels = 'AUTO', nrow = 1,
-          hjust = 0, vjust = 1, rel_widths = c(1,1, 1)) 
+          labels = 'auto', nrow = 1,
+          hjust = -1, vjust = 1, rel_widths = c(1,1, 1)) 
 dev.off()
 
 #########################
@@ -369,6 +369,6 @@ p_somograce
 
 png("_targets/user/figures/figure_soilmoisture_correlation.png",width=30,height=10,units="cm",res=300)
 plot_grid(p_somograce, p_4csomo, p_4cgrace,
-          labels = 'AUTO', nrow = 1,
-          hjust = 0, vjust = 1, rel_widths = c(1,1, 1)) 
+          labels = 'auto', nrow = 1,
+          hjust = -1, vjust = 1, rel_widths = c(1,1, 1)) 
 dev.off()
