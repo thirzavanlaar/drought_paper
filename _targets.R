@@ -108,115 +108,140 @@ tar_plan(
              )),
   # Calculate return periods for historical and future scenarios.
   ssp_data = read_ssp_data(),
+  ssp_data_conversion = read_ssp_data(conversion=TRUE),
   hist_data = read_hist(),
-  wscenday = make_new_wscenday(hist_data, ssp_data), 
+  wscenday = make_new_wscenday_conversion(ssp_data), 
+  wscenday_conversion = make_new_wscenday_conversion(ssp_data_conversion), 
   #tar_file_read(wscenday, "data/wscenday_fig3_new.rds", readRDS(!!.x)),
   
   Ihist = which(seq(1901, 2022) %in% seq(2014, by = -1, length.out = 114)),
   Issp = which(seq(2015, 2099) %in% seq(2099, by = -1, length.out = 85)),
   sim_names = c('one', 'two', 'three', 'four', 'five'),
-  return_periods_hist = calculate_return_periods(
-    t(wscenday[1:5, Ihist]) %>%
+  # return_periods_hist = calculate_return_periods(
+  #   t(wscenday[1:5, Ihist]) %>%
+  #     data.frame() %>%
+  #     setNames(sim_names)
+  # ),
+  return_periods_ssp26 = calculate_return_periods(
+    t(wscenday[1:5, Issp]) %>%
       data.frame() %>%
       setNames(sim_names)
   ),
-  return_periods_ssp26 = calculate_return_periods(
+  # return_periods_ssp45 = calculate_return_periods(
+  #   t(wscenday[11:15, Issp]) %>%
+  #     data.frame() %>%
+  #     setNames(sim_names)
+  # ),
+  # return_periods_ssp70 = calculate_return_periods(
+  #   t(wscenday[16:20, Issp]) %>%
+  #     data.frame() %>%
+  #     setNames(sim_names)
+  # ),
+  return_periods_ssp85 = calculate_return_periods(
     t(wscenday[6:10, Issp]) %>%
       data.frame() %>%
       setNames(sim_names)
   ),
-  return_periods_ssp45 = calculate_return_periods(
-    t(wscenday[11:15, Issp]) %>%
+  ### for conversion scenarios
+  return_periods_ssp26_conversion = calculate_return_periods(
+    t(wscenday_conversion[1:5, Issp]) %>%
       data.frame() %>%
       setNames(sim_names)
   ),
-  return_periods_ssp70 = calculate_return_periods(
-    t(wscenday[16:20, Issp]) %>%
+  return_periods_ssp85_conversion = calculate_return_periods(
+    t(wscenday_conversion[6:10, Issp]) %>%
       data.frame() %>%
       setNames(sim_names)
   ),
-  return_periods_ssp85 = calculate_return_periods(
-    t(wscenday[21:25, Issp]) %>%
-      data.frame() %>%
-      setNames(sim_names)
-  ),
-  tar_target(scenario_return_periods,
-             plot_scenario_return_periods(
+  # tar_target(scenario_return_periods,
+  #            plot_scenario_return_periods(
+  #              datasets=list(
+  #                "obs"=obs_return_periods,
+  #                "historical"=return_periods_hist,
+  #                "ssp26"=return_periods_ssp26,
+  #                "ssp45"=return_periods_ssp45,
+  #                "ssp70"=return_periods_ssp70,
+  #                "ssp85"=return_periods_ssp85
+  #              ),
+  #              dwd_return_periods,
+  #              max_events=max_events,
+  #              filename='_targets/user/figures/scenario_return_periods.png')
+  #   ),
+  tar_target(scenario_return_periods_conversion,
+             plot_scenario_return_periods_conversion(
                datasets=list(
-                 "obs"=obs_return_periods,
-                 "historical"=return_periods_hist,
                  "ssp26"=return_periods_ssp26,
-                 "ssp45"=return_periods_ssp45,
-                 "ssp70"=return_periods_ssp70,
-                 "ssp85"=return_periods_ssp85
+                 "ssp85"=return_periods_ssp85,
+                 "ssp26_conversion"=return_periods_ssp26_conversion,
+                 "ssp85_conversion"=return_periods_ssp85_conversion
                ),
-               dwd_return_periods,
-               max_events=max_events,
-               filename='_targets/user/figures/scenario_return_periods.png')
+               filename='_targets/user/figures/scenario_return_periods_conversion.png')
     ),
 
-  ################
-  ### Figure 1 ###
-  ################
-  # Add min and max to timeseries and compute attribution
-  obs_min_max = add_min_max(obs_weighted_mean),
-  cf_min_max = add_min_max(cf_weighted_mean),
-  attribution_weighted_mean = calculate_wmean_attribution(obs_min_max, cf_min_max),
-  save_data_fig1 = write_to_rds(obs_min_max, cf_min_max, dwd_weighted_mean, attribution_weighted_mean),
-  # Create dataframes for maps
-  input_map_dwd = create_map_dwd(),
-  input_map_obsclim = create_map_obsclim(),
-  input_map_counterclim = create_map_counterclim(),
-  input_map_attribution = create_map_attribution(input_map_obsclim, input_map_counterclim),
-  # Create maps out of dataframes
-  b3_ecke_raum = calculate_b3_ecke_raum(),
-  shp_growth_area = get_shp_growth_area(),
-  tar_target(map_dwd,
-             create_map_object(
-               input_data=input_map_dwd,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="traeck",
-               var_out="mean_Dpaw40", 
-               store_data=TRUE, 
-               filename="plot_input/map_dwd.rds")),
-  tar_target(map_attribution,
-             create_map_object(
-               input_data=input_map_attribution,
-               b3_ecke_raum=b3_ecke_raum,
-               shp_growth_area=shp_growth_area,
-               var_to_merge="names",
-               var_out="diff",
-               store_data=TRUE, 
-               filename="plot_input/map_attribution.rds")), #TODO remove filename as input?
-  # now run Plot_fig1.R separately
 
-  # Generate input for table 1
-  ssp_data_short = make_ssp_short(ssp_data),
-  hist_short = make_hist_short(hist_data),
-  table1_avgs = create_avg_table1(hist_short, ssp_data_short),
-  table1_stds = create_std_table1(hist_short, ssp_data_short),
-  table1_maxs = create_max_table1(hist_short, ssp_data_short),
-  threshold_2018 = get_nr_days(2018, dwd_weighted_mean),
-  table1_gt18 = create_gt18_table1(hist_short, ssp_data_short, threshold_2018),
-  all_dwd_values = create_dwd_values(dwd_weighted_mean, threshold_2018),
-  table1_easyreading = print_table1(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values),
-  # Generate input for table 2
-  rp_dwd_max = get_return_period_extreme_dwd(dwd_return_periods, max_events), 
-  table2_rp = create_table2_rp(datasets=list(
-    "historical"=return_periods_hist,
-    "ssp26"=return_periods_ssp26,
-    "ssp45"=return_periods_ssp45,
-    "ssp70"=return_periods_ssp70,
-    "ssp85"=return_periods_ssp85
-  ), max_events[['dwd']]),
-  table2_rl = create_table2_rl(datasets=list(
-    "historical"=return_periods_hist,
-    "ssp26"=return_periods_ssp26,
-    "ssp45"=return_periods_ssp45,
-    "ssp70"=return_periods_ssp70,
-    "ssp85"=return_periods_ssp85
-  ), rp_dwd_max),
+  
+  # ################
+  # ### Figure 1 ###
+  # ################
+  # # Add min and max to timeseries and compute attribution
+  # obs_min_max = add_min_max(obs_weighted_mean),
+  # cf_min_max = add_min_max(cf_weighted_mean),
+  # attribution_weighted_mean = calculate_wmean_attribution(obs_min_max, cf_min_max),
+  # save_data_fig1 = write_to_rds(obs_min_max, cf_min_max, dwd_weighted_mean, attribution_weighted_mean),
+  # # Create dataframes for maps
+  # input_map_dwd = create_map_dwd(),
+  # input_map_obsclim = create_map_obsclim(),
+  # input_map_counterclim = create_map_counterclim(),
+  # input_map_attribution = create_map_attribution(input_map_obsclim, input_map_counterclim),
+  # # Create maps out of dataframes
+  # b3_ecke_raum = calculate_b3_ecke_raum(),
+  # shp_growth_area = get_shp_growth_area(),
+  # tar_target(map_dwd,
+  #            create_map_object(
+  #              input_data=input_map_dwd,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="traeck",
+  #              var_out="mean_Dpaw40", 
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_dwd.rds")),
+  # tar_target(map_attribution,
+  #            create_map_object(
+  #              input_data=input_map_attribution,
+  #              b3_ecke_raum=b3_ecke_raum,
+  #              shp_growth_area=shp_growth_area,
+  #              var_to_merge="names",
+  #              var_out="diff",
+  #              store_data=TRUE, 
+  #              filename="plot_input/map_attribution.rds")), #TODO remove filename as input?
+  # # now run Plot_fig1.R separately
+  # 
+  # # Generate input for table 1
+  # ssp_data_short = make_ssp_short(ssp_data),
+  # hist_short = make_hist_short(hist_data),
+  # table1_avgs = create_avg_table1(hist_short, ssp_data_short),
+  # table1_stds = create_std_table1(hist_short, ssp_data_short),
+  # table1_maxs = create_max_table1(hist_short, ssp_data_short),
+  # threshold_2018 = get_nr_days(2018, dwd_weighted_mean),
+  # table1_gt18 = create_gt18_table1(hist_short, ssp_data_short, threshold_2018),
+  # all_dwd_values = create_dwd_values(dwd_weighted_mean, threshold_2018),
+  # table1_easyreading = print_table1(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values),
+  # # Generate input for table 2
+  # rp_dwd_max = get_return_period_extreme_dwd(dwd_return_periods, max_events), 
+  # table2_rp = create_table2_rp(datasets=list(
+  #   "historical"=return_periods_hist,
+  #   "ssp26"=return_periods_ssp26,
+  #   "ssp45"=return_periods_ssp45,
+  #   "ssp70"=return_periods_ssp70,
+  #   "ssp85"=return_periods_ssp85
+  # ), max_events[['dwd']]),
+  # table2_rl = create_table2_rl(datasets=list(
+  #   "historical"=return_periods_hist,
+  #   "ssp26"=return_periods_ssp26,
+  #   "ssp45"=return_periods_ssp45,
+  #   "ssp70"=return_periods_ssp70,
+  #   "ssp85"=return_periods_ssp85
+  # ), rp_dwd_max),
 )
 
 

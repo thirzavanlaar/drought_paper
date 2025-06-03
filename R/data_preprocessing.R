@@ -257,47 +257,72 @@ write_to_rds <- function(obs, cf, dwd, attribution) {
   saveRDS(attribution, "plot_input/attribution_weighted_mean.rds")
 }
 
-read_ssp_data <- function() {
+read_ssp_data <- function(conversion=FALSE) {
   models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
   
   # SSP126
   ssp126_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
-    path <- paste0("data/ssp126_",model,"/")
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp126_",model,"/")
+    } else {
+      path <- paste0("data/ssp126_",model,"/")
+    }
     data <- get_data(path, "outlist_day40_")
     ssp126_data[[model]] <- data
   }
   
-  # SSP245
-  ssp245_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
-  for (model in models) {
-    path <- paste0("data/ssp245_",model,"/")
-    data <- get_data(path, "outlist_day40_")
-    ssp245_data[[model]] <- data
-  }
-  
-  # SSP370
-  ssp370_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
-  for (model in models) {
-    path <- paste0("data/ssp370_",model,"/")
-    data <- get_data(path, "outlist_day40_")
-    ssp370_data[[model]] <- data
-  }
+  # # SSP245
+  # ssp245_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  # for (model in models) {
+  #   if (conversion) {
+  #     path <- paste0("data/conversion_scenarios/ssp245_",model,"/")
+  #   } else {
+  #     path <- paste0("data/ssp245_",model,"/")
+  #   }
+  #   data <- get_data(path, "outlist_day40_")
+  #   ssp245_data[[model]] <- data
+  # }
+  # 
+  # # SSP370
+  # ssp370_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  # for (model in models) {
+  #   if (conversion) {
+  #     path <- paste0("data/conversion_scenarios/ssp370_",model,"/")
+  #   } else {
+  #     path <- paste0("data/ssp370_",model,"/")
+  #   }
+  #   data <- get_data(path, "outlist_day40_")
+  #   ssp370_data[[model]] <- data
+  # }
   
   # SSP585
   ssp585_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
-    path <- paste0("data/ssp585_",model,"/")
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp585_",model,"/")
+    } else {
+      path <- paste0("data/ssp585_",model,"/")
+    }
     data <- get_data(path, "outlist_day40_")
     ssp585_data[[model]] <- data
   }
   
+  # ssp_data <- list("ssp126"=ssp126_data, 
+  #                  "ssp245"=ssp245_data,
+  #                  "ssp370"=ssp370_data,
+  #                  "ssp585"=ssp585_data)
+  
   ssp_data <- list("ssp126"=ssp126_data, 
-                   "ssp245"=ssp245_data,
-                   "ssp370"=ssp370_data,
                    "ssp585"=ssp585_data)
   return(ssp_data)
 }
+
+
+
+
+
+
 
 
 read_hist <- function() {
@@ -331,5 +356,17 @@ make_new_wscenday <- function(hist_data, ssp_data) {
   return(t(all_data))
 }
 
-
+make_new_wscenday_conversion <- function(ssp_data) {
+  
+  # all_data <- c()
+  # 
+  # for (i in seq(1, length(ssp_data))) {
+  #   all_data <- cbind(all_data,ssp_data[[i]])
+  # }
+  
+  all_data <- cbind(ssp_data[[1]], ssp_data[[2]])
+  
+  
+  return(t(all_data))
+}
 

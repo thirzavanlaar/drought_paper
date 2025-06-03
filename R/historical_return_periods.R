@@ -239,3 +239,75 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   print(rp_585_maxlevel)
   
 }
+
+plot_scenario_return_periods_conversion <- function(datasets, filename) {
+  # datasets : list with the five different sets of simulations
+  # (historical, SSP26, SSP45, SSP70, SSP85).
+  return_levels <- seq(1, 365)
+  sim_names <- c('one', 'two', 'three', 'four', 'five')
+  allssp26 <- datasets[['ssp26']][sim_names]
+  allssp85 <- datasets[['ssp85']][sim_names]
+  allssp26_conversion <- datasets[['ssp26_conversion']][sim_names]
+  allssp85_conversion <- datasets[['ssp85_conversion']][sim_names]
+  
+  med26 <- apply(do.call(cbind, allssp26), 1, median, na.rm=T)
+  med85 <- apply(do.call(cbind, allssp85), 1, median, na.rm=T)
+  med26_conversion <- apply(do.call(cbind, allssp26_conversion), 1, median, na.rm=T)
+  med85_conversion <- apply(do.call(cbind, allssp85_conversion), 1, median, na.rm=T)
+  
+  blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
+  greens_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
+  other_cols <- c("#fb607f","#f2c649","#ff7f0e","#ff3300")
+  
+  png(filename=filename, width = 14, height = 10, res = 300, pointsize = 12, units = "cm")
+  par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
+  
+  plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 300), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
+  axis(1)
+  axis(2)
+  
+  #lines(obs[['all']], return_levels, col = "black", lwd = 2)
+  
+  lines(med26, return_levels, col = other_cols[1], lwd = 2, type="o", pch=15, cex=0.7)
+  lines(med85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
+  
+  lines(med26_conversion, return_levels, col = other_cols[1], lwd = 2, type="o", pch=15, cex=0.7)
+  lines(med85_conversion, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
+  
+  
+  #abline(h = maxlevel, lwd = 1, lty = 3)
+  #abline(v = rp_maxevent, lwd = 1, lty = 3)
+  #points(rp_maxevent, maxlevel, pch = 16)
+  
+  legend("topleft", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","2018 values DWD"),
+         bty = "n",
+         lty = c(NA, 1, 1, 1, 1, 1, NA),
+         lwd = c(2,2, 2, 2, 2, 2, 2),
+         #type = c(NA, "o", "o", "o", "o", NA),
+         #pch = c(NA, 15, 16, 17, 18, NA),
+         col = c(col2alpha(greens_plot[2], 0.5), other_cols, col2alpha(blues_plot[3], 0.5),"black"), pch = c(15, 15, 16, 17, 18, 15, 16), pt.cex = c(2, 0.7, 0.7, 0.7, 0.7, 2, 1), cex = 0.8
+  )
+  dev.off()
+  
+  #
+  # rl_370_maxevent <- which(abs(med70 - rp_maxevent) == min(abs(med70 - rp_maxevent)))
+  # rl_585_maxevent <- which(abs(med85 - rp_maxevent) == min(abs(med85 - rp_maxevent)))
+  # 
+  # rp_370_maxlevel <- med70[maxlevel]
+  # rp_585_maxlevel <- med85[maxlevel]
+  # 
+  # print('points on vertical return period line')
+  # print('370:')
+  # print(rl_370_maxevent)
+  # print('585:')
+  # print(rl_585_maxevent)
+  # 
+  # print('points on horizontal return level line')
+  # print('370:')
+  # print(rp_370_maxlevel)
+  # print('585:')
+  # print(rp_585_maxlevel)
+  
+}
+
+
