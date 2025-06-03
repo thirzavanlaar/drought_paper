@@ -28,17 +28,20 @@ draw_key_polygon3 <- function(data, params, size) {
 # read data
 
 results_conversion <- read.table("data/results_conversion_scenarios.csv",sep=",",header=T)
-results_conversion <- results_conversion[results_conversion$scenario!="fast_pine_dpaw0_4",]
-results_conversion <- results_conversion[results_conversion$scenario!="fast_pine_nfk10_4",]
-results_conversion <- results_conversion[results_conversion$scenario!="slow_pine_withoutage_4",]
+# results_conversion <- results_conversion[results_conversion$scenario!="fast_pine_dpaw0_4",]
+# results_conversion <- results_conversion[results_conversion$scenario!="fast_pine_nfk10_4",]
+# results_conversion <- results_conversion[results_conversion$scenario!="slow_pine_withoutage_4",]
 
-results_combination <- read.table("data/results_combination_conversion.csv",sep=",",header=T)
+
 
 dwd_original <- results_conversion$avg_dpaw40[results_conversion$scenario=="dwd_23_corrected"]
 slow_spruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_spruce", results_conversion$scenario, fixed=TRUE))])
 fast_spruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_spruce", results_conversion$scenario, fixed=TRUE))])
-slow_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_pine", results_conversion$scenario, fixed=TRUE))])
-fast_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_pine", results_conversion$scenario, fixed=TRUE))])
+slow_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_pine_", results_conversion$scenario, fixed=TRUE))])
+fast_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_pine_", results_conversion$scenario, fixed=TRUE))])
+fast_pinespruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_pinespruce", results_conversion$scenario, fixed=TRUE))])
+slow_pinespruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_pinespruce", results_conversion$scenario, fixed=TRUE))])
+
 
 all_results <- data.frame(
   year = c(0, 15, 20, 25, 30),
@@ -46,8 +49,8 @@ all_results <- data.frame(
   fast_spruce = fast_spruce,
   slow_pine = slow_pine,
   fast_pine = fast_pine,
-  slow_combined = c(dwd_original,results_combination$combination_slow),
-  fast_combined = c(dwd_original,results_combination$combination_fast)
+  slow_combined = slow_pinespruce,
+  fast_combined = fast_pinespruce
 )
 all_results <- melt(all_results, id="year")
 
@@ -65,27 +68,27 @@ other_cols <- c("#fb607f","#f2c649","#ff7f0e","#ff3300")
 oranges_plot <- c('#feedde','#fdd0a2','#fdae6b','#fd8d3c','#f16913','#d94801','#8c2d04')
 
 
-png("_targets/user/figures/figure5_timeseries.png",width=20,height=20,units="cm",res=300)
-time_axis <- c(0, 15, 20, 25, 30)
-
-plot(0:30,0:30,type="n",ylim=c(115,140),ylab="Dpaw40",xlab="Years after conversion",axes=F,tck = 0.5)
-axis(1)
-axis(2)
-
-lines(time_axis, slow_spruce, col=oranges_plot[2], type = "b", pch = 19)
-lines(time_axis, fast_spruce, col=oranges_plot[4], type = "b", pch = 19)
-lines(time_axis, slow_pine, col=blues_plot[2], type = "b", pch = 19)
-lines(time_axis, fast_pine, col=blues_plot[4], type = "b", pch = 19)
-lines(time_axis, c(dwd_original, results_combination$combination_fast), col=greens_plot[2], type = "b", pch = 19)
-lines(time_axis, c(dwd_original, results_combination$combination_slow), col=greens_plot[4], type = "b", pch = 19)
-
-lines(time_axis,rep(slow_spruce[1]-value_to_offset, 5),lty=2,col='grey50')
-text(5,117,"dpaw40 without climate change",pos=3,cex=0.9)
-
-legend(0,125,c("Current rate spruce","Ambitious rate spruce", "Current rate pine", "Ambitious rate pine","Combination ambitious rate", "Combination current rate"),
-       col=c(oranges_plot[2],oranges_plot[4], blues_plot[2], blues_plot[4],greens_plot[2],greens_plot[4]),lty=c(1,1,1,1,1,1),lwd = c(2,2,2,2,2,2),bty="n",pt.cex = 2,cex=0.8)
-
-dev.off()
+# png("_targets/user/figures/figure5_timeseries.png",width=20,height=20,units="cm",res=300)
+# time_axis <- c(0, 15, 20, 25, 30)
+# 
+# plot(0:30,0:30,type="n",ylim=c(115,140),ylab="Dpaw40",xlab="Years after conversion",axes=F,tck = 0.5)
+# axis(1)
+# axis(2)
+# 
+# lines(time_axis, slow_spruce, col=oranges_plot[2], type = "b", pch = 19)
+# lines(time_axis, fast_spruce, col=oranges_plot[4], type = "b", pch = 19)
+# lines(time_axis, slow_pine, col=blues_plot[2], type = "b", pch = 19)
+# lines(time_axis, fast_pine, col=blues_plot[4], type = "b", pch = 19)
+# lines(time_axis, c(dwd_original, results_combination$combination_fast), col=greens_plot[2], type = "b", pch = 19)
+# lines(time_axis, c(dwd_original, results_combination$combination_slow), col=greens_plot[4], type = "b", pch = 19)
+# 
+# lines(time_axis,rep(slow_spruce[1]-value_to_offset, 5),lty=2,col='grey50')
+# text(5,117,"dpaw40 without climate change",pos=3,cex=0.9)
+# 
+# legend(0,125,c("Current rate spruce","Ambitious rate spruce", "Current rate pine", "Ambitious rate pine","Combination ambitious rate", "Combination current rate"),
+#        col=c(oranges_plot[2],oranges_plot[4], blues_plot[2], blues_plot[4],greens_plot[2],greens_plot[4]),lty=c(1,1,1,1,1,1),lwd = c(2,2,2,2,2,2),bty="n",pt.cex = 2,cex=0.8)
+# 
+# dev.off()
 
 
 
