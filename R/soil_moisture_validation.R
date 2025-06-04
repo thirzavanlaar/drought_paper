@@ -471,10 +471,10 @@ make_regsomo4c <- function(ts4c, tssomo, ts_somo_4c_empty) {
       x<-ts4c[,i,j]
       if(all(is.na(x))) next
       if(all(is.na(y))) next
-      mod<-summary(lm(y~x))
-      r2somo.4c[i,j]<-mod$r.squared
+      #mod<-summary(lm(y~x))
+      #r2somo.4c[i,j]<-mod$r.squared
+      r2somo.4c[i,j] <- cor(x, y)
     }
-    print(i)
   }
   
   saveRDS(r2somo.4c, "plot_input/correlation_4c_somo.rds")
@@ -521,8 +521,9 @@ make_reggrace4c <- function(tsgrace, ts4c.grace) {
       x <- ts4c.grace[,i,j]
       if(all(is.na(x))) next
       if(all(is.na(y))) next
-      mod <- summary(lm(y~x))
-      r2grace.4c[i,j] <- mod$r.squared
+      #mod <- summary(lm(y~x))
+      #r2grace.4c[i,j] <- mod$r.squared
+      r2grace.4c[i,j] <- cor(x, y)
     }
   }
   
@@ -598,8 +599,9 @@ make_reggracesomo <- function(tsgrace, tssomo.grace) {
       x <- tssomo.grace[,i,j]
       if(all(is.na(x))) next
       if(all(is.na(y))) next
-      mod <- summary(lm(y~x))
-      r2grace.somo[i,j] <- mod$r.squared
+      #mod <- summary(lm(y~x))
+      #r2grace.somo[i,j] <- mod$r.squared
+      r2grace.somo[i,j] <- cor(x, y)
     }
   }
   

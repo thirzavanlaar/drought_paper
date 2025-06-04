@@ -29,6 +29,12 @@ data_yearly <- zmin_yearly
 data_yearly$time <- datetime_year
 data_yearly_plot <- melt(data_yearly, id="time")
 
+label4csomo_yearly <- format(paste0("4C-SoMo.ml: ",format(cor_4c_somo_yearly, digits=2)), width=19, justify="l")
+label4cgrace_yearly <- format(paste0("4C-GRACE: ", format(cor_4c_grace_yearly, digits=2)), width=19, justify="l")
+labelsomograce_yearly <- format(paste0("SoMo.ml-GRACE: ", format(cor_somo_grace_yearly, digits=2)), width=19, justify="l")
+
+
+
 pa_new <- ggplot() +
   geom_line(data=data_yearly_plot, aes(x=time, y=value, group=variable, color=variable)) +
   scale_color_manual(name = "legend",
@@ -36,10 +42,10 @@ pa_new <- ggplot() +
                      labels=c("GRACE","SoMo.ml", "4C")) +
   geom_vline(xintercept = as.Date("2018-01-01"), linetype="dashed", color = "grey50", linewidth=0.2) +
   annotate("text", x=as.Date("2017-01-01"), y=0.1, label="2018") +
-  annotate("text", x=as.Date("2010-01-01"), y=-2.6, label="Correlation coefficient") +
-  annotate("text", x=as.Date("2010-01-01"), y=-2.8, label=paste0("4C-SoMo.ml: ",cor_4c_somo_yearly)) +
-  annotate("text", x=as.Date("2010-01-01"), y=-3.0, label=paste0("4C-GRACE: ", cor_4c_grace_yearly)) +
-  annotate("text", x=as.Date("2010-01-01"), y=-3.2, label=paste0("SoMo.ml-GRACE: ",cor_somo_grace_yearly)) +
+  annotate("text", x=as.Date("2012-01-01"), y=-2.6, label=substitute(paste(bold("Correlation coefficient")))) +
+  annotate("text", x=as.Date("2012-01-01"), y=-2.8, label=label4csomo_yearly) +
+  annotate("text", x=as.Date("2012-01-01"), y=-3.0, label=label4cgrace_yearly) +
+  annotate("text", x=as.Date("2012-01-01"), y=-3.2, label=labelsomograce_yearly) +
   # labels and legend
   labs(x = "", y= "Minimum z-value") +
   guides(colour = guide_legend(position="inside")) +
@@ -86,6 +92,9 @@ cor_4c_grace_daily <- cor(zmin_daily_short$GRACE, zmin_daily_short$X4C)
 cor_somo_grace_daily <- cor(zmin_daily_short$SoMo.ml, zmin_daily_short$GRACE)
 cor_4c_somo_daily <- cor(zmin_daily$SoMo.ml, zmin_daily$X4C)
 
+label4csomo_daily <- format(paste0("4C-SoMo.ml: ",format(cor_4c_somo_daily, digits=2)), width=19, justify="l")
+label4cgrace_daily <- format(paste0("4C-GRACE: ", format(cor_4c_grace_daily, digits=2)), width=19, justify="l")
+labelsomograce_daily <- format(paste0("SoMo.ml-GRACE: ", format(cor_somo_grace_daily, digits=2)), width=19, justify="l")
 
 
 pb_new <- ggplot() +
@@ -96,10 +105,10 @@ pb_new <- ggplot() +
                      labels=c("SoMo.ml", "4C","GRACE")) +
   geom_vline(xintercept = as.Date("2018-08-30"), linetype="dashed", color = "grey50", linewidth=0.2) +
   annotate("text", x=as.Date("2017-09-01"), y=2.8, label="2018") +
-  annotate("text", x=as.Date("2010-01-01"), y=-2.3, label="Correlation coefficient") +
-  annotate("text", x=as.Date("2010-01-01"), y=-2.6, label=paste0("4C-SoMo.ml: ",cor_4c_somo_daily)) +
-  annotate("text", x=as.Date("2010-01-01"), y=-2.9, label=paste0("4C-GRACE: ", cor_4c_grace_daily)) +
-  annotate("text", x=as.Date("2010-01-01"), y=-3.2, label=paste0("SoMo.ml-GRACE: ", cor_somo_grace_daily)) +
+  annotate("text", x=as.Date("2012-01-01"), y=-2.3, label=substitute(paste(bold("Correlation coefficient")))) +
+  annotate("text", x=as.Date("2012-01-01"), y=-2.6, label=label4csomo_daily) +
+  annotate("text", x=as.Date("2012-01-01"), y=-2.9, label=label4cgrace_daily) +
+  annotate("text", x=as.Date("2012-01-01"), y=-3.2, label=labelsomograce_daily) +
   # labels and legend
   labs(x = "", y= "") +
   #guides(colour = guide_legend(position="none")) +
@@ -294,7 +303,7 @@ values(reg4csomo) <- t(correlation_4c_somo)
 
 p_4csomo <- ggplot() +
   geom_spatraster(data = reg4csomo, aes(fill = lyr.1)) +
-  labs(fill = expression(R^2),"R^2") +
+  labs(fill = "Pearson") +
   theme_classic(base_size = 2) + 
   ggtitle("4C vs SoMo.ml") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
@@ -327,7 +336,7 @@ values(copygrace2)[!is.na(values(mask2_rds))] <- values(reg4cgrace)[!is.na(value
 
 p_4cgrace <- ggplot() +
   geom_spatraster(data = copygrace2, aes(fill = lyr.1)) +
-  labs(fill = expression(R^2),"R^2") +
+  labs(fill = "Pearson") +
   theme_classic(base_size = 2) + 
   ggtitle("4C vs GRACE") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
@@ -360,7 +369,7 @@ values(copygrace4)[!is.na(values(mask2_rds))] <- values(regsomograce)[!is.na(val
 
 p_somograce <- ggplot() +
   geom_spatraster(data = copygrace4, aes(fill = lyr.1)) +
-  labs(fill = expression(R^2),"R^2") +
+  labs(fill = "Pearson") +
   theme_classic(base_size = 2) + 
   ggtitle("SoMo.ml vs GRACE") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
