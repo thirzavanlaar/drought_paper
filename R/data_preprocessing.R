@@ -259,7 +259,6 @@ write_to_rds <- function(obs, cf, dwd, attribution) {
 
 read_ssp_data <- function(conversion=FALSE) {
   models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
-  
   # SSP126
   ssp126_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
