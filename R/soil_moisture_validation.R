@@ -1,3 +1,7 @@
+custom_weighted_mean_mm <- function(row, idxs) {
+  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  result <- weighted.mean(row, repha$repha[idxs], na.rm=T)
+}
 
 
 dis <- function(loc1,loc2) {
@@ -56,6 +60,48 @@ get_climsoil <- function() {
 
 read_4c_soilmoisture <- function(climsoil) {
   #4c
+  indexlist<-list(seq(1,7000),seq(7001,14000),seq(14001,21000),seq(21001,28000),seq(28001,35000),seq(35001,42000),seq(42001,48503))
+  
+  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020_corrected.rds")
+  c4mean.mm1 <- apply(c4.mm1, 2, custom_weighted_mean_mm, idxs=indexlist[[1]])
+  rm(c4.mm1)
+  
+  c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020_corrected.rds")
+  c4mean.mm2 <- apply(c4.mm2, 2, custom_weighted_mean_mm, idxs=indexlist[[2]])
+  rm(c4.mm2)
+  
+  c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020_corrected.rds")
+  c4mean.mm3 <- apply(c4.mm3, 2, custom_weighted_mean_mm, idxs=indexlist[[3]])
+  rm(c4.mm3)
+  
+  c4.mm4<-readRDS("soildata/ergeb4c_4_2003_2020_corrected.rds")
+  c4mean.mm4 <- apply(c4.mm4, 2, custom_weighted_mean_mm, idxs=indexlist[[4]])
+  rm(c4.mm4)
+  
+  c4.mm5<-readRDS("soildata/ergeb4c_5_2003_2020_corrected.rds")
+  c4mean.mm5 <- apply(c4.mm5, 2, custom_weighted_mean_mm, idxs=indexlist[[5]])
+  rm(c4.mm5)
+  
+  c4.mm6<-readRDS("soildata/ergeb4c_6_2003_2020_corrected.rds")
+  c4mean.mm6 <- apply(c4.mm6, 2, custom_weighted_mean_mm, idxs=indexlist[[6]])
+  rm(c4.mm6)
+  
+  c4.mm7<-readRDS("soildata/ergeb4c_7_2003_2020_corrected.rds")
+  c4mean.mm7 <- apply(c4.mm7, 2, custom_weighted_mean_mm, idxs=indexlist[[7]])
+  rm(c4.mm7)
+  
+  c4mean.mm<-apply(rbind(c4mean.mm1,c4mean.mm2,c4mean.mm3,c4mean.mm4,c4mean.mm5,c4mean.mm6,c4mean.mm7),2,mean,na.rm=T)
+  z4c <- (c4mean.mm-mean(c4mean.mm))/sd(c4mean.mm)
+  rm(c4mean.mm1, c4mean.mm2, c4mean.mm3, c4mean.mm4, c4mean.mm5, c4mean.mm6, c4mean.mm7)
+  
+  # c4mean.mm1<-apply(c4.mm1*climsoil$repha[indexlist[[1]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[1]]])
+  # c4mean.mm2<-apply(c4.mm2*climsoil$repha[indexlist[[2]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[2]]])
+  # c4mean.mm3<-apply(c4.mm3*climsoil$repha[indexlist[[3]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[3]]])
+  # c4mean.mm4<-apply(c4.mm4*climsoil$repha[indexlist[[4]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[4]]])
+  # c4mean.mm5<-apply(c4.mm5*climsoil$repha[indexlist[[5]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[5]]])
+  # c4mean.mm6<-apply(c4.mm6*climsoil$repha[indexlist[[6]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[6]]])
+  # c4mean.mm7<-apply(c4.mm7*climsoil$repha[indexlist[[7]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[7]]])
+  
   c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020_corrected.rds")
   c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020_corrected.rds")
   c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020_corrected.rds")
@@ -63,20 +109,7 @@ read_4c_soilmoisture <- function(climsoil) {
   c4.mm5<-readRDS("soildata/ergeb4c_5_2003_2020_corrected.rds")
   c4.mm6<-readRDS("soildata/ergeb4c_6_2003_2020_corrected.rds")
   c4.mm7<-readRDS("soildata/ergeb4c_7_2003_2020_corrected.rds")
-  indexlist<-list(seq(1,7000),seq(7001,14000),seq(14001,21000),seq(21001,28000),seq(28001,35000),seq(35001,42000),seq(42001,48503))
   c4all<-rbind(c4.mm1,c4.mm2,c4.mm3,c4.mm4,c4.mm5,c4.mm6,c4.mm7)
-  #rm(c4.mm1, c4.mm2, c4.mm3, c4.mm4, c4.mm5, c4.mm6, c4.mm7)
-  
-  c4mean.mm1<-apply(c4.mm1*climsoil$repha[indexlist[[1]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[1]]])
-  c4mean.mm2<-apply(c4.mm2*climsoil$repha[indexlist[[2]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[2]]])
-  c4mean.mm3<-apply(c4.mm3*climsoil$repha[indexlist[[3]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[3]]])
-  c4mean.mm4<-apply(c4.mm4*climsoil$repha[indexlist[[4]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[4]]])
-  c4mean.mm5<-apply(c4.mm5*climsoil$repha[indexlist[[5]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[5]]])
-  c4mean.mm6<-apply(c4.mm6*climsoil$repha[indexlist[[6]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[6]]])
-  c4mean.mm7<-apply(c4.mm7*climsoil$repha[indexlist[[7]]],2,sum,na.rm=T)/sum(climsoil$repha[indexlist[[7]]])
-  c4mean.mm<-apply(rbind(c4mean.mm1,c4mean.mm2,c4mean.mm3,c4mean.mm4,c4mean.mm5,c4mean.mm6,c4mean.mm7),2,mean,na.rm=T)
-  
-  z4c <- (c4mean.mm-mean(c4mean.mm))/sd(c4mean.mm)
   return(list(z4c, c4all))
 }
 

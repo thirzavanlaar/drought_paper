@@ -19,9 +19,9 @@ mycols <- c(lightblue = "#64B5F6", blue = '#2196F3', darkblue='#1976D2', orange 
 zmin_yearly <- as.data.frame(readRDS("plot_input/zmin_yearly.rds"))
 zmin_yearly <- zmin_yearly[1:18,]
 
-cor_4c_grace <- cor(zmin_yearly$zgra.min, zmin_yearly$z4c.min)
-cor_somo_grace <- cor(zmin_yearly$zsomo.min, zmin_yearly$zgra.min)
-cor_4c_somo <- cor(zmin_yearly$zsomo.min, zmin_yearly$z4c.min)
+cor_4c_grace_yearly <- cor(zmin_yearly$zgra.min, zmin_yearly$z4c.min)
+cor_somo_grace_yearly <- cor(zmin_yearly$zsomo.min, zmin_yearly$zgra.min)
+cor_4c_somo_yearly <- cor(zmin_yearly$zsomo.min, zmin_yearly$z4c.min)
 
 datetime_year <- seq(as.Date("2003-01-01"), as.Date("2020-01-01"), by="year")
 
@@ -33,9 +33,13 @@ pa_new <- ggplot() +
   geom_line(data=data_yearly_plot, aes(x=time, y=value, group=variable, color=variable)) +
   scale_color_manual(name = "legend",
                      values=c(col2alpha(mycols["orange"],1),col2alpha(mycols["green"],1), col2alpha(mycols["darkblue"],1)),
-                     labels=c("GRACE","SOMOml", "4C")) +
+                     labels=c("GRACE","SoMo.ml", "4C")) +
   geom_vline(xintercept = as.Date("2018-01-01"), linetype="dashed", color = "grey50", linewidth=0.2) +
   annotate("text", x=as.Date("2017-01-01"), y=0.1, label="2018") +
+  annotate("text", x=as.Date("2010-01-01"), y=-2.6, label="Correlation coefficient") +
+  annotate("text", x=as.Date("2010-01-01"), y=-2.8, label=paste0("4C-SoMo.ml: ",cor_4c_somo_yearly)) +
+  annotate("text", x=as.Date("2010-01-01"), y=-3.0, label=paste0("4C-GRACE: ", cor_4c_grace_yearly)) +
+  annotate("text", x=as.Date("2010-01-01"), y=-3.2, label=paste0("SoMo.ml-GRACE: ",cor_somo_grace_yearly)) +
   # labels and legend
   labs(x = "", y= "Minimum z-value") +
   guides(colour = guide_legend(position="inside")) +
@@ -58,7 +62,7 @@ abline(v=as.Date("2018-01-01"),lty=2,col='grey50')
 abline(v=as.Date("2003-01-01"),lty=2,col='grey50')
 
 axis.Date(1, at=seq(min(datetime_year), max(datetime_year), by="1 year"), format="%Y")
-legend("bottom",c("GRACE","SOMOml","4C"),lty=1,col=c(mycols["orange"],mycols["green"],mycols["darkblue"]),lwd=2,bty="n")
+legend("bottom",c("GRACE","SoMo.ml","4C"),lty=1,col=c(mycols["orange"],mycols["green"],mycols["darkblue"]),lwd=2,bty="n")
 pa <- recordPlot()
 
 #########################################################################
@@ -77,15 +81,25 @@ grace_time <- zmin_daily$time[idx_grace]
 
 data_daily_plot <- melt(select(zmin_daily, c(time, SoMo.ml, X4C)), id="time")
 
+zmin_daily_short <- zmin_daily[idx_grace,]
+cor_4c_grace_daily <- cor(zmin_daily_short$GRACE, zmin_daily_short$X4C)
+cor_somo_grace_daily <- cor(zmin_daily_short$SoMo.ml, zmin_daily_short$GRACE)
+cor_4c_somo_daily <- cor(zmin_daily$SoMo.ml, zmin_daily$X4C)
+
+
 
 pb_new <- ggplot() +
   geom_line(data=data.frame(grace_short), aes(x=grace_time, y=grace_short, color=mycols["orange"])) +
   geom_line(data=data_daily_plot, aes(x=time, y=value, group=variable, color=variable)) +
   scale_color_manual(name = "legend",
                      values=c(col2alpha(mycols["green"],1), col2alpha(mycols["darkblue"],1),col2alpha(mycols["orange"],1)),
-                     labels=c("SOMOml", "4C","GRACE")) +
+                     labels=c("SoMo.ml", "4C","GRACE")) +
   geom_vline(xintercept = as.Date("2018-08-30"), linetype="dashed", color = "grey50", linewidth=0.2) +
   annotate("text", x=as.Date("2017-09-01"), y=2.8, label="2018") +
+  annotate("text", x=as.Date("2010-01-01"), y=-2.3, label="Correlation coefficient") +
+  annotate("text", x=as.Date("2010-01-01"), y=-2.6, label=paste0("4C-SoMo.ml: ",cor_4c_somo_daily)) +
+  annotate("text", x=as.Date("2010-01-01"), y=-2.9, label=paste0("4C-GRACE: ", cor_4c_grace_daily)) +
+  annotate("text", x=as.Date("2010-01-01"), y=-3.2, label=paste0("SoMo.ml-GRACE: ", cor_somo_grace_daily)) +
   # labels and legend
   labs(x = "", y= "") +
   #guides(colour = guide_legend(position="none")) +
@@ -107,7 +121,7 @@ lines(grace_time,grace_short,col=mycols["orange"])
 abline(v=as.Date("2018-08-30"),lty=2,col='grey50')
 abline(v=as.Date("2003-08-30"),lty=2,col='grey50')
 
-legend("topleft",c("Grace","SOMOml","4C"),lty=1,col=c(mycols["orange"],mycols["green"],mycols["darkblue"]),lwd=2,bty="n")
+legend("topleft",c("Grace","SoMo.ml","4C"),lty=1,col=c(mycols["orange"],mycols["green"],mycols["darkblue"]),lwd=2,bty="n")
 axis.Date(1, at=seq(min(datetime), max(datetime), by="1 year"), format="%Y")
 pb <- recordPlot()
 
@@ -208,7 +222,7 @@ p_somo <- ggplot() +
   geom_spatraster(data = copysomo_rds, aes(fill = lyr.1)) +
   labs(fill = "Soil water [mm]") +
   theme_classic(base_size = 2) + 
-  ggtitle("SOMOml") +
+  ggtitle("SoMo.ml") +
   scale_fill_gradientn(colours=map_colors,na.value = NA, limits = c(0, 250)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         legend.key.size = unit(1.5, "cm"),
@@ -282,7 +296,7 @@ p_4csomo <- ggplot() +
   geom_spatraster(data = reg4csomo, aes(fill = lyr.1)) +
   labs(fill = expression(R^2),"R^2") +
   theme_classic(base_size = 2) + 
-  ggtitle("4C vs SoMo") +
+  ggtitle("4C vs SoMo.ml") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
   #scale_fill_gradientn(colours=colors_correlation,na.value = NA, limits = c(0, 1)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -348,7 +362,7 @@ p_somograce <- ggplot() +
   geom_spatraster(data = copygrace4, aes(fill = lyr.1)) +
   labs(fill = expression(R^2),"R^2") +
   theme_classic(base_size = 2) + 
-  ggtitle("SoMo vs GRACE") +
+  ggtitle("SoMo.ml vs GRACE") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
   #scale_fill_gradientn(colours=colors_correlation,na.value = NA, limits = c(0, 1)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
