@@ -110,7 +110,7 @@ create_dwd_values <- function(dwd_data, threshold) {
                            std=dwd_std,
                            max_value=dwd_max,
                            gt18=dwd_gt18)
-  
+  print(dwd_max)
   return(dwd_values)
 }
 

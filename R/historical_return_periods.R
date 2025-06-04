@@ -203,13 +203,19 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   lines(med45, return_levels, col = other_cols[2], lwd = 2, type="o", pch=16, cex=0.7)
   lines(med70, return_levels, col = other_cols[3], lwd = 2, type="o", pch=17, cex=0.7)
   lines(med85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
-  lines(dwd, return_levels, col = "black", lwd = 2, type="o", pch=18, cex=0.7)
+  #lines(dwd, return_levels, col = "black", lwd = 2, type="o", pch=18, cex=0.7)
   
   abline(h = maxlevel, lwd = 1, lty = 3)
   abline(v = rp_maxevent, lwd = 1, lty = 3)
   points(rp_maxevent, maxlevel, pch = 16)
   
-  legend("topleft", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","2018 values DWD"),
+  
+  rl_hist_maxevent <- which(abs(medhist - rp_maxevent) == min(abs(medhist - rp_maxevent)))
+  rp_hist_maxlevel <- medhist[maxlevel]
+  points(rp_maxevent, rl_hist_maxevent, pch = 16, col = blues_plot[4])
+  points(rp_hist_maxlevel, maxlevel, pch = 16, col = blues_plot[4])
+  
+  legend("bottomright", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","2018 values DWD"),
          bty = "n",
          lty = c(NA, 1, 1, 1, 1, 1, NA),
          lwd = c(2,2, 2, 2, 2, 2, 2),
@@ -220,19 +226,37 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   dev.off()
   
   #
+  rl_hist_maxevent <- which(abs(medhist - rp_maxevent) == min(abs(medhist - rp_maxevent)))
+  rl_126_maxevent <- which(abs(med26 - rp_maxevent) == min(abs(med26 - rp_maxevent)))
+  rl_245_maxevent <- which(abs(med45 - rp_maxevent) == min(abs(med45 - rp_maxevent)))
   rl_370_maxevent <- which(abs(med70 - rp_maxevent) == min(abs(med70 - rp_maxevent)))
   rl_585_maxevent <- which(abs(med85 - rp_maxevent) == min(abs(med85 - rp_maxevent)))
   
+  rp_hist_maxlevel <- medhist[maxlevel]
+  rp_126_maxlevel <- med26[maxlevel]
+  rp_245_maxlevel <- med45[maxlevel]
   rp_370_maxlevel <- med70[maxlevel]
   rp_585_maxlevel <- med85[maxlevel]
   
   print('points on vertical return period line')
+  print('hist:')
+  print(rl_hist_maxevent)
+  print('126:')
+  print(rl_126_maxevent)
+  print('245:')
+  print(rl_245_maxevent)
   print('370:')
   print(rl_370_maxevent)
   print('585:')
   print(rl_585_maxevent)
   
   print('points on horizontal return level line')
+  print('hist:')
+  print(rp_hist_maxlevel)
+  print('126:')
+  print(rp_126_maxlevel)
+  print('245:')
+  print(rp_245_maxlevel)
   print('370:')
   print(rp_370_maxlevel)
   print('585:')
