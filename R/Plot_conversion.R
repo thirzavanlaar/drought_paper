@@ -100,13 +100,13 @@ p_time <- ggplot(data=all_results, aes(x=year, y=value, color=variable)) +
   scale_color_manual(values = cols_in_plot,
                      labels = c("Current rate spruce","Ambitious rate spruce","Current rate pine","Ambitious rate pine","Combination current rate", "Combination ambitious rate")) +
   # extras
-  geom_hline(yintercept = slow_spruce[1]-value_to_offset, linetype="dashed", color = "grey50", size=0.2) +
-  annotate("text", x=5, y=120, label="dpaw40 without climate change") +
+  #geom_hline(yintercept = slow_spruce[1]-value_to_offset, linetype="dashed", color = "grey50", size=0.2) +
+  #annotate("text", x=5, y=120, label="dpaw40 without climate change") +
   # labels and legend
   labs(x = "Years after conversion", y= expression(paste(italic(D[paw40])," [days/year]"))) +
   guides(colour = guide_legend(position="inside")) +
   theme_classic() +
-  theme(legend.position.inside = c(0.25, 0.5),legend.title=element_blank(),
+  theme(legend.position.inside = c(0.2, 0.25),legend.title=element_blank(),
         plot.margin=unit(c(5,0,5,0.5), 'cm'))
 p_time
 
@@ -127,9 +127,9 @@ legendtitle <- "Spruce [%]"
 
 fs_legend <- ggplot(data = shp_fast_spruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = colours_for_plot,
+  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-1, 1), 
-                    n.breaks = 7 ) +
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -146,7 +146,7 @@ fs_legend <- ggplot(data = shp_fast_spruce)+
         axis.ticks=element_blank(),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                              unit = "cm"))  
 fs <- fs_legend + theme(legend.position = "none")
@@ -155,9 +155,9 @@ colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2
 legendtitle <- "Pine [%]"
 fp_legend <- ggplot(data = shp_fast_pine)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = colours_for_plot,
+  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-1, 1), 
-                    n.breaks = 7 ) +
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0)) +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle, title = "Ambitious rate") +
@@ -172,10 +172,10 @@ fp_legend <- ggplot(data = shp_fast_pine)+
         axis.text.x=element_blank(),
         axis.text.y=element_blank(),
         axis.ticks=element_blank(),
-        plot.title = element_text(size=22),
+        plot.title = element_text(size=16),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                              unit = "cm"))  
 fp <- fp_legend + theme(legend.position = "none")
@@ -185,9 +185,9 @@ colours_for_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2
 legendtitle <- "Combined [%]"
 fc_legend <- ggplot(data = shp_fast_pinespruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = colours_for_plot,
+  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-1, 1), 
-                    n.breaks = 7 ) +
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -204,7 +204,7 @@ fc_legend <- ggplot(data = shp_fast_pinespruce)+
         axis.ticks=element_blank(),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                              unit = "cm"))  
 fc <- fc_legend + theme(legend.position = "none")
@@ -228,9 +228,9 @@ legendtitle <- "Spruce [%]"
 
 ss_legend <- ggplot(data = shp_slow_spruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = colours_for_plot,
+  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-1, 1), 
-                    n.breaks = 7 ) +
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -247,7 +247,7 @@ ss_legend <- ggplot(data = shp_slow_spruce)+
         axis.ticks=element_blank(),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                              unit = "cm"))  
 ss <- ss_legend + theme(legend.position = "none")
@@ -256,9 +256,9 @@ colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2
 legendtitle <- "Pine [%]"
 sp_legend <- ggplot(data = shp_slow_pine)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = colours_for_plot,
+  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-1, 1), 
-                    n.breaks = 7 ) +
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle, title="Current rate") +
@@ -273,10 +273,10 @@ sp_legend <- ggplot(data = shp_slow_pine)+
         axis.text.x=element_blank(),
         axis.text.y=element_blank(),
         axis.ticks=element_blank(),
-        plot.title = element_text(size=22),
+        plot.title = element_text(size=16),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                              unit = "cm"))  
 sp <- sp_legend + theme(legend.position = "none")
@@ -285,9 +285,9 @@ colours_for_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2
 legendtitle <- "Combined [%]"
 sc_legend <- ggplot(data = shp_slow_pinespruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = colours_for_plot,
+  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-1, 1), 
-                    n.breaks = 7 ) +
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -304,7 +304,7 @@ sc_legend <- ggplot(data = shp_slow_pinespruce)+
         axis.ticks=element_blank(),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
-                             b = 2,  # Bottom margin
+                             b = 0,  # Bottom margin
                              l = 0,  # Left margin
                              unit = "cm"))  
 sc <- sc_legend + theme(legend.position = "none")
