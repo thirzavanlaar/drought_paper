@@ -271,29 +271,29 @@ read_ssp_data <- function(conversion=FALSE) {
     ssp126_data[[model]] <- data
   }
   
-  # # SSP245
-  # ssp245_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
-  # for (model in models) {
-  #   if (conversion) {
-  #     path <- paste0("data/conversion_scenarios/ssp245_",model,"/")
-  #   } else {
-  #     path <- paste0("data/ssp245_",model,"/")
-  #   }
-  #   data <- get_data(path, "outlist_day40_")
-  #   ssp245_data[[model]] <- data
-  # }
-  # 
-  # # SSP370
-  # ssp370_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
-  # for (model in models) {
-  #   if (conversion) {
-  #     path <- paste0("data/conversion_scenarios/ssp370_",model,"/")
-  #   } else {
-  #     path <- paste0("data/ssp370_",model,"/")
-  #   }
-  #   data <- get_data(path, "outlist_day40_")
-  #   ssp370_data[[model]] <- data
-  # }
+  # SSP245
+  ssp245_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp245_",model,"/")
+    } else {
+      path <- paste0("data/ssp245_",model,"/")
+    }
+    data <- get_data(path, "outlist_day40_")
+    ssp245_data[[model]] <- data
+  }
+
+  # SSP370
+  ssp370_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
+  for (model in models) {
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp370_",model,"/")
+    } else {
+      path <- paste0("data/ssp370_",model,"/")
+    }
+    data <- get_data(path, "outlist_day40_")
+    ssp370_data[[model]] <- data
+  }
   
   # SSP585
   ssp585_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
@@ -307,21 +307,12 @@ read_ssp_data <- function(conversion=FALSE) {
     ssp585_data[[model]] <- data
   }
   
-  # ssp_data <- list("ssp126"=ssp126_data, 
-  #                  "ssp245"=ssp245_data,
-  #                  "ssp370"=ssp370_data,
-  #                  "ssp585"=ssp585_data)
-  
-  ssp_data <- list("ssp126"=ssp126_data, 
+  ssp_data <- list("ssp126"=ssp126_data,
+                   "ssp245"=ssp245_data,
+                   "ssp370"=ssp370_data,
                    "ssp585"=ssp585_data)
   return(ssp_data)
 }
-
-
-
-
-
-
 
 
 read_hist <- function() {
@@ -363,7 +354,7 @@ make_new_wscenday_conversion <- function(ssp_data) {
   #   all_data <- cbind(all_data,ssp_data[[i]])
   # }
   
-  all_data <- cbind(ssp_data[[1]], ssp_data[[2]])
+  all_data <- cbind(ssp_data[[1]], ssp_data[[2]], ssp_data[[3]], ssp_data[[4]])
   
   
   return(t(all_data))

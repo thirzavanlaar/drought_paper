@@ -127,18 +127,18 @@ tar_plan(
       data.frame() %>%
       setNames(sim_names)
   ),
-  # return_periods_ssp45 = calculate_return_periods(
-  #   t(wscenday[11:15, Issp]) %>%
-  #     data.frame() %>%
-  #     setNames(sim_names)
-  # ),
-  # return_periods_ssp70 = calculate_return_periods(
-  #   t(wscenday[16:20, Issp]) %>%
-  #     data.frame() %>%
-  #     setNames(sim_names)
-  # ),
-  return_periods_ssp85 = calculate_return_periods(
+  return_periods_ssp45 = calculate_return_periods(
     t(wscenday[6:10, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp70 = calculate_return_periods(
+    t(wscenday[11:15, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp85 = calculate_return_periods(
+    t(wscenday[16:20, Issp]) %>%
       data.frame() %>%
       setNames(sim_names)
   ),
@@ -148,8 +148,18 @@ tar_plan(
       data.frame() %>%
       setNames(sim_names)
   ),
-  return_periods_ssp85_conversion = calculate_return_periods(
+  return_periods_ssp45_conversion = calculate_return_periods(
     t(wscenday_conversion[6:10, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp70_conversion = calculate_return_periods(
+    t(wscenday_conversion[11:15, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names)
+  ),
+  return_periods_ssp85_conversion = calculate_return_periods(
+    t(wscenday_conversion[16:20, Issp]) %>%
       data.frame() %>%
       setNames(sim_names)
   ),
@@ -171,10 +181,16 @@ tar_plan(
              plot_scenario_return_periods_conversion(
                datasets=list(
                  "ssp26"=return_periods_ssp26,
+                 "ssp45"=return_periods_ssp45,
+                 "ssp70"=return_periods_ssp70,
                  "ssp85"=return_periods_ssp85,
                  "ssp26_conversion"=return_periods_ssp26_conversion,
+                 "ssp45_conversion"=return_periods_ssp45_conversion,
+                 "ssp70_conversion"=return_periods_ssp70_conversion,
                  "ssp85_conversion"=return_periods_ssp85_conversion
                ),
+               dwd_return_periods,
+               max_events=max_events,
                filename='_targets/user/figures/scenario_return_periods_conversion.png')
     ),
 
