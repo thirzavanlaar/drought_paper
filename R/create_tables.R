@@ -117,12 +117,11 @@ create_dwd_values <- function(dwd_data, threshold) {
 
 print_table1 <- function(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values) {
   print('print table 1')
-  options(digits=0)
   #print(table1_stds)
-  print(table1_avgs, digits=0)
-  print(table1_stds, digits=0)
-  print(table1_maxs, digits=0)
-  print(table1_gt18, digits=0)
+  print(table1_avgs, digits=1)
+  print(table1_stds, digits=1)
+  print(table1_maxs, digits=1)
+  print(table1_gt18, digits=1)
   print(all_dwd_values)
   #print(round(table1_stds, digits=0))
   #print(mydf, digits = 0)

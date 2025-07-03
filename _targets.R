@@ -118,27 +118,27 @@ tar_plan(
   return_periods_hist = calculate_return_periods(
     t(wscenday[1:5, Ihist]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp26 = calculate_return_periods(
     t(wscenday[6:10, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp45 = calculate_return_periods(
     t(wscenday[11:15, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp70 = calculate_return_periods(
     t(wscenday[16:20, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp85 = calculate_return_periods(
     t(wscenday[21:25, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   tar_target(scenario_return_periods,
              plot_scenario_return_periods(
@@ -217,6 +217,9 @@ tar_plan(
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
   ), rp_dwd_max),
+  
+  
+  
 )
 
 
