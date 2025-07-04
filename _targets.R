@@ -194,11 +194,11 @@ tar_plan(
   # Generate input for table 1
   ssp_data_short = make_ssp_short(ssp_data),
   hist_short = make_hist_short(hist_data),
-  table1_avgs = create_avg_table1(hist_short, ssp_data_short),
-  table1_stds = create_std_table1(hist_short, ssp_data_short),
-  table1_maxs = create_max_table1(hist_short, ssp_data_short),
+  table1_avgs = create_avg_table1(hist_short, ssp_data), #ssp_data_short
+  table1_stds = create_std_table1(hist_short, ssp_data), #ssp_data_short
+  table1_maxs = create_max_table1(hist_short, ssp_data), #ssp_data_shortt
   threshold_2018 = get_nr_days(2018, dwd_weighted_mean),
-  table1_gt18 = create_gt18_table1(hist_short, ssp_data_short, threshold_2018),
+  table1_gt18 = create_gt18_table1(hist_short, ssp_data, threshold_2018), #ssp_data_short
   all_dwd_values = create_dwd_values(dwd_weighted_mean, threshold_2018),
   table1_easyreading = print_table1(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values),
   # Generate input for table 2
