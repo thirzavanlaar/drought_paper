@@ -106,11 +106,13 @@ p_time <- ggplot(data=all_results, aes(x=year, y=value, color=variable)) +
   labs(x = "Years after conversion", y= expression(paste(italic(D[paw40])," [days/year]"))) +
   guides(colour = guide_legend(position="inside")) +
   theme_classic() +
-  theme(legend.position.inside = c(0.2, 0.25),legend.title=element_blank(),
-        plot.margin=unit(c(5,0,5,0.5), 'cm'))
+  theme(legend.position.inside = c(0.2, 0.28),legend.title=element_blank())
+   #     plot.margin=unit(c(5,0,5,0.5), 'cm'))
 p_time
 
-
+png("_targets/user/figures/figure5_timeseries.png",width=15,height=10,units="cm",res=300)
+plot_grid(p_time, nrow=1)
+dev.off()
 
 #################################################
 #################################################
@@ -120,16 +122,22 @@ p_time
 shp_fast_pinespruce <- readRDS("plot_input/map_fast_pinespruce.rds")
 shp_fast_spruce <- readRDS("plot_input/map_fast_spruce.rds")
 shp_fast_pine <- readRDS("plot_input/map_fast_pine.rds")
+shp_test_nans <- readRDS("plot_input/map_testnans.rds")
 
 colours_for_plot <- c('#feedde','#fdd0a2','#fdae6b','#fd8d3c','#f16913','#d94801','#8c2d04')
 #legendtitle <- expression(paste("Attributed", italic(D[paw40]), "[days/year]"))
 legendtitle <- "Spruce [%]"
 
+
 fs_legend <- ggplot(data = shp_fast_spruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-1, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
+  #scale_<color/fill>_manual(values = c('array', 'of', 'colors', 'to', 'use'))
+  #scale_color_manual(values=c("grey","yellow","green","blue","red","black"))+
+  #scale_fill_manual(values=c("grey","yellow","green","blue","red","black"))+
+  scale_fill_stepsn(colours = c('grey',colours_for_plot[2:6]),
+                    limits = c(-0.25, 1), 
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    na.value = 'grey') +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -150,14 +158,16 @@ fs_legend <- ggplot(data = shp_fast_spruce)+
                              l = 0,  # Left margin
                              unit = "cm"))  
 fs <- fs_legend + theme(legend.position = "none")
+fs_legend
 
 colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
 legendtitle <- "Pine [%]"
 fp_legend <- ggplot(data = shp_fast_pine)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
-  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-1, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0)) +
+  scale_fill_stepsn(colours = c('grey',colours_for_plot[2:6]),
+                    limits = c(-0.25, 1), 
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    na.value = 'grey') +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle, title = "Ambitious rate") +
@@ -180,14 +190,16 @@ fp_legend <- ggplot(data = shp_fast_pine)+
                              unit = "cm"))  
 fp <- fp_legend + theme(legend.position = "none")
 fp
+fp_legend
 
 colours_for_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
 legendtitle <- "Combined [%]"
 fc_legend <- ggplot(data = shp_fast_pinespruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-1, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
+                    limits = c(-0.25, 1), 
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    na.value = 'grey') +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -229,8 +241,9 @@ legendtitle <- "Spruce [%]"
 ss_legend <- ggplot(data = shp_slow_spruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-1, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
+                    limits = c(-0.25, 1), 
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    na.value = 'grey') +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -257,8 +270,9 @@ legendtitle <- "Pine [%]"
 sp_legend <- ggplot(data = shp_slow_pine)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-1, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
+                    limits = c(-0.25, 1), 
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    na.value = 'grey') +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle, title="Current rate") +
@@ -286,8 +300,9 @@ legendtitle <- "Combined [%]"
 sc_legend <- ggplot(data = shp_slow_pinespruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3")+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-1, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0) ) +
+                    limits = c(-0.25, 1), 
+                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    na.value = 'grey') +
   #name = expression(paste(atop("Attributed ", atop(italic(D[paw40]),"\n[days/year]"))))) +
   #name = expression(str_wrap(paste("Attributed", italic(D[paw40]),"[days/year]"))), width=20) +
   labs(fill = legendtitle) +
@@ -358,3 +373,13 @@ allmaps <- plot_grid(row_pine, row_spruce, row_combination, nrow=3, align = 'vh'
 png("_targets/user/figures/figure5_complete.png",width=30,height=20,units="cm",res=300)
 plot_grid(p_time, allmaps, nrow=1)
 dev.off()
+
+
+
+png("_targets/user/figures/figure5_maps.png",width=15,height=20,units="cm",res=300)
+plot_grid(allmaps, nrow=1)
+dev.off()
+
+
+
+

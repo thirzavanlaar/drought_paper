@@ -86,9 +86,10 @@ make_map_attribution_offset <- function(conversed, attribution, dwd) {
   #difference <- as.numeric(dwd$mean_Dpaw40) - conversed$dpaw_new
   difference <- as.numeric(dwd$mean_Dpaw40) - conversed
   contribution <- difference/attribution$diff
-  contribution[contribution==Inf] <- 0.
-  contribution[is.infinite(contribution)] <- 0.
-  contribution[is.na(contribution)] <- 0.
+  contribution[contribution==Inf] <- 0.0001
+  contribution[is.infinite(contribution)] <- 0.0001
+  #contribution[contribution<0.] <- NaN
+  #contribution[is.na(contribution)] <- 0.0001
   
   df_difference <- data.frame(
     conversion_gain = difference,
