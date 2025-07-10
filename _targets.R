@@ -217,7 +217,13 @@ tar_plan(
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
   ), rp_dwd_max),
-)
+  
+  # make map with driest years
+  driest_input = get_data("data/dwd6123_bwi3_corrected/", "outlist_day40_", spatial_average=FALSE),
+  driest_years = find_driest_years(driest_input),
+  map_driest_object = create_map_object_driest(driest_years, b3_ecke_raum, shp_growth_area, "traeck", "max_year_Dpaw40", store_data=TRUE, filename="plot_input/map_driest.rds"), 
+  
+  )
 
 
 

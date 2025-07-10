@@ -331,5 +331,14 @@ make_new_wscenday <- function(hist_data, ssp_data) {
   return(t(all_data))
 }
 
-
-
+find_driest_years <- function(dwdall) {
+  maxes <- matrix(NA, nrow = ncol(dwdall), ncol = 2)
+  maxes[,1] <- seq_len(length(dwdall[1,]))
+  for (j in 1:ncol(dwdall)) {
+    maxes[j,2]  <- ifelse(!all(is.na(dwdall[,j])), which.max(dwdall[,j]), NA)
+  }
+  maxes[,2] <- maxes[,2] + 1960
+  colnames(maxes) <- c("traeck", "max_year_Dpaw40")
+  
+  return(maxes)
+}

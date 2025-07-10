@@ -4,10 +4,10 @@
 library(ggplot2)
 library(cowplot)
 library(RColorBrewer)
-library(ggtext)
+#library(ggtext)
 library(dplyr)
 library(reshape2)
-library(patchwork)
+#library(patchwork)
 
 
 draw_key_polygon3 <- function(data, params, size) {
