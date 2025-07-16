@@ -1,31 +1,55 @@
 
-calculate_return_periods <- function(dataset) {
+calculate_return_periods <- function(dataset, distribution='gamma') {
   
   return_levels <- seq(1, 365)
   
   if (dim(dataset)[2] > 1) {
     return_periods <- list()
     for (name in colnames(dataset)) {
-      fit_params <- fitdist(as.vector(na.omit(dataset[[name]])), 'gamma')
-      return_periods[[name]] <-
+      fit_params <- fitdist(as.vector(na.omit(dataset[[name]])), distribution)
+      if (distribution=='weibull') {
+        return_periods[[name]] <-
+          1 / (1 - pweibull(return_levels,
+                          shape=fit_params$estimate[['shape']],
+                          scale=fit_params$estimate[['scale']]))
+      } else {
+        return_periods[[name]] <-
+          1 / (1 - pgamma(return_levels,
+                          shape=fit_params$estimate[['shape']],
+                          rate=fit_params$estimate[['rate']]))
+      }
+    }
+    fit_params <- fitdist(rowMeans(dataset, na.rm=T), distribution)
+    if (distribution=='weibull') {
+      return_periods[['all']] <- 
+        1 / (1 - pweibull(return_levels,
+                        shape=fit_params$estimate[['shape']],
+                        scale=fit_params$estimate[['scale']]))
+    } else {
+      return_periods[['all']] <- 
         1 / (1 - pgamma(return_levels,
                         shape=fit_params$estimate[['shape']],
                         rate=fit_params$estimate[['rate']]))
     }
-    fit_params <- fitdist(rowMeans(dataset, na.rm=T), 'gamma')
-    return_periods[['all']] <- 
-      1 / (1 - pgamma(return_levels,
-                      shape=fit_params$estimate[['shape']],
-                      rate=fit_params$estimate[['rate']]))
   } else {
-    fit_params <- fitdist(dataset$value, 'gamma')
-    return_periods <- 
-      1 / (1 - pgamma(return_levels,
-                      shape=fit_params$estimate[['shape']],
-                      rate=fit_params$estimate[['rate']]))
+    fit_params <- fitdist(dataset$value, distribution)
+    if (distribution=='weibull') {
+      return_periods <- 
+        1 / (1 - pweibull(return_levels,
+                        shape=fit_params$estimate[['shape']],
+                        scale=fit_params$estimate[['scale']]))
+    } else {
+      return_periods <- 
+        1 / (1 - pgamma(return_levels,
+                        shape=fit_params$estimate[['shape']],
+                        rate=fit_params$estimate[['rate']]))
+    }
+    
   }
   return (return_periods)
 }
+
+
 
 get_extremes <- function(dwd, cf, obs) {
   

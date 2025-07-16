@@ -118,27 +118,27 @@ tar_plan(
   return_periods_hist = calculate_return_periods(
     t(wscenday[1:5, Ihist]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp26 = calculate_return_periods(
     t(wscenday[6:10, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp45 = calculate_return_periods(
     t(wscenday[11:15, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp70 = calculate_return_periods(
     t(wscenday[16:20, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp85 = calculate_return_periods(
     t(wscenday[21:25, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   tar_target(scenario_return_periods,
              plot_scenario_return_periods(
@@ -194,11 +194,11 @@ tar_plan(
   # Generate input for table 1
   ssp_data_short = make_ssp_short(ssp_data),
   hist_short = make_hist_short(hist_data),
-  table1_avgs = create_avg_table1(hist_short, ssp_data_short),
-  table1_stds = create_std_table1(hist_short, ssp_data_short),
-  table1_maxs = create_max_table1(hist_short, ssp_data_short),
+  table1_avgs = create_avg_table1(hist_short, ssp_data), #ssp_data_short
+  table1_stds = create_std_table1(hist_short, ssp_data), #ssp_data_short
+  table1_maxs = create_max_table1(hist_short, ssp_data), #ssp_data_shortt
   threshold_2018 = get_nr_days(2018, dwd_weighted_mean),
-  table1_gt18 = create_gt18_table1(hist_short, ssp_data_short, threshold_2018),
+  table1_gt18 = create_gt18_table1(hist_short, ssp_data, threshold_2018), #ssp_data_short
   all_dwd_values = create_dwd_values(dwd_weighted_mean, threshold_2018),
   table1_easyreading = print_table1(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values),
   # Generate input for table 2
@@ -218,12 +218,17 @@ tar_plan(
     "ssp85"=return_periods_ssp85
   ), rp_dwd_max),
   
+
   # make map with driest years
   driest_input = get_data("data/dwd6123_bwi3_corrected/", "outlist_day40_", spatial_average=FALSE),
   driest_years = find_driest_years(driest_input),
   map_driest_object = create_map_object_driest(driest_years, b3_ecke_raum, shp_growth_area, "traeck", "max_year_Dpaw40", store_data=TRUE, filename="plot_input/map_driest.rds"), 
   
   )
+
+  
+
+
 
 
 
