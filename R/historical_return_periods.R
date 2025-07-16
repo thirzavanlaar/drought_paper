@@ -184,7 +184,7 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   png(filename=filename, width = 14, height = 10, res = 300, pointsize = 12, units = "cm")
   par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
 
-  plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 300), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
+  plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 250), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
   axis(1)
   axis(2)
   polygon(xfut, yfut,
