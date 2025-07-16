@@ -32,15 +32,16 @@ results_conversion <- read.table("data/results_conversion_scenarios.csv",sep=","
 # results_conversion <- results_conversion[results_conversion$scenario!="fast_pine_nfk10_4",]
 # results_conversion <- results_conversion[results_conversion$scenario!="slow_pine_withoutage_4",]
 
-
+timeseries_combination_fast <- tar_read(timeseries_combination_fast)
+timeseries_combination_slow <- tar_read(timeseries_combination_slow)
 
 dwd_original <- results_conversion$avg_dpaw40[results_conversion$scenario=="dwd_23_corrected"]
 slow_spruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_spruce", results_conversion$scenario, fixed=TRUE))])
 fast_spruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_spruce", results_conversion$scenario, fixed=TRUE))])
 slow_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_pine_", results_conversion$scenario, fixed=TRUE))])
 fast_pine <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_pine_", results_conversion$scenario, fixed=TRUE))])
-fast_pinespruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("fast_pinespruce", results_conversion$scenario, fixed=TRUE))])
-slow_pinespruce <- c(dwd_original, results_conversion$avg_dpaw40[which(grepl("slow_pinespruce", results_conversion$scenario, fixed=TRUE))])
+fast_pinespruce <- c(dwd_original, timeseries_combination_fast)
+slow_pinespruce <- c(dwd_original, timeseries_combination_slow)
 
 
 all_results <- data.frame(

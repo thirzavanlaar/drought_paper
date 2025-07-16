@@ -67,10 +67,31 @@ combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spru
   df_combined[df_conversion_pine$plot_to_convert, "dpaw_new"] <- df_pine[df_conversion_pine$plot_to_convert, "dpaw"]
   df_combined[df_conversion_spruce$plot_to_convert, "dpaw_new"] <- df_spruce[df_conversion_spruce$plot_to_convert, "dpaw"]
   
-  avg_value <- compute_avg(df_combined$dpaw_new, simdat)
-  print(avg_value)
-  return(list(avg_value, df_combined))
+  return(df_combined)
+  
+  #avg_value <- compute_avg(df_combined$dpaw_new, simdat)
+  #print(avg_value)
+  #return(list(avg_value, df_combined))
 }
+
+custom_weighted_mean <- function(row) {
+  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  result <- weighted.mean(row, repha$repha, na.rm=T)
+}
+
+
+make_timeseries_combination <- function(combination_1, combination_2, combination_3, combination_4) {
+  
+  avg_1 <- custom_weighted_mean(combination_1$dpaw_new)
+  avg_2 <- custom_weighted_mean(combination_2$dpaw_new)
+  avg_3 <- custom_weighted_mean(combination_3$dpaw_new)
+  avg_4 <- custom_weighted_mean(combination_4$dpaw_new)
+  
+  timeseries <- c(avg_1, avg_2, avg_3, avg_4)
+  return(timeseries)
+}
+
+
 
 make_overview_results <- function(combination_fast, combination_slow) {
   time_axis <- c(15, 20, 25, 30)

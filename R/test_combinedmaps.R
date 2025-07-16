@@ -99,6 +99,31 @@ nd.below <- function(x){return(length(x[x<0.4*nfk]))}
 dpaw40_conversion <- tapply(soilmm,year,nd.below)
 
 
+############################3
+# new simulations
+
+get_data <- function(folder, file_start) {
+  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  file_endings <- c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
+  
+  data_all = c()
+  for (ending in file_endings){
+    print(paste0(folder, file_start, ending))
+    data <- readRDS(paste0(folder, file_start, ending))
+    data_all <- cbind(data_all, data)
+  }
+  return(data_all)
+}
+
+noconversion <- get_data('data/conversion_scenarios/test_noconversion/','outlist_day40_')
+sameconversion <- get_data('data/conversion_scenarios/test_allsameconversion/','outlist_day40_')
+
+
+
+
+
+
+
 
 
 
