@@ -32,27 +32,29 @@ compute_data_for_map_rp <- function(scenario, b3_ecke_raum, threshold_2018, shp_
     wb_means[[i]] <- weimean
   }  
   
-  # Apply gamma distribution to every Wuchsgebiet
+  # Apply weibull distribution to every Wuchsgebiet
   did_not_work_mle <- 0
   did_not_work_mme <- 0
   return_levels <- seq(1, 365)
   rp_2018 <-c()
   for (j in 1:length(wb_means)) {
-    fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05),method="mle"))
+    #fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'weibull', start=list(shape=2, rate=0.05),method="mle"))
+    fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'weibull', method="mle"))
     if (class(fit_params)!="try-error") {
       return_periods <-
-        1 / (1 - pgamma(return_levels,
+        1 / (1 - pweibull(return_levels,
                         shape=fit_params$estimate[['shape']],
-                        rate=fit_params$estimate[['rate']]))
+                        scale=fit_params$estimate[['scale']]))
       rp_2018 <- c(rp_2018, return_periods[round(threshold_2018)]) 
     } else {
       did_not_work_mle <- did_not_work_mle + 1
-      fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'gamma', start=list(shape=2, rate=0.05),method="mme"))
+      #fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'weibull', start=list(shape=2, rate=0.05),method="mme"))
+      fit_params <- try(fitdist(as.vector(na.omit(wb_means[[j]])), 'weibull',method="mme"))
       if (class(fit_params)!="try-error") {
         return_periods <-
-          1 / (1 - pgamma(return_levels,
+          1 / (1 - pweibull(return_levels,
                           shape=fit_params$estimate[['shape']],
-                          rate=fit_params$estimate[['rate']]))
+                          scale=fit_params$estimate[['scale']]))
         rp_2018 <- c(rp_2018, return_periods[round(threshold_2018)]) 
       } else {
         did_not_work_mme <- did_not_work_mme + 1
