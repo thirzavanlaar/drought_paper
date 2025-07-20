@@ -262,6 +262,7 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   rp_370_maxlevel <- med70[maxlevel]
   rp_585_maxlevel <- med85[maxlevel]
   
+  print('print these again:')
   print('points on vertical return period line')
   print('hist:')
   print(rl_hist_maxevent)
@@ -285,5 +286,69 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   print(rp_370_maxlevel)
   print('585:')
   print(rp_585_maxlevel)
+  
+}
+
+
+
+get_values_inidividual_models <- function(datasets, dwd, max_events) {
+  # datasets : list with the five different sets of simulations
+  # (historical, SSP26, SSP45, SSP70, SSP85).
+  return_levels <- seq(1, 365)
+  sim_names <- c('one', 'two', 'three', 'four', 'five')
+  allhist <- datasets[['historical']][sim_names]
+  allssp26 <- datasets[['ssp26']][sim_names]
+  allssp45 <- datasets[['ssp45']][sim_names]
+  allssp70 <- datasets[['ssp70']][sim_names]
+  allssp85 <- datasets[['ssp85']][sim_names]
+  maxlevel <- max_events[['dwd']]
+  rp_maxevent <- dwd[round(maxlevel)]
+  
+  print('values for hist:')
+  for (i in seq(1,length(allhist))) {
+    print(i)
+    rl_maxevent <- which(abs(allhist[[i]] - rp_maxevent) == min(abs(allhist[[i]] - rp_maxevent)))
+    rp_maxlevel <- allhist[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+    }
+  
+  print('values for ssp126:')
+  for (i in seq(1,length(allssp26))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp26[[i]] - rp_maxevent) == min(abs(allssp26[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp26[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  print('values for ssp245:')
+  for (i in seq(1,length(allssp45))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp45[[i]] - rp_maxevent) == min(abs(allssp45[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp45[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  print('values for ssp370:')
+  for (i in seq(1,length(allssp70))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp70[[i]] - rp_maxevent) == min(abs(allssp70[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp70[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  print('values for ssp585:')
+  for (i in seq(1,length(allssp85))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp85[[i]] - rp_maxevent) == min(abs(allssp85[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp85[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  
   
 }

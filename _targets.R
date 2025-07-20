@@ -90,6 +90,10 @@ tar_plan(
              plot_comparison(
                dataset=obs_weighted_mean$era5,
                filename='_targets/user/figures/obs_compare_plot.png')),
+  tar_target(compare_dwd,
+             plot_comparison(
+               dataset=dwd_weighted_mean$value,
+               filename='_targets/user/figures/dwd_compare_plot.png')),
   # Calculate return periods for historical data.
   dwd_return_periods = calculate_return_periods(dwd_weighted_mean),
   cf_return_periods = calculate_return_periods(cf_weighted_mean),
@@ -154,6 +158,19 @@ tar_plan(
                max_events=max_events,
                filename='_targets/user/figures/scenario_return_periods.png')
     ),
+  tar_target(table_individual_models,
+             get_values_inidividual_models(
+               datasets=list(
+                 "obs"=obs_return_periods,
+                 "historical"=return_periods_hist,
+                 "ssp26"=return_periods_ssp26,
+                 "ssp45"=return_periods_ssp45,
+                 "ssp70"=return_periods_ssp70,
+                 "ssp85"=return_periods_ssp85
+               ),
+               dwd_return_periods,
+               max_events=max_events
+             )),
 
   ################
   ### Figure 1 ###
