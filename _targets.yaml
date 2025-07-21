@@ -7,3 +7,7 @@ maps_rp:
 conversion:
   script: _targets_conversion.R
   store: conversion
+soilvalidation:
+  script: _targets_soilvalidation.R
+  store: soilvalidation
+

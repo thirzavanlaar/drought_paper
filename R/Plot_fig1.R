@@ -84,18 +84,21 @@ positions_points <- data.frame(
 )
 
 pa_new <- ggplot() +
-  geom_polygon(data=positions_obs, aes(x = x, y = y1, fill="range counterclim")) +
-  geom_polygon(data=positions_obs, aes(x = x, y = y2, fill="range obsclim")) +
+  geom_polygon(data=positions_obs, aes(x = x, y = y1, fill="range counterfactual")) +
+  geom_polygon(data=positions_obs, aes(x = x, y = y2, fill="range observed")) +
   geom_line(data=dwd_data_23, aes(x=year, y=dwd, linetype="longdash")) +
   scale_fill_manual(name="legend",
                      values = c(col2alpha(mycols['lightblue'], 0.5), col2alpha(mycols['darkblue'], 0.5)),
-                     labels = c("range counterclim","range obslim")) +
+                     labels = c("range counterfactual","range observed")) +
   scale_linetype_manual(name = "legend",
                        values=c("longdash"),
-                       labels=c("obs-DWD")) +
+                       labels=c("DWD")) +
   # extras
   geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
   geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
+  annotate("text", x=1971, y=150, label="1976") +
+  annotate("text", x=1998, y=150, label="2003") +
+  annotate("text", x=2013, y=150, label="2018") +
   # labels and legend
   labs(x = "", y= expression(paste(italic(D[paw40])," [days/year]"))) +
   xlim(c(1900, 2023)) +
@@ -174,11 +177,11 @@ positions_points <- data.frame(
 
 
 pc_new <- ggplot() +
-  geom_polygon(data=positions, aes(x = x, y = y, fill="range obsclim-counterclim")) +
+  geom_polygon(data=positions, aes(x = x, y = y, fill="range observed-counterfactual")) +
   geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable, size=variable)) +
   scale_fill_manual(name="legend",
                     values = c(col2alpha(mycols['green'], 0.5)),
-                    labels = c("range obsclim-counterclim")) +
+                    labels = c("range 5-year running mean")) +
   scale_color_manual(name = "legend",
                      values=c("grey50","black"),
                      labels=c("annual mean","5-year running mean")) +
@@ -312,7 +315,7 @@ pd
 
 png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
 plot_grid(pa_new, pb, pc_new, pd,
-          labels = 'AUTO', hjust = 0, vjust = 1,
+          labels = 'auto', hjust = -1, vjust = 1,
           align = "hv", axis="l",rel_widths = c(1.2,0.8,1.2,0.8))
 dev.off()
 
@@ -327,16 +330,16 @@ dev.off()
 ##########
 
 # try from here:
-pa_new2 <- pa_new + theme(axis.text.x = element_blank(),
-                          axis.ticks.x = element_blank(),
-                          axis.title.x = element_blank() )
-
-
-p_total <- (pa_new2 + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
-  (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
-
-#p_total + patchwork::plot_annotation(tag_levels = "a")
-p_total
+# pa_new2 <- pa_new + theme(axis.text.x = element_blank(),
+#                           axis.ticks.x = element_blank(),
+#                           axis.title.x = element_blank() )
+# 
+# 
+# p_total <- (pa_new2 + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
+#   (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
+# 
+# #p_total + patchwork::plot_annotation(tag_levels = "a")
+# p_total
 
 
 
