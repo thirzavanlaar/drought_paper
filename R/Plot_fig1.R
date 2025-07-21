@@ -4,10 +4,10 @@
 library(ggplot2)
 library(cowplot)
 library(RColorBrewer)
-library(ggtext)
+#library(ggtext)
 library(dplyr)
 library(reshape2)
-library(patchwork)
+#library(patchwork)
 
 
 draw_key_polygon3 <- function(data, params, size) {
@@ -69,7 +69,7 @@ abline(v=c(1976),lty=2,col='grey50')
 text(1976,147,"1976",pos=2,cex=0.9)
 points(c(1976),dwd_data_23[which(1961:2021 %in% c(1976)),2],pch=19,col=mycols["orange"])
 
-legend(1900,150,c("range obsclim","range counterclim","obs-DWD"),pch=c(15,15,NA),
+legend(1900,150,c("range factual","range counterfactual","obs-DWD"),pch=c(15,15,NA),
        col=c(col2alpha(mycols['darkblue'], 0.5),col2alpha(mycols['lightblue'], 0.5),"black"),lty=c(NA,NA,2),lwd = c(NA,NA,2),bty="n",pt.cex = 2,cex=0.8)
 pa <- recordPlot()
 
@@ -85,11 +85,11 @@ positions_points <- data.frame(
 
 pa_new <- ggplot() +
   geom_polygon(data=positions_obs, aes(x = x, y = y1, fill="range counterfactual")) +
-  geom_polygon(data=positions_obs, aes(x = x, y = y2, fill="range observed")) +
+  geom_polygon(data=positions_obs, aes(x = x, y = y2, fill="range factual")) +
   geom_line(data=dwd_data_23, aes(x=year, y=dwd, linetype="longdash")) +
   scale_fill_manual(name="legend",
                      values = c(col2alpha(mycols['lightblue'], 0.5), col2alpha(mycols['darkblue'], 0.5)),
-                     labels = c("range counterfactual","range observed")) +
+                     labels = c("range counterfactual","range factual")) +
   scale_linetype_manual(name = "legend",
                        values=c("longdash"),
                        labels=c("DWD")) +
@@ -153,7 +153,7 @@ points(c(1976),attribution_data$avg[which(1901:2023 %in% c(1976))],pch=19,col=my
 #text(1976,25,"1976",pos=2,cex=0.9)
 text(1905,4.2,"7 days",pos=3,cex=0.9)
 
-legend(1900,30,c("range obsclim-counterclim","5-year running mean","annual mean","20CRv3-ERA5 average 2018-2022"),pch=c(15,NA,NA,NA),
+legend(1900,30,c("range factual-counterfactual","5-year running mean","annual mean","20CRv3-ERA5 average 2018-2022"),pch=c(15,NA,NA,NA),
        col=c(col2alpha(mycols['green'], 0.5),"black","grey50","#2B661A"),lty=c(NA,2,1,1),lwd = c(NA,2,2,3),bty="n",pt.cex = 2,cex=0.8)
 
 pc <- recordPlot()  
@@ -177,7 +177,7 @@ positions_points <- data.frame(
 
 
 pc_new <- ggplot() +
-  geom_polygon(data=positions, aes(x = x, y = y, fill="range observed-counterfactual")) +
+  geom_polygon(data=positions, aes(x = x, y = y, fill="range factual-counterfactual")) +
   geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable, size=variable)) +
   scale_fill_manual(name="legend",
                     values = c(col2alpha(mycols['green'], 0.5)),

@@ -1,31 +1,55 @@
 
-calculate_return_periods <- function(dataset) {
+calculate_return_periods <- function(dataset, distribution='gamma') {
   
   return_levels <- seq(1, 365)
   
   if (dim(dataset)[2] > 1) {
     return_periods <- list()
     for (name in colnames(dataset)) {
-      fit_params <- fitdist(as.vector(na.omit(dataset[[name]])), 'gamma')
-      return_periods[[name]] <-
+      fit_params <- fitdist(as.vector(na.omit(dataset[[name]])), distribution)
+      if (distribution=='weibull') {
+        return_periods[[name]] <-
+          1 / (1 - pweibull(return_levels,
+                          shape=fit_params$estimate[['shape']],
+                          scale=fit_params$estimate[['scale']]))
+      } else {
+        return_periods[[name]] <-
+          1 / (1 - pgamma(return_levels,
+                          shape=fit_params$estimate[['shape']],
+                          rate=fit_params$estimate[['rate']]))
+      }
+    }
+    fit_params <- fitdist(rowMeans(dataset, na.rm=T), distribution)
+    if (distribution=='weibull') {
+      return_periods[['all']] <- 
+        1 / (1 - pweibull(return_levels,
+                        shape=fit_params$estimate[['shape']],
+                        scale=fit_params$estimate[['scale']]))
+    } else {
+      return_periods[['all']] <- 
         1 / (1 - pgamma(return_levels,
                         shape=fit_params$estimate[['shape']],
                         rate=fit_params$estimate[['rate']]))
     }
-    fit_params <- fitdist(rowMeans(dataset, na.rm=T), 'gamma')
-    return_periods[['all']] <- 
-      1 / (1 - pgamma(return_levels,
-                      shape=fit_params$estimate[['shape']],
-                      rate=fit_params$estimate[['rate']]))
   } else {
-    fit_params <- fitdist(dataset$value, 'gamma')
-    return_periods <- 
-      1 / (1 - pgamma(return_levels,
-                      shape=fit_params$estimate[['shape']],
-                      rate=fit_params$estimate[['rate']]))
+    fit_params <- fitdist(dataset$value, distribution)
+    if (distribution=='weibull') {
+      return_periods <- 
+        1 / (1 - pweibull(return_levels,
+                        shape=fit_params$estimate[['shape']],
+                        scale=fit_params$estimate[['scale']]))
+    } else {
+      return_periods <- 
+        1 / (1 - pgamma(return_levels,
+                        shape=fit_params$estimate[['shape']],
+                        rate=fit_params$estimate[['rate']]))
+    }
+    
   }
   return (return_periods)
 }
+
+
 
 get_extremes <- function(dwd, cf, obs) {
   
@@ -184,7 +208,7 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   png(filename=filename, width = 14, height = 10, res = 300, pointsize = 12, units = "cm")
   par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
 
-  plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 300), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
+  plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 250), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
   axis(1)
   axis(2)
   polygon(xfut, yfut,
@@ -203,13 +227,19 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   lines(med45, return_levels, col = other_cols[2], lwd = 2, type="o", pch=16, cex=0.7)
   lines(med70, return_levels, col = other_cols[3], lwd = 2, type="o", pch=17, cex=0.7)
   lines(med85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
-  lines(dwd, return_levels, col = "black", lwd = 2, type="o", pch=18, cex=0.7)
+  #lines(dwd, return_levels, col = "black", lwd = 2, type="o", pch=18, cex=0.7)
   
   abline(h = maxlevel, lwd = 1, lty = 3)
   abline(v = rp_maxevent, lwd = 1, lty = 3)
   points(rp_maxevent, maxlevel, pch = 16)
   
-  legend("topleft", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","2018 values DWD"),
+  
+  rl_hist_maxevent <- which(abs(medhist - rp_maxevent) == min(abs(medhist - rp_maxevent)))
+  rp_hist_maxlevel <- medhist[maxlevel]
+  points(rp_maxevent, rl_hist_maxevent, pch = 16, col = blues_plot[4])
+  points(rp_hist_maxlevel, maxlevel, pch = 16, col = blues_plot[4])
+  
+  legend("bottomright", c("range SSP126-SSP585", "median SSP126", "median SSP245", "median SSP370", "median SSP585", "median + range historic","2018 values DWD"),
          bty = "n",
          lty = c(NA, 1, 1, 1, 1, 1, NA),
          lwd = c(2,2, 2, 2, 2, 2, 2),
@@ -220,25 +250,45 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
   dev.off()
   
   #
+  rl_hist_maxevent <- which(abs(medhist - rp_maxevent) == min(abs(medhist - rp_maxevent)))
+  rl_126_maxevent <- which(abs(med26 - rp_maxevent) == min(abs(med26 - rp_maxevent)))
+  rl_245_maxevent <- which(abs(med45 - rp_maxevent) == min(abs(med45 - rp_maxevent)))
   rl_370_maxevent <- which(abs(med70 - rp_maxevent) == min(abs(med70 - rp_maxevent)))
   rl_585_maxevent <- which(abs(med85 - rp_maxevent) == min(abs(med85 - rp_maxevent)))
   
+  rp_hist_maxlevel <- medhist[maxlevel]
+  rp_126_maxlevel <- med26[maxlevel]
+  rp_245_maxlevel <- med45[maxlevel]
   rp_370_maxlevel <- med70[maxlevel]
   rp_585_maxlevel <- med85[maxlevel]
   
+  print('print these again:')
   print('points on vertical return period line')
+  print('hist:')
+  print(rl_hist_maxevent)
+  print('126:')
+  print(rl_126_maxevent)
+  print('245:')
+  print(rl_245_maxevent)
   print('370:')
   print(rl_370_maxevent)
   print('585:')
   print(rl_585_maxevent)
   
   print('points on horizontal return level line')
+  print('hist:')
+  print(rp_hist_maxlevel)
+  print('126:')
+  print(rp_126_maxlevel)
+  print('245:')
+  print(rp_245_maxlevel)
   print('370:')
   print(rp_370_maxlevel)
   print('585:')
   print(rp_585_maxlevel)
   
 }
+
 
 plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, filename) {
   # datasets : list with the five different sets of simulations
@@ -248,10 +298,7 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
   
   return_levels <- seq(1, 365)
   sim_names <- c('one', 'two', 'three', 'four', 'five')
-  allssp26 <- datasets[['ssp26']][sim_names]
-  allssp45 <- datasets[['ssp45']][sim_names]
-  allssp70 <- datasets[['ssp70']][sim_names]
-  allssp85 <- datasets[['ssp85']][sim_names]
+
   allssp26_conversion <- datasets[['ssp26_conversion']][sim_names]
   allssp45_conversion <- datasets[['ssp45_conversion']][sim_names]
   allssp70_conversion <- datasets[['ssp70_conversion']][sim_names]
@@ -338,4 +385,67 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
   
 }
 
+
+
+get_values_inidividual_models <- function(datasets, dwd, max_events) {
+  # datasets : list with the five different sets of simulations
+  # (historical, SSP26, SSP45, SSP70, SSP85).
+  return_levels <- seq(1, 365)
+  sim_names <- c('one', 'two', 'three', 'four', 'five')
+  allhist <- datasets[['historical']][sim_names]
+  allssp26 <- datasets[['ssp26']][sim_names]
+  allssp45 <- datasets[['ssp45']][sim_names]
+  allssp70 <- datasets[['ssp70']][sim_names]
+  allssp85 <- datasets[['ssp85']][sim_names]
+  maxlevel <- max_events[['dwd']]
+  rp_maxevent <- dwd[round(maxlevel)]
+  
+  print('values for hist:')
+  for (i in seq(1,length(allhist))) {
+    print(i)
+    rl_maxevent <- which(abs(allhist[[i]] - rp_maxevent) == min(abs(allhist[[i]] - rp_maxevent)))
+    rp_maxlevel <- allhist[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+    }
+  
+  print('values for ssp126:')
+  for (i in seq(1,length(allssp26))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp26[[i]] - rp_maxevent) == min(abs(allssp26[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp26[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  print('values for ssp245:')
+  for (i in seq(1,length(allssp45))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp45[[i]] - rp_maxevent) == min(abs(allssp45[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp45[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  print('values for ssp370:')
+  for (i in seq(1,length(allssp70))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp70[[i]] - rp_maxevent) == min(abs(allssp70[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp70[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  print('values for ssp585:')
+  for (i in seq(1,length(allssp85))) {
+    print(i)
+    rl_maxevent <- which(abs(allssp85[[i]] - rp_maxevent) == min(abs(allssp85[[i]] - rp_maxevent)))
+    rp_maxlevel <- allssp85[[i]][maxlevel]
+    print(rl_maxevent)
+    print(rp_maxlevel)
+  }
+  
+  
+  
+}
 

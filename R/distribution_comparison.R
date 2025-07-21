@@ -20,4 +20,4 @@ plot_comparison <- function(dataset, filename) {
 
 }
 
-# TODO: find a way to save the output of gotstat as a table/data frame.
+# TODO: find a way to save the output of gofstat as a table/data frame.
