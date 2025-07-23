@@ -299,6 +299,10 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
   return_levels <- seq(1, 365)
   sim_names <- c('one', 'two', 'three', 'four', 'five')
 
+  allssp26 <- datasets[['ssp26']][sim_names]
+  allssp45 <- datasets[['ssp45']][sim_names]
+  allssp70 <- datasets[['ssp70']][sim_names]
+  allssp85 <- datasets[['ssp85']][sim_names]
   allssp26_conversion <- datasets[['ssp26_conversion']][sim_names]
   allssp45_conversion <- datasets[['ssp45_conversion']][sim_names]
   allssp70_conversion <- datasets[['ssp70_conversion']][sim_names]
@@ -313,6 +317,19 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
   med70_conversion <- apply(do.call(cbind, allssp70_conversion), 1, median, na.rm=T)
   med85_conversion <- apply(do.call(cbind, allssp85_conversion), 1, median, na.rm=T)
   
+  
+  maxfut <- apply(
+    do.call(cbind, c(allssp26_conversion, allssp45_conversion, allssp70_conversion, allssp85_conversion)),
+    1, max, na.rm=T)
+  minfut <- apply(
+    do.call(cbind, c(allssp26_conversion, allssp45_conversion, allssp70_conversion, allssp85_conversion)),
+    1, min, na.rm=T)
+  xfut <- c(maxfut[maxfut <= 1000], rev(minfut[minfut <= 1000]))
+  yfut <- c(return_levels[maxfut <= 1000], rev(return_levels[minfut <= 1000]))
+  
+  
+  
+  
   blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
   greens_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
   other_cols <- c("#fb607f","#f2c649","#ff7f0e","#ff3300")
@@ -323,18 +340,24 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
   plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 250), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
   axis(1)
   axis(2)
+  polygon(xfut, yfut,
+          density = -1,
+          col = col2alpha(greens_plot[2], 0.5),
+          border = col2alpha(greens_plot[2], 0.5)
+  )
+  
   
   #lines(obs[['all']], return_levels, col = "black", lwd = 2)
-  lines(med85, return_levels, col = other_cols[4], lwd = 2, type="o", pch=18, cex=0.7)
-  lines(med70, return_levels, col = other_cols[3], lwd = 2, type="o", pch=15, cex=0.7)
-  lines(med45, return_levels, col = other_cols[2], lwd = 2, type="o", pch=15, cex=0.7)
-  lines(med26, return_levels, col = other_cols[1], lwd = 2, type="o", pch=15, cex=0.7)
+  lines(med85, return_levels, col = col2alpha(other_cols[4], 0.3), lwd = 2, type="o", pch=18, cex=0.7)
+  lines(med70, return_levels, col = col2alpha(other_cols[3], 0.3), lwd = 2, type="o", pch=17, cex=0.7)
+  lines(med45, return_levels, col = col2alpha(other_cols[2], 0.3), lwd = 2, type="o", pch=16, cex=0.7)
+  lines(med26, return_levels, col = col2alpha(other_cols[1], 0.3), lwd = 2, type="o", pch=15, cex=0.7)
   
   
-  lines(med85_conversion, return_levels, col = other_cols[4], lwd = 2, lty=2)
-  lines(med70_conversion, return_levels, col = other_cols[3], lwd = 2, lty=2)
-  lines(med45_conversion, return_levels, col = other_cols[2], lwd = 2, lty=2)
-  lines(med26_conversion, return_levels, col = other_cols[1], lwd = 2, lty=2)
+  lines(med85_conversion, return_levels, col = other_cols[4], lwd = 2, lty=2, type="o", pch=18, cex=0.7)
+  lines(med70_conversion, return_levels, col = other_cols[3], lwd = 2, lty=2, type="o", pch=17, cex=0.7)
+  lines(med45_conversion, return_levels, col = other_cols[2], lwd = 2, lty=2, type="o", pch=16, cex=0.7)
+  lines(med26_conversion, return_levels, col = other_cols[1], lwd = 2, lty=2, type="o", pch=15, cex=0.7)
   
 
   abline(h = maxlevel, lwd = 1, lty = 3)

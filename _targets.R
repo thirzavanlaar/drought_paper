@@ -71,7 +71,7 @@ tar_source("R/preprocessing_maps.R")
 tar_source("R/create_map.R")
 tar_source("R/panels_figure1.R")
 tar_source("R/create_tables.R")
-tar_source("R/fit_poisson.R")
+
 
 # Target list.
 tar_plan(
@@ -112,10 +112,10 @@ tar_plan(
                filename='_targets/user/figures/return_periods.png'
              )),
   # Calculate return periods for historical and future scenarios.
-  ssp_data = read_ssp_data(),
+  ssp_data = read_ssp_data(conversion=FALSE),
   ssp_data_conversion = read_ssp_data(conversion=TRUE),
   hist_data = read_hist(),
-  wscenday = make_new_wscenday_conversion(ssp_data), 
+  wscenday = make_new_wscenday(hist_data, ssp_data), 
   wscenday_conversion = make_new_wscenday_conversion(ssp_data_conversion), 
   #tar_file_read(wscenday, "data/wscenday_fig3_new.rds", readRDS(!!.x)),
   
@@ -129,22 +129,22 @@ tar_plan(
       setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp26 = calculate_return_periods(
-    t(wscenday[1:5, Issp]) %>%
-      data.frame() %>%
-      setNames(sim_names), distribution='weibull'
-  ),
-  return_periods_ssp45 = calculate_return_periods(
     t(wscenday[6:10, Issp]) %>%
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
-  return_periods_ssp70 = calculate_return_periods(
+  return_periods_ssp45 = calculate_return_periods(
     t(wscenday[11:15, Issp]) %>%
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
-  return_periods_ssp85 = calculate_return_periods(
+  return_periods_ssp70 = calculate_return_periods(
     t(wscenday[16:20, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names), distribution='weibull'
+  ),
+  return_periods_ssp85 = calculate_return_periods(
+    t(wscenday[21:25, Issp]) %>%
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
@@ -152,37 +152,37 @@ tar_plan(
   return_periods_ssp26_conversion = calculate_return_periods(
     t(wscenday_conversion[1:5, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp45_conversion = calculate_return_periods(
     t(wscenday_conversion[6:10, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp70_conversion = calculate_return_periods(
     t(wscenday_conversion[11:15, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
   return_periods_ssp85_conversion = calculate_return_periods(
     t(wscenday_conversion[16:20, Issp]) %>%
       data.frame() %>%
-      setNames(sim_names)
+      setNames(sim_names), distribution='weibull'
   ),
-  # tar_target(scenario_return_periods,
-  #            plot_scenario_return_periods(
-  #              datasets=list(
-  #                "obs"=obs_return_periods,
-  #                "historical"=return_periods_hist,
-  #                "ssp26"=return_periods_ssp26,
-  #                "ssp45"=return_periods_ssp45,
-  #                "ssp70"=return_periods_ssp70,
-  #                "ssp85"=return_periods_ssp85
-  #              ),
-  #              dwd_return_periods,
-  #              max_events=max_events,
-  #              filename='_targets/user/figures/scenario_return_periods.png')
-  #   ),
+  tar_target(scenario_return_periods,
+             plot_scenario_return_periods(
+               datasets=list(
+                 "obs"=obs_return_periods,
+                 "historical"=return_periods_hist,
+                 "ssp26"=return_periods_ssp26,
+                 "ssp45"=return_periods_ssp45,
+                 "ssp70"=return_periods_ssp70,
+                 "ssp85"=return_periods_ssp85
+               ),
+               dwd_return_periods,
+               max_events=max_events,
+               filename='_targets/user/figures/scenario_return_periods.png')
+    ),
   tar_target(scenario_return_periods_conversion,
              plot_scenario_return_periods_conversion(
                datasets=list(
