@@ -6,8 +6,7 @@ custom_weighted_mean <- function(row) {
 
 
 get_data <- function(folder, file_start, spatial_average=TRUE, only2018=FALSE) {
-  #simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
-  #simdat <- simdat[order(simdat$id2), ]
+  print('do all these new')
   repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
   file_endings <- c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
   

@@ -68,15 +68,7 @@ make_df_weham <- function(wehamdata) {
     summarise(age = mean(Al_ba3, na.rm=T))
   gf_new <- left_join(gf_new, ageAl, join_by(id))
   
-  # add elevation
-  #all_plots <- unique(wehamdata$id)
-  #idx_plots <- match(all_plots,wehamdata$id) # first occurrence
-  #elevation <- wehamdata$Hoehe3[idx_plots]
-  #elevation_df <- data.frame(plot_id=all_plots, elevation=elevation)
-  
-  #df_weham <- left_join(gf_new, elevation_df, join_by(id==plot_id))
   df_weham <- gf_new
-  
   return(df_weham)
 }
 

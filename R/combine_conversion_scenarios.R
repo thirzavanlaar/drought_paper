@@ -5,19 +5,19 @@ compute_avg <- function(data, simdat) {
   return(avg_value)
 }
 
-combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spruce, df_conversion_pine, simdat){
+combine_scenarios <- function(pine, spruce, df_conversion_spruce, df_conversion_pine, simdat){
   #TODO replace this with get_data function in data_preprocessing?
-  spruce1 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_1_7000.rds"))
-  spruce2 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_7001_14000.rds"))
-  spruce3 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_14001_21000.rds"))
-  spruce4 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_21001_28000.rds"))
-  spruce5 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_28001_35000.rds"))
-  spruce6 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_35001_42000.rds"))
-  spruce7 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_42001_48503.rds"))
-  spruce_all <- cbind(spruce1, spruce2, spruce3, spruce4, spruce5, spruce6, spruce7)
-  
-  spruce <- spruce_all[58,]
-  rm(spruce1, spruce2, spruce3, spruce4, spruce5, spruce6, spruce7)
+  # spruce1 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_1_7000.rds"))
+  # spruce2 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_7001_14000.rds"))
+  # spruce3 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_14001_21000.rds"))
+  # spruce4 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_21001_28000.rds"))
+  # spruce5 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_28001_35000.rds"))
+  # spruce6 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_35001_42000.rds"))
+  # spruce7 <- readRDS(paste0("data/conversion_scenarios/",spruce_scenario,"/outlist_day40_42001_48503.rds"))
+  # spruce_all <- cbind(spruce1, spruce2, spruce3, spruce4, spruce5, spruce6, spruce7)
+  # 
+  # spruce <- spruce_all[58,]
+  # rm(spruce1, spruce2, spruce3, spruce4, spruce5, spruce6, spruce7)
   
   df_spruce <- data.frame(
     plot=seq(1,48503),
@@ -25,17 +25,17 @@ combine_scenarios <- function(pine_scenario, spruce_scenario, df_conversion_spru
   )
   
   ##### for pine
-  pine1 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_1_7000.rds"))
-  pine2 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_7001_14000.rds"))
-  pine3 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_14001_21000.rds"))
-  pine4 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_21001_28000.rds"))
-  pine5 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_28001_35000.rds"))
-  pine6 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_35001_42000.rds"))
-  pine7 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_42001_48503.rds"))
-  pine_all <- cbind(pine1, pine2, pine3, pine4, pine5, pine6, pine7)
-  
-  pine <- pine_all[58,]
-  rm(pine1, pine2, pine3, pine4, pine5, pine6, pine7)
+  # pine1 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_1_7000.rds"))
+  # pine2 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_7001_14000.rds"))
+  # pine3 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_14001_21000.rds"))
+  # pine4 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_21001_28000.rds"))
+  # pine5 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_28001_35000.rds"))
+  # pine6 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_35001_42000.rds"))
+  # pine7 <- readRDS(paste0("data/conversion_scenarios/",pine_scenario,"/outlist_day40_42001_48503.rds"))
+  # pine_all <- cbind(pine1, pine2, pine3, pine4, pine5, pine6, pine7)
+  # 
+  # pine <- pine_all[58,]
+  # rm(pine1, pine2, pine3, pine4, pine5, pine6, pine7)
   
   df_pine <- data.frame(
     plot=seq(1,48503),
@@ -91,7 +91,16 @@ make_timeseries_combination <- function(combination_1, combination_2, combinatio
   return(timeseries)
 }
 
-
+make_timeseries <- function(timestep_1, timestep_2, timestep_3, timestep_4) {
+  
+  avg_1 <- custom_weighted_mean(timestep_1)
+  avg_2 <- custom_weighted_mean(timestep_2)
+  avg_3 <- custom_weighted_mean(timestep_3)
+  avg_4 <- custom_weighted_mean(timestep_4)
+  
+  timeseries <- c(avg_1, avg_2, avg_3, avg_4)
+  return(timeseries)
+}
 
 make_overview_results <- function(combination_fast, combination_slow) {
   time_axis <- c(15, 20, 25, 30)
@@ -105,7 +114,7 @@ make_overview_results <- function(combination_fast, combination_slow) {
 
 make_map_attribution_offset <- function(conversed, attribution, dwd) {
   #difference <- as.numeric(dwd$mean_Dpaw40) - conversed$dpaw_new
-  difference <- as.numeric(dwd$mean_Dpaw40) - conversed
+  difference <- as.numeric(dwd$mean_Dpaw40) - as.numeric(conversed)
   contribution <- difference/attribution$diff
   contribution[contribution==Inf] <- 0.0001
   contribution[is.infinite(contribution)] <- 0.0001

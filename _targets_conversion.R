@@ -41,9 +41,9 @@ tar_plan(
   df_spruce_ordered = make_df_spruce(df_for_selection),
   df_pine_ordered = make_df_pine(df_for_selection),
   df_pinespruce_ordered = make_df_pinespruce(df_spruce_ordered, df_pine_ordered),
-  df_pine_ordered_withoutage = make_df_pine_withoutage(df_for_selection),
-  df_needle_random = make_df_random(df_for_selection),
-  df_all_pine = make_df_all_pine(df_for_selection),
+  #df_pine_ordered_withoutage = make_df_pine_withoutage(df_for_selection),
+  #df_needle_random = make_df_random(df_for_selection),
+  df_all_pine = make_df_all_pine(df_for_selection), #needed to calculate conversion rate pine
   
   
   nadel_cutoff = 0.25,
@@ -57,12 +57,6 @@ tar_plan(
   #random_fast_tobeconverted = plot_selection(df_needle_random, scenario='fast', species='random'),
   pinespruce_fast_tobeconverted = plot_selection(df_pinespruce_ordered, scenario='fast', species='both', df_all_pine),
   pinespruce_slow_tobeconverted = plot_selection(df_pinespruce_ordered, scenario='slow', species='both', df_all_pine),
-  
-  
-  #fastspruce1_ranked = make_df_conversion1_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_1.csv"),
-  #fastspruce2_ranked = make_df_conversion2_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_2.csv"),
-  #fastspruce3_ranked = make_df_conversion3_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_3.csv"),
-  #fastspruce4_ranked = make_df_conversion4_ranked(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_ranked_4.csv"),
   
   # fastspruce1 = make_df_conversion1(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_1.csv"),
   # fastspruce2 = make_df_conversion2(spruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_spruce_2.csv"),
@@ -128,53 +122,73 @@ tar_plan(
   slowpinespruce4 = make_df_conversion4_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_4.csv"),
   
   
-  #fastpinespruce4_dpaw0 = make_df_conversion4_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinesprucedpaw0_4.csv"),
-  #slowpinespruce4_dpaw0 = make_df_conversion4_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinesprucedpaw0_4.csv"),
-  
-  
-  
-  # results for combined scenarios, old method
-  fast_pinespruce_4 = combine_scenarios("fast_pine_4", "fast_spruce_4", fastspruce4, fastpine4, simdat),
-  fast_pinespruce_3 = combine_scenarios("fast_pine_3", "fast_spruce_3", fastspruce3, fastpine3, simdat),
-  fast_pinespruce_2 = combine_scenarios("fast_pine_2", "fast_spruce_2", fastspruce2, fastpine2, simdat),
-  fast_pinespruce_1 = combine_scenarios("fast_pine_1", "fast_spruce_1", fastspruce1, fastpine1, simdat),
-
-  slow_pinespruce_4 = combine_scenarios("slow_pine_4", "slow_spruce_4", slowspruce4, slowpine4, simdat),
-  slow_pinespruce_3 = combine_scenarios("slow_pine_3", "slow_spruce_3", slowspruce3, slowpine3, simdat),
-  slow_pinespruce_2 = combine_scenarios("slow_pine_2", "slow_spruce_2", slowspruce2, slowpine2, simdat),
-  slow_pinespruce_1 = combine_scenarios("slow_pine_1", "slow_spruce_1", slowspruce1, slowpine1, simdat),
-
-  timeseries_combination_fast = make_timeseries_combination(fast_pinespruce_1, fast_pinespruce_2, fast_pinespruce_3, fast_pinespruce_4),
-  timeseries_combination_slow = make_timeseries_combination(slow_pinespruce_1, slow_pinespruce_2, slow_pinespruce_3, slow_pinespruce_4),
   #combination_fast = c(fast_pinespruce_1[[1]], fast_pinespruce_2[[1]], fast_pinespruce_3[[1]], fast_pinespruce_4[[1]]),
   #combination_slow = c(slow_pinespruce_1[[1]], slow_pinespruce_2[[1]], slow_pinespruce_3[[1]], slow_pinespruce_4[[1]]),
 
   #results_combination = make_overview_results(combination_fast, combination_slow),
   
-  #values_fast_spruce = get_valuesallplots_scenario("fast_spruce_4"),
-  #values_fast_pine = get_valuesallplots_scenario("fast_pine_4"),
-  #values_slow_spruce = get_valuesallplots_scenario("slow_spruce_4"),
-  #values_slow_pine = get_valuesallplots_scenario("slow_pine_4"),
+  
   
   ###############################
   # Values for maps
-  values_fast_spruce = get_data("data/conversion_scenarios/fast_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_fast_pine = get_data("data/conversion_scenarios/fast_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_slow_spruce = get_data("data/conversion_scenarios/slow_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_slow_pine = get_data("data/conversion_scenarios/slow_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_slow_pinespruce = get_data("data/conversion_scenarios/slow_pinespruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
-  values_fast_pinespruce = get_data("data/conversion_scenarios/fast_pinespruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_spruce_4 = get_data("data/conversion_scenarios/fast_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_pine_4 = get_data("data/conversion_scenarios/fast_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_spruce_4 = get_data("data/conversion_scenarios/slow_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_pine_4 = get_data("data/conversion_scenarios/slow_pine_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  #values_slow_pinespruce = get_data("data/conversion_scenarios/slow_pinespruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  #values_fast_pinespruce = get_data("data/conversion_scenarios/fast_pinespruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  ## all values:
+  values_fast_spruce_3 = get_data("data/conversion_scenarios/fast_spruce_3/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_pine_3 = get_data("data/conversion_scenarios/fast_pine_3/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_spruce_3 = get_data("data/conversion_scenarios/slow_spruce_3/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_pine_3 = get_data("data/conversion_scenarios/slow_pine_3/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  
+  values_fast_spruce_2 = get_data("data/conversion_scenarios/fast_spruce_2/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_pine_2 = get_data("data/conversion_scenarios/fast_pine_2/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_spruce_2 = get_data("data/conversion_scenarios/slow_spruce_2/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_pine_2 = get_data("data/conversion_scenarios/slow_pine_2/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  
+  values_fast_spruce_1 = get_data("data/conversion_scenarios/fast_spruce_1/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_fast_pine_1 = get_data("data/conversion_scenarios/fast_pine_1/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_spruce_1 = get_data("data/conversion_scenarios/slow_spruce_1/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  values_slow_pine_1 = get_data("data/conversion_scenarios/slow_pine_1/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
+  
+  
+  
+  
+  #contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
+  contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce_4, input_map_attribution, input_map_dwd),
+  contribution_fast_pine = make_map_attribution_offset(values_fast_pine_4, input_map_attribution, input_map_dwd),
 
-  #contribution_fast_pinespruce = make_map_attribution_offset(values_fast_pinespruce, input_map_attribution, input_map_dwd),
-  contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
-  contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce, input_map_attribution, input_map_dwd),
-  contribution_fast_pine = make_map_attribution_offset(values_fast_pine, input_map_attribution, input_map_dwd),
+  
+  #contribution_slow_pinespruce = make_map_attribution_offset(slow_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
+  contribution_slow_spruce = make_map_attribution_offset(values_slow_spruce_4, input_map_attribution, input_map_dwd),
+  contribution_slow_pine = make_map_attribution_offset(values_slow_pine_4, input_map_attribution, input_map_dwd),
 
-  #contribution_slow_pinespruce = make_map_attribution_offset(values_slow_pinespruce, input_map_attribution, input_map_dwd),
-  contribution_slow_pinespruce = make_map_attribution_offset(slow_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
-  contribution_slow_spruce = make_map_attribution_offset(values_slow_spruce, input_map_attribution, input_map_dwd),
-  contribution_slow_pine = make_map_attribution_offset(values_slow_pine, input_map_attribution, input_map_dwd),
-
+  timeseries_pine_fast = make_timeseries(values_fast_pine_1, values_fast_pine_2, values_fast_pine_3, values_fast_pine_4),
+  timeseries_pine_slow = make_timeseries(values_slow_pine_1, values_slow_pine_2, values_slow_pine_3, values_slow_pine_4),
+  timeseries_spruce_fast = make_timeseries(values_fast_spruce_1, values_fast_spruce_2, values_fast_spruce_3, values_fast_spruce_4),
+  timeseries_spruce_slow = make_timeseries(values_slow_spruce_1, values_slow_spruce_2, values_slow_spruce_3, values_slow_spruce_4),
+  
+  
+  ##################################
+  # results for combined scenarios, old method
+  values_fast_pinespruce_4 = combine_scenarios(values_fast_pine_4, values_fast_spruce_4, fastspruce4, fastpine4, simdat),
+  values_fast_pinespruce_3 = combine_scenarios(values_fast_pine_3, values_fast_spruce_3, fastspruce3, fastpine3, simdat),
+  values_fast_pinespruce_2 = combine_scenarios(values_fast_pine_2, values_fast_spruce_2, fastspruce2, fastpine2, simdat),
+  values_fast_pinespruce_1 = combine_scenarios(values_fast_pine_1, values_fast_spruce_1, fastspruce1, fastpine1, simdat),
+  
+  values_slow_pinespruce_4 = combine_scenarios(values_slow_pine_4, values_slow_spruce_4, slowspruce4, slowpine4, simdat),
+  values_slow_pinespruce_3 = combine_scenarios(values_slow_pine_3, values_slow_spruce_3, slowspruce3, slowpine3, simdat),
+  values_slow_pinespruce_2 = combine_scenarios(values_slow_pine_2, values_slow_spruce_2, slowspruce2, slowpine2, simdat),
+  values_slow_pinespruce_1 = combine_scenarios(values_slow_pine_1, values_slow_spruce_1, slowspruce1, slowpine1, simdat),
+  
+  timeseries_combination_fast = make_timeseries_combination(values_fast_pinespruce_1, values_fast_pinespruce_2, values_fast_pinespruce_3, values_fast_pinespruce_4),
+  timeseries_combination_slow = make_timeseries_combination(values_slow_pinespruce_1, values_slow_pinespruce_2, values_slow_pinespruce_3, values_slow_pinespruce_4),
+  
+  contribution_slow_pinespruce = make_map_attribution_offset(values_slow_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
+  contribution_fast_pinespruce = make_map_attribution_offset(values_fast_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
+  
   # Make map objects
   tar_target(map_fast_pinespruce,
              create_map_object(
