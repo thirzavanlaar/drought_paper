@@ -28,7 +28,8 @@ tar_option_set(
                "ncdf4",
                "raster",
                "fields",
-               "sp")
+               "sp",
+               "reshape2")
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
