@@ -202,15 +202,15 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
     geom_line(data=lines_for_plot, aes(x=value, y=return_levels, group=variable, color=variable),na.rm = TRUE, linewidth=1) +
     scale_fill_manual(name="legend",
                       values = c(col2alpha(greens_plot[3], 0.5),col2alpha(blues_plot[3], 0.5)),
-                      labels = c("range factual","range counterfactual")) +
+                      labels = c("range counterfactual","range factual")) +
     scale_color_manual(name = "legend",
                        values=c("black",greens_plot[3],blues_plot[3]),
                        labels=c("DWD","mean counterfactual","mean factual")) +
     # # extras
-    geom_vline(xintercept = rp_maxevent, linetype="dashed", color = "grey50", size=0.2) +
-    geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", size=0.2) +
+    geom_vline(xintercept = rp_maxevent, linetype="dashed", color = "grey50", linewidth=0.2) +
+    geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", linewidth=0.2) +
     geom_point(data=positions_points_rp, aes(x=x, y=y),colour=c(other_cols[2],other_cols[2]),size=2) +
-    geom_point(data=positions_points_rl, aes(x=x, y=y),colour=c(other_cols[3],other_cols[3]),size=2) +
+    geom_point(data=positions_points_rl, aes(x=x, y=y),colour=c(other_cols[1],other_cols[1]),size=2) +
     geom_point(data=positions_points_dwd, aes(x=x, y=y),colour=c("black"),size=2) +
     # # labels and legend
     labs(x = "Return period [year]", y= expression(paste(italic(D[paw40])," [days/year]"))) +
@@ -218,10 +218,10 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
     ylim(c(0, 250)) +
     guides(fill = guide_legend(position="inside"),
            color = guide_legend(position="inside"))+
-    theme_classic() +
-    theme(legend.position.inside = c(0.8, 0.19),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+    theme_classic(base_size = 20) +
+    theme(legend.position.inside = c(0.75, 0.21),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
           plot.tag = element_text(),
-          plot.margin=unit(c(0,0,0,0.5), 'cm'))
+          plot.margin=unit(c(0,0,0,0), 'cm'))
   return(pa)
 }
 
@@ -390,25 +390,27 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
     y = c(rl_hist_maxevent, maxlevel)
   )
   
-  #654A85
-  
   ### New plot ###
   pb <- ggplot() +
-    geom_polygon(data=positions_scenarios, aes(x = x, y = y1, fill="range scenarios")) +
+    geom_polygon(data=positions_scenarios, aes(x = x, y = y1, fill="range SSP126-SSP585")) +
     geom_polygon(data=positions_scenarios_hist, aes(x = x, y = y1, fill="range historical")) +
-    geom_line(data=lines_for_plot, aes(x=value, y=return_levels, group=variable, color=variable),na.rm = TRUE, linewidth=1) +
+    geom_line(data=lines_for_plot, aes(x=value, y=return_levels, group=variable, color=variable, shape=variable),na.rm = TRUE, linewidth=1) +
+    geom_point(data=lines_for_plot, aes(x=value, y=return_levels, group=variable,shape=variable, color=variable),na.rm = TRUE, size=2) +
     scale_fill_manual(name="legend",
                       values = c(col2alpha(other_cols[3], 0.5),col2alpha(other_cols[2], 0.5)),
-                      labels = c("range historical","range future scenarios")) +
+                      labels = c("range historical","range SSP126-SSP585")) +
     # scale_linetype_manual(name = "legend",
     #                       values=c("longdash"),
     #                       labels="something") +
+    scale_shape_manual(name = "legend",
+                       values=c(NA,8,17,15,18),
+                       labels=c("median historical","median SSP585","median SSP370","median SSP245","median SSP126")) +
     scale_color_manual(name = "legend",
-                       values=c(other_cols[3:5],blues_plot[6], greens_plot[6]),
-                       labels=c("historical","SSP585","SSP370","SSP245","SSP126")) +
+                       values=c(other_cols[3:5], greens_plot[6],blues_plot[6]),
+                       labels=c("median historical","median SSP585","median SSP370","median SSP245","median SSP126")) +
     # # extras
-    geom_vline(xintercept = rp_maxevent, linetype="dashed", color = "grey50", size=0.2) +
-    geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", size=0.2) +
+    geom_vline(xintercept = rp_maxevent, linetype="dashed", color = "grey50", linewidth=0.2) +
+    geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", linewidth=0.2) +
     geom_point(data=positions_points_dwd, aes(x=x, y=y),colour="black",size=2) +
     geom_point(data=positions_points_hist, aes(x=x, y=y),colour=other_cols[3],size=2) +
     # # labels and legend
@@ -417,9 +419,10 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
     ylim(c(0, 250)) +
     guides(fill = guide_legend(position="inside"),
            linetype = guide_legend(position="inside"),
-           color = guide_legend(position="inside")) +
-    theme_classic() +
-    theme(legend.position.inside = c(0.8, 0.24),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+           color = guide_legend(position="inside"),
+           shape = guide_legend(position="inside")) +
+    theme_classic(base_size = 20) +
+    theme(legend.position.inside = c(0.75, 0.24),legend.title=element_blank(), legend.spacing= unit(-0.35,'cm'),
           legend.background = element_rect(fill='transparent'),
           axis.line.y=element_blank(),axis.text.y = element_blank(),axis.ticks.y = element_blank(),
           plot.tag = element_text(),
@@ -586,31 +589,33 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
   pc <- ggplot() +
     geom_polygon(data=positions_conversion, aes(x = x, y = y1, fill="range conversion")) +
     geom_line(data=lines_for_plot, aes(x=value, y=return_levels, group=variable, color=variable),na.rm = TRUE, linewidth=1, linetype="longdash") +
+    geom_point(data=lines_for_plot, aes(x=value, y=return_levels, group=variable,shape=variable, color=variable),na.rm = TRUE, size=2) +
     scale_fill_manual(name="legend",
                       values = col2alpha(other_cols[1], 0.5),
                       labels = "range conversion") +
-    # scale_linetype_manual(name = "legend",
-    #                       values=c("longdash","longdash","longdash","longdash"),
-    #                       labels=c("SSP585","SSP370","SSP245","SSP126")) +
+    scale_shape_manual(name = "legend",
+                       values=c(8,17,15,18),
+                       labels=c("median SSP585 conversion","median SSP370 conversion","median SSP245 conversion","median SSP126 conversion")) +
     scale_color_manual(name = "legend",
-                       values=c(other_cols[4:5],blues_plot[6], greens_plot[6]),
-                       labels=c("SSP585","SSP370","SSP245","SSP126")) +
+                       values=c(other_cols[4:5], greens_plot[6],blues_plot[6]),
+                       labels=c("median SSP585 conversion","median SSP370 conversion","median SSP245 conversion","median SSP126 conversion")) +
     # # extras
-    geom_vline(xintercept = rp_maxevent, linetype="dashed", color = "grey50", size=0.2) +
-    geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", size=0.2) +
+    geom_vline(xintercept = rp_maxevent, linetype="dashed", color = "grey50", linewidth=0.2) +
+    geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", linewidth=0.2) +
     geom_point(data=positions_points, aes(x=x, y=y),colour="black",size=2) +
     # # labels and legend
-    labs(x = "Return period [year]", y= "") +
+    labs(x = "Return period [year]", y= NULL) +
     xlim(c(0, 800)) + 
     ylim(c(0, 250)) +
     guides(fill = guide_legend(position="inside"),
            linetype = guide_legend(position="inside"),
-           color = guide_legend(position="inside"))+
-    theme_classic() +
-    theme(legend.position.inside = c(0.8, 0.19),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
-          axis.line.y=element_blank(),axis.text.y = element_blank(),axis.ticks.y = element_blank(),
+           color = guide_legend(position="inside"),
+           shape = guide_legend(position="inside")) +
+    theme_classic(base_size = 20) +
+    theme(legend.position.inside = c(0.72, 0.21),legend.title=element_blank(), legend.spacing= unit(-0.35,'cm'),
+          axis.line.y=element_blank(),axis.text.y = element_blank(),axis.ticks.y = element_blank(),axis.ticks.length.y = unit(0, "mm"),
           plot.tag = element_text(),
-          plot.margin=unit(c(0,0,0,0.5), 'cm'))
+          plot.margin=unit(c(0,0,0,0), 'cm'))
   return(pc)
 }
 
