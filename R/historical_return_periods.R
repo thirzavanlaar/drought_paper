@@ -212,6 +212,7 @@ plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
     geom_point(data=positions_points_rp, aes(x=x, y=y),colour=c(other_cols[2],other_cols[2]),size=4) +
     geom_point(data=positions_points_rl, aes(x=x, y=y),colour=c(other_cols[1],other_cols[1]),size=4) +
     geom_point(data=positions_points_dwd, aes(x=x, y=y),colour=c("black"),size=4) +
+    geom_text(inherit.aes=FALSE, aes(x=0,y=240,label="a"),size=6) +
     # # labels and legend
     labs(x = "Return period [year]", y= expression(paste(italic(D[paw40])," [days/year]"))) +
     xlim(c(0, 800)) + 
@@ -413,6 +414,7 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
     geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", linewidth=0.2) +
     geom_point(data=positions_points_dwd, aes(x=x, y=y),colour="black",size=4) +
     geom_point(data=positions_points_hist, aes(x=x, y=y),colour=other_cols[3],size=4) +
+    geom_text(inherit.aes=FALSE, aes(x=0,y=240,label="b"),size=6) +
     # # labels and legend
     labs(x = "Return period [year]", y= "") +
     xlim(c(0, 800)) + 
@@ -603,6 +605,7 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
     geom_vline(xintercept = rp_maxevent, linetype="dashed", color = "grey50", linewidth=0.2) +
     geom_hline(yintercept = maxlevel, linetype="dashed", color = "grey50", linewidth=0.2) +
     geom_point(data=positions_points, aes(x=x, y=y),colour="black",size=4) +
+    geom_text(inherit.aes=FALSE, aes(x=0,y=240,label="c"),size=6) +
     # # labels and legend
     labs(x = "Return period [year]", y= NULL) +
     xlim(c(0, 800)) + 

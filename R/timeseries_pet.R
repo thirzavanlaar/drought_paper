@@ -20,80 +20,79 @@ col2alpha <- function(col, alpha) {
 
 pet_gfdl_126 <- readRDS("data/pet_values/ssp126_GFDL-ESM4_pet.rds")
 
+get_avg_germany <- function(dataset) {
+  avg_scen <- rep(NA, times=length(dataset[[1]]))
+  for (i in seq(1,length(dataset[[1]]))) { #loop over all timesteps
+    all_vals <- sapply(dataset, '[[', i)
+    spatial_avg <- mean(all_vals, na.rm=T)
+    avg_scen[i] <- spatial_avg
+  }
+  return(avg_scen)
+}
+
+
+
+
+scenarios <- all_pet_files[]
+
+
+get_name <- function(x) {
+  name <- strsplit(x, "[_]")[[1]][1]
+  return(name)
+}
+
+all_names <- sapply(all_pet_files, get_name)
+
+
+
+avg_scen <- rep(NA, times=length(pet_gfdl_126[[1]]))
+for (i in seq(1,length(pet_gfdl_126[[1]]))) { #loop over all timesteps
+  all_vals <- sapply(pet_gfdl_126, '[[', i)
+  spatial_avg <- mean(all_vals, na.rm=T)
+  avg_scen[i] <- spatial_avg
+}
+
+
+
 
 
 ##################
-# preprocessing
-# these are the WSTAT identifiers
-namcli <- names(pet_gfdl_126)
-# these are just the WSTAT
-idcli <- as.integer(as.numeric(sapply(pet_gfdl_126, function(x) {
-  return(unlist(strsplit(x, "b"))[1])
-})))
+
+all_pet_files <- list.files("data/pet_values")
+
+models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
+
+all_data <- data.frame(matrix(ncol=20,nrow=31046, dimnames=list(NULL, all_pet_files[6:length(all_pet_files)])))
 
 
-names(climDWD) <- idcli
-for (i in names(climDWD)) {
-  climDWD[[i]]$WSTAT <- as.integer(names(climDWD[i]))
-  climDWD[[i]]$year <- seq(1961, 2022)
+
+for (file in all_pet_files[6:length(all_pet_files)]) {
+  print(file)
+  pet_file <- readRDS(paste0("data/pet_values/",file))
+  avg_germany <- get_avg_germany(pet_file)
+  if (length(avg_germany)==31046) {
+    all_data[, file] <- avg_germany
+  } else {
+    print('length is different!')
+    print(length(avg_germany))
+  }
+  
 }
-climdwd_df <- do.call('rbind', climDWD)
 
 
 
 
 
 
-
-
+ssp126_data <- data.frame(ssp126_gfdl, ssp126_ipsl, ssp126_mpi, ssp126_mri, ssp126_uke)
+colnames(ssp126_data) <- c('gfdl', 'ipsl', 'mpi', 'mri', 'uke')
+ssp126_data$maximum <- apply(ssp126_data, 1, max, na.rm=TRUE)
+ssp126_data$minimum <- apply(ssp126_data, 1, min, na.rm=TRUE)
 
 
 
 
 #################################################################
-# Load future data
-
-file_endings = c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
-
-get_data <- function(folder, file_start) {
-  data_all = c()
-  for (ending in file_endings){
-    data = readRDS(paste0(folder, file_start, ending))
-    data_all = cbind(data_all, data)
-  }
-  mean_of_plots = apply(data_all*matrix(rep(simdat$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(simdat$repha)
-}
-
-ssp126_gfdl <- get_data("../data/ssp126_gfdl/","outlist_day40_")
-ssp245_gfdl <- get_data("../data/ssp245_gfdl/","outlist_day40_")
-ssp370_gfdl <- get_data("../data/ssp370_gfdl/","outlist_day40_")
-ssp585_gfdl <- get_data("../data/ssp585_gfdl/","outlist_day40_")
-
-ssp126_ipsl <- get_data("../data/ssp126_ipsl/","outlist_day40_")
-ssp245_ipsl <- get_data("../data/ssp245_ipsl/","outlist_day40_")
-ssp370_ipsl <- get_data("../data/ssp370_ipsl/","outlist_day40_")
-ssp585_ipsl <- get_data("../data/ssp585_ipsl/","outlist_day40_")
-
-ssp126_mri <- get_data("../data/ssp126_mri/","outlist_day40_")
-ssp245_mri <- get_data("../data/ssp245_mri/","outlist_day40_")
-ssp370_mri <- get_data("../data/ssp370_mri/","outlist_day40_")
-ssp585_mri <- get_data("../data/ssp585_mri/","outlist_day40_")
-
-ssp126_mpi <- get_data("../data/ssp126_mpi/","outlist_day40_")
-ssp245_mpi <- get_data("../data/ssp245_mpi/","outlist_day40_")
-ssp370_mpi <- get_data("../data/ssp370_mpi/","outlist_day40_")
-ssp585_mpi <- get_data("../data/ssp585_mpi/","outlist_day40_")
-
-ssp126_uke <- get_data("../data/ssp126_uke/","outlist_day40_")
-ssp245_uke <- get_data("../data/ssp245_uke/","outlist_day40_")
-ssp370_uke <- get_data("../data/ssp370_uke/","outlist_day40_")
-ssp585_uke <- get_data("../data/ssp585_uke/","outlist_day40_")
-
-hist_gfdl <- get_data("../data/hist_gfdl/","outlist_day40_")
-hist_ipsl <- get_data("../data/hist_ipsl/","outlist_day40_")
-hist_mri <- get_data("../data/hist_mri/","outlist_day40_")
-hist_mpi <- get_data("../data/hist_mpi/","outlist_day40_")
-hist_uke <- get_data("../data/hist_uke/","outlist_day40_")
 
 #############################################################################################################################
 # make dfs with timeseries
