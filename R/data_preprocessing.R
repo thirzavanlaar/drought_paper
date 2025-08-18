@@ -312,6 +312,7 @@ read_ssp_data <- function(conversion=FALSE) {
 
 
 read_hist <- function(conversion=FALSE) {
+  print('also new')
   if (conversion) {
     hist_gfdl <- get_data("data/conversion_scenarios/historical_gfdl/","outlist_day40_")
     hist_ipsl <- get_data("data/conversion_scenarios/historical_ipsl/","outlist_day40_")
@@ -337,7 +338,6 @@ read_hist <- function(conversion=FALSE) {
 }
 
 make_new_wscenday <- function(hist_data, ssp_data) {
-  
   all_data <- hist_data[,1:5]
   nr_of_nans <- length(hist_data[[1]])-length(ssp_data[[1]][[1]])
   
