@@ -152,7 +152,7 @@ tar_plan(
   ),
   ### for conversion scenarios
   return_periods_hist_conversion = calculate_return_periods(
-    t(wscenday[1:5, Ihist]) %>% #should be wscenday_conversion!!
+    t(wscenday[1:5, Ihist]) %>% # should be wscenday_conversion
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
