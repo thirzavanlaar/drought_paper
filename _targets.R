@@ -7,12 +7,6 @@
 library(targets)
 library(tarchetypes) # Load other packages as needed.
 
-#library(Kendall)
-#library(gridGraphics)
-#library(reshape2)
-#library(stringr)
-
-
 # Set target options:
 tar_option_set(
   # Packages that your targets need for their tasks.

@@ -73,24 +73,6 @@ tar_plan(
   slowpine3 = make_df_conversion3_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_3.csv"),
   slowpine4 = make_df_conversion4_dpaw0(pine_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pine_4.csv"),
   
-  # fastpinespruce1 = make_df_conversion1_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_1.csv"),
-  # fastpinespruce2 = make_df_conversion2_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_3.csv"),
-  # fastpinespruce3 = make_df_conversion3_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_3.csv"),
-  # fastpinespruce4 = make_df_conversion4_dpaw0(pinespruce_fast_tobeconverted, df_for_selection, nadel_cutoff, "df_fast_pinespruce_4.csv"),
-  # 
-  # slowpinespruce1 = make_df_conversion1_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_1.csv"),
-  # slowpinespruce2 = make_df_conversion2_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_2.csv"),
-  # slowpinespruce3 = make_df_conversion3_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_3.csv"),
-  # slowpinespruce4 = make_df_conversion4_dpaw0(pinespruce_slow_tobeconverted, df_for_selection, nadel_cutoff, "df_slow_pinespruce_4.csv"),
-  
-  
-  #combination_fast = c(fast_pinespruce_1[[1]], fast_pinespruce_2[[1]], fast_pinespruce_3[[1]], fast_pinespruce_4[[1]]),
-  #combination_slow = c(slow_pinespruce_1[[1]], slow_pinespruce_2[[1]], slow_pinespruce_3[[1]], slow_pinespruce_4[[1]]),
-
-  #results_combination = make_overview_results(combination_fast, combination_slow),
-  
-  
-  
   ###############################
   # Values for maps
   values_fast_spruce_4 = get_data("data/conversion_scenarios/fast_spruce_4/", "outlist_day40_", spatial_average=FALSE, only2018=TRUE),
@@ -115,12 +97,9 @@ tar_plan(
   
   ##################################
   # maps and timeseries for pine or spruce
-  #contribution_fast_pinespruce = make_map_attribution_offset(fast_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
   contribution_fast_spruce = make_map_attribution_offset(values_fast_spruce_4, input_map_attribution, input_map_dwd),
   contribution_fast_pine = make_map_attribution_offset(values_fast_pine_4, input_map_attribution, input_map_dwd),
 
-
-  #contribution_slow_pinespruce = make_map_attribution_offset(slow_pinespruce_4$dpaw_new, input_map_attribution, input_map_dwd),
   contribution_slow_spruce = make_map_attribution_offset(values_slow_spruce_4, input_map_attribution, input_map_dwd),
   contribution_slow_pine = make_map_attribution_offset(values_slow_pine_4, input_map_attribution, input_map_dwd),
 
@@ -130,7 +109,7 @@ tar_plan(
   timeseries_spruce_slow = make_timeseries(values_slow_spruce_1, values_slow_spruce_2, values_slow_spruce_3, values_slow_spruce_4),
   
   ##################################
-  # results for combined scenarios, old method of simply combining
+  # results for combined scenarios
   values_fast_pinespruce_4 = combine_scenarios(values_fast_pine_4, values_fast_spruce_4, fastspruce4, fastpine4, simdat),
   values_fast_pinespruce_3 = combine_scenarios(values_fast_pine_3, values_fast_spruce_3, fastspruce3, fastpine3, simdat),
   values_fast_pinespruce_2 = combine_scenarios(values_fast_pine_2, values_fast_spruce_2, fastspruce2, fastpine2, simdat),
