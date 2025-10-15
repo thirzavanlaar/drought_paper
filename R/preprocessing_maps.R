@@ -10,7 +10,8 @@ create_map_dwd <- function() {
     raw <- readRDS(filelist[i])
     raw <- as.data.frame(raw)
     colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
-    indeces_period <- which(1961:2021 %in% c(2018, 2019, 2020, 2021, 2022))
+    #raw <- raw[55:59,] #average over 2018-2022 (?) TODO this is wrong!?
+    #indeces_period <- which(1961:2021 %in% c(2018, 2019, 2020, 2021, 2022))
     indeces_only2018 <- which(1961:2021 %in% c(2018))
     raw <- raw[indeces_only2018,] #average over 2018-2022 (?) (was 55:59)
     means <- matrix(NA, nrow = ncol(raw), ncol = 2)

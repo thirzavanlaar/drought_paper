@@ -11,5 +11,4 @@ ipynb/
 *.rds
 *.nc
 *.nc4
-
 _targets/meta/meta

@@ -290,6 +290,125 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
 }
 
 
+plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, filename) {
+  # datasets : list with the five different sets of simulations
+  # (historical, SSP26, SSP45, SSP70, SSP85).
+  maxlevel <- max_events[['dwd']]
+  rp_maxevent <- dwd[round(maxlevel)]
+  
+  return_levels <- seq(1, 365)
+  sim_names <- c('one', 'two', 'three', 'four', 'five')
+
+  allssp26 <- datasets[['ssp26']][sim_names]
+  allssp45 <- datasets[['ssp45']][sim_names]
+  allssp70 <- datasets[['ssp70']][sim_names]
+  allssp85 <- datasets[['ssp85']][sim_names]
+  allssp26_conversion <- datasets[['ssp26_conversion']][sim_names]
+  allssp45_conversion <- datasets[['ssp45_conversion']][sim_names]
+  allssp70_conversion <- datasets[['ssp70_conversion']][sim_names]
+  allssp85_conversion <- datasets[['ssp85_conversion']][sim_names]
+  
+  med26 <- apply(do.call(cbind, allssp26), 1, median, na.rm=T)
+  med45 <- apply(do.call(cbind, allssp45), 1, median, na.rm=T)
+  med70 <- apply(do.call(cbind, allssp70), 1, median, na.rm=T)
+  med85 <- apply(do.call(cbind, allssp85), 1, median, na.rm=T)
+  med26_conversion <- apply(do.call(cbind, allssp26_conversion), 1, median, na.rm=T)
+  med45_conversion <- apply(do.call(cbind, allssp45_conversion), 1, median, na.rm=T)
+  med70_conversion <- apply(do.call(cbind, allssp70_conversion), 1, median, na.rm=T)
+  med85_conversion <- apply(do.call(cbind, allssp85_conversion), 1, median, na.rm=T)
+  
+  
+  maxfut <- apply(
+    do.call(cbind, c(allssp26_conversion, allssp45_conversion, allssp70_conversion, allssp85_conversion)),
+    1, max, na.rm=T)
+  minfut <- apply(
+    do.call(cbind, c(allssp26_conversion, allssp45_conversion, allssp70_conversion, allssp85_conversion)),
+    1, min, na.rm=T)
+  xfut <- c(maxfut[maxfut <= 1000], rev(minfut[minfut <= 1000]))
+  yfut <- c(return_levels[maxfut <= 1000], rev(return_levels[minfut <= 1000]))
+  
+  
+  
+  
+  blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
+  greens_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
+  other_cols <- c("#fb607f","#f2c649","#ff7f0e","#ff3300")
+  
+  png(filename=filename, width = 14, height = 10, res = 300, pointsize = 12, units = "cm")
+  par(las = 1, mar = c(4, 4, 0.1, 0.2), mgp = c(2.7, 1, 0))
+  
+  plot(return_levels, return_levels, type = "n", xlim = c(0, 1000), ylim = c(0, 250), xlab = "Return period [year]", ylab = expression(paste(italic(D[paw40]), " [", days %*% year^-1, "]")),axes=F)
+  axis(1)
+  axis(2)
+  polygon(xfut, yfut,
+          density = -1,
+          col = col2alpha(greens_plot[2], 0.5),
+          border = col2alpha(greens_plot[2], 0.5)
+  )
+  
+  
+  #lines(obs[['all']], return_levels, col = "black", lwd = 2)
+  lines(med85, return_levels, col = col2alpha(other_cols[4], 0.3), lwd = 2, type="o", pch=18, cex=0.7)
+  lines(med70, return_levels, col = col2alpha(other_cols[3], 0.3), lwd = 2, type="o", pch=17, cex=0.7)
+  lines(med45, return_levels, col = col2alpha(other_cols[2], 0.3), lwd = 2, type="o", pch=16, cex=0.7)
+  lines(med26, return_levels, col = col2alpha(other_cols[1], 0.3), lwd = 2, type="o", pch=15, cex=0.7)
+  
+  
+  lines(med85_conversion, return_levels, col = other_cols[4], lwd = 2, lty=2, type="o", pch=18, cex=0.7)
+  lines(med70_conversion, return_levels, col = other_cols[3], lwd = 2, lty=2, type="o", pch=17, cex=0.7)
+  lines(med45_conversion, return_levels, col = other_cols[2], lwd = 2, lty=2, type="o", pch=16, cex=0.7)
+  lines(med26_conversion, return_levels, col = other_cols[1], lwd = 2, lty=2, type="o", pch=15, cex=0.7)
+  
+
+  abline(h = maxlevel, lwd = 1, lty = 3)
+  abline(v = rp_maxevent, lwd = 1, lty = 3)
+  points(rp_maxevent, maxlevel, pch = 16)
+  
+  legend("bottomright", c("SSP126", "SSP245", "SSP370", "SSP585", "2018 values DWD"),
+         bty = "n",
+         lty = c(1, 1, 1, 1, NA),
+         lwd = c(2,2, 2, 2, 2),
+         #type = c(NA, "o", "o", "o", "o", NA),
+         #pch = c(NA, 15, 16, 17, 18, NA),
+         col = c(other_cols, "black"), pch = c(15, 16, 17, 18, 16), pt.cex = c(0.7, 0.7, 0.7, 0.7, 1), cex = 0.8
+  )
+  dev.off()
+  
+  #
+  rl_126_maxevent <- which(abs(med26_conversion - rp_maxevent) == min(abs(med26_conversion - rp_maxevent)))
+  rl_245_maxevent <- which(abs(med45_conversion - rp_maxevent) == min(abs(med45_conversion - rp_maxevent)))
+  rl_370_maxevent <- which(abs(med70_conversion - rp_maxevent) == min(abs(med70_conversion - rp_maxevent)))
+  rl_585_maxevent <- which(abs(med85_conversion - rp_maxevent) == min(abs(med85_conversion - rp_maxevent)))
+
+  rp_126_maxlevel <- med26_conversion[maxlevel]
+  rp_245_maxlevel <- med45_conversion[maxlevel]
+  rp_370_maxlevel <- med70_conversion[maxlevel]
+  rp_585_maxlevel <- med85_conversion[maxlevel]
+
+  
+  print('points on vertical return period line - conversion')
+  print('126:')
+  print(rl_126_maxevent)
+  print('245:')
+  print(rl_245_maxevent)
+  print('370:')
+  print(rl_370_maxevent)
+  print('585:')
+  print(rl_585_maxevent)
+
+  print('points on horizontal return level line - conversion')
+  print('126:')
+  print(rp_126_maxlevel)
+  print('245:')
+  print(rp_245_maxlevel)
+  print('370:')
+  print(rp_370_maxlevel)
+  print('585:')
+  print(rp_585_maxlevel)
+  
+}
+
+
 
 get_values_inidividual_models <- function(datasets, dwd, max_events) {
   # datasets : list with the five different sets of simulations
@@ -352,3 +471,4 @@ get_values_inidividual_models <- function(datasets, dwd, max_events) {
   
   
 }
+
