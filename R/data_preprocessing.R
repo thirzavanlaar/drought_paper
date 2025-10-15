@@ -255,7 +255,6 @@ write_to_rds <- function(obs, cf, dwd, attribution) {
 read_ssp_data <- function(conversion=FALSE) {
   models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
   # SSP126
-  print('new')
   ssp126_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
     if (conversion) {
@@ -312,7 +311,6 @@ read_ssp_data <- function(conversion=FALSE) {
 
 
 read_hist <- function(conversion=FALSE) {
-  print('also new')
   if (conversion) {
     hist_gfdl <- get_data("data/conversion_scenarios/historical_gfdl/","outlist_day40_")
     hist_ipsl <- get_data("data/conversion_scenarios/historical_ipsl/","outlist_day40_")
