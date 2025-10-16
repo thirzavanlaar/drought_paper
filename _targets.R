@@ -64,7 +64,6 @@ tar_source("R/distribution_comparison.R")
 tar_source("R/historical_return_periods.R")
 tar_source("R/preprocessing_maps.R")
 tar_source("R/create_map.R")
-#tar_source("R/panels_figure1.R")
 tar_source("R/create_tables.R")
 
 

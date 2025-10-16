@@ -1,7 +1,8 @@
 
 rm(list = ls())
 
-
+library(ggplot2)
+library(tidyterra)
 
 shp_growth_area_mergeddata_driest <- readRDS("plot_input/map_driest.rds")
 
@@ -27,7 +28,6 @@ p_dry <- ggplot(shp_growth_area_mergeddata_driest)+
 
 
 png("_targets/user/figures/map_2018_driest.png",width=10,height=10,units="cm",res=300)
-p_dry
 dev.off()
 
 
