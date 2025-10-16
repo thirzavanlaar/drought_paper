@@ -1,15 +1,15 @@
 
 make_ssp_short <- function(ssp_data) {
   for (i in seq(1:length(ssp_data))) { #change this to an apply or so?
-    ssp_data[[i]] <- tail(ssp_data[[i]], n=63)
+    ssp_data[[i]] <- tail(ssp_data[[i]], n=62)
   }
   return(ssp_data)
 }
 
 make_hist_short <- function(dataset) {
   data <- subset(dataset, select = -c(maximum, minimum))
-  #data <- data[1:63,] # first 63 rows 
-  data <- tail(as.vector(data),63) # last 63 rows
+  data <- data[1:62,] # first 63 rows 
+  #data <- tail(as.vector(data),63) # last 63 rows
   return(data)
 }
 
@@ -45,6 +45,7 @@ create_std_table1 <- function(hist_data, ssp_data_short) {
   #Hist
   hist_std <- apply(hist_data, 2, sd, na.rm=TRUE)
   df_std[nrow(df_std) + 1,] = c("Hist", min(hist_std), max(hist_std))
+  
   #SSPs
   for (i in seq(1, length(ssp_data_short))) {
     std_values <- apply(ssp_data_short[[i]], 2, sd, na.rm=TRUE)
@@ -110,19 +111,18 @@ create_dwd_values <- function(dwd_data, threshold) {
                            std=dwd_std,
                            max_value=dwd_max,
                            gt18=dwd_gt18)
-  
+  print(dwd_max)
   return(dwd_values)
 }
 
 
 print_table1 <- function(table1_avgs, table1_stds, table1_maxs, table1_gt18, all_dwd_values) {
   print('print table 1')
-  options(digits=0)
   #print(table1_stds)
-  print(table1_avgs, digits=0)
-  print(table1_stds, digits=0)
-  print(table1_maxs, digits=0)
-  print(table1_gt18, digits=0)
+  print(table1_avgs)
+  print(table1_stds)
+  print(table1_maxs)
+  print(table1_gt18)
   print(all_dwd_values)
   #print(round(table1_stds, digits=0))
   #print(mydf, digits = 0)

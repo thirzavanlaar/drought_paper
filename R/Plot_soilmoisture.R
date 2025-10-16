@@ -290,6 +290,8 @@ dev.off()
 ### Correlation plots ###
 #########################
 
+print('till here?')
+
 #colors_correlation <- rev(c("#009933","#339933","#669933","#999933","#CC9933","#FF9933"))
 colors_correlation <- rev(c("#339933","#669933","#999933","#CC9933","#FF9933"))
 
@@ -299,7 +301,7 @@ correlation_4c_somo <- readRDS("plot_input/correlation_4c_somo.rds")
 reg4csomo <- copysomo_rds
 values(reg4csomo) <- t(correlation_4c_somo)
 
-#plot(reg4csomo,col=rev(tim.colors()))
+plot(reg4csomo)
 
 p_4csomo <- ggplot() +
   geom_spatraster(data = reg4csomo, aes(fill = lyr.1)) +

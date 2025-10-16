@@ -1,18 +1,13 @@
 custom_weighted_mean <- function(row) {
-  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  repha <- read.csv("data/repha_new.csv")
   result <- weighted.mean(row, repha$repha, na.rm=T)
 }
 
 
 
-get_data <- function(folder, file_start, spatial_average=TRUE) {
-  #simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
-  #simdat <- simdat[order(simdat$id2), ]
-  
-  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
-  
+get_data <- function(folder, file_start, spatial_average=TRUE, only2018=FALSE) {
+  repha <- read.csv("data/repha_new.csv")
   file_endings <- c("1_7000.rds","7001_14000.rds","14001_21000.rds","21001_28000.rds","28001_35000.rds","35001_42000.rds","42001_48503.rds")
-  
   
   data_all = c()
   for (ending in file_endings){
@@ -20,11 +15,10 @@ get_data <- function(folder, file_start, spatial_average=TRUE) {
     data_all <- cbind(data_all, data)
   }
   
-  if (spatial_average) {
-    
+  if (only2018) {
+    return(data_all[58,]) # value for 2018
+  } else if (spatial_average) {
     mean_of_plots <- apply(data_all, 1, custom_weighted_mean) # this can probably be solved easier
-    
-    #mean_of_plots <- apply(data_all*matrix(rep(repha$repha,length(data_all[,1])),nrow = length(data_all[,1]),byrow = T),1,sum,na.rm=T)/sum(repha$repha)
     return(mean_of_plots)
   } else {
       return(data_all)
@@ -36,7 +30,7 @@ calculate_wmean_counterfactuals <- function() {
   simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
   simdat <- simdat[order(simdat$id2), ]
   
-  # loading weighted trota days (number days below 40% NFK)
+  # loading dpaw40 (number days below 40% NFK)
   # 4 counterfactuals
   cf1 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_1_7000.rds")
   cf2 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_7001_14000.rds")
@@ -46,13 +40,6 @@ calculate_wmean_counterfactuals <- function() {
   cf6 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_35001_42000.rds")
   cf7 <- readRDS("data/counterclim20CRv3-ERA5_2023/outlist_day40_42001_48503.rds")
   cfall <- cbind(cf1, cf2, cf3, cf4, cf5, cf6, cf7)
-  
-  #cfallweimean <- apply(
-  #  cfall * matrix(rep(simdat$repha, length(cfall[, 1])),
-  #                 nrow = length(cfall[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   cfallweimean <- apply(cfall, 1, custom_weighted_mean)
   
   cfCRv3_W5E5_1 <- readRDS("data/counterclim20CRv3-W5E5/outlist_day40_1_7000.rds")
@@ -63,12 +50,6 @@ calculate_wmean_counterfactuals <- function() {
   cfCRv3_W5E5_6 <- readRDS("data/counterclim20CRv3-W5E5/outlist_day40_35001_42000.rds")
   cfCRv3_W5E5_7 <- readRDS("data/counterclim20CRv3-W5E5/outlist_day40_42001_48503.rds")
   cfallCRv3_W5E5 <- cbind(cfCRv3_W5E5_1, cfCRv3_W5E5_2, cfCRv3_W5E5_3, cfCRv3_W5E5_4, cfCRv3_W5E5_5, cfCRv3_W5E5_6, cfCRv3_W5E5_7)
-  #cfweimeanCRv3_W5E5 <- apply(
-  #  cfallCRv3_W5E5 * matrix(rep(simdat$repha, length(cfallCRv3_W5E5[, 1])),
-  #                          nrow = length(cfallCRv3_W5E5[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   cfweimeanCRv3_W5E5 <- apply(cfallCRv3_W5E5, 1, custom_weighted_mean)
   
   
@@ -80,12 +61,6 @@ calculate_wmean_counterfactuals <- function() {
   cfCRv3_6 <- readRDS("data/counterclim20CRv3/outlist_day40_35001_42000.rds")
   cfCRv3_7 <- readRDS("data/counterclim20CRv3/outlist_day40_42001_48503.rds")
   cfallCRv3 <- cbind(cfCRv3_1, cfCRv3_2, cfCRv3_3, cfCRv3_4, cfCRv3_5, cfCRv3_6, cfCRv3_7)
-  #cfweimeanCRv3 <- apply(
-  #  cfallCRv3 * matrix(rep(simdat$repha, length(cfallCRv3[, 1])),
-  #                     nrow = length(cfallCRv3[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   cfweimeanCRv3 <- apply(cfallCRv3, 1, custom_weighted_mean)
   
   cfGSWP3_W5E5_1 <- readRDS("data/counterclimGSWP3-W5E5/outlist_day40_1_7000.rds")
@@ -96,12 +71,6 @@ calculate_wmean_counterfactuals <- function() {
   cfGSWP3_W5E5_6 <- readRDS("data/counterclimGSWP3-W5E5/outlist_day40_35001_42000.rds")
   cfGSWP3_W5E5_7 <- readRDS("data/counterclimGSWP3-W5E5/outlist_day40_42001_48503.rds")
   cfallGSWP3_W5E5 <- cbind(cfGSWP3_W5E5_1, cfGSWP3_W5E5_2, cfGSWP3_W5E5_3, cfGSWP3_W5E5_4, cfGSWP3_W5E5_5, cfGSWP3_W5E5_6, cfGSWP3_W5E5_7)
-  #cfweimeanGSWP3_W5E5 <- apply(
-  #  cfallGSWP3_W5E5 * matrix(rep(simdat$repha, length(cfallGSWP3_W5E5[, 1])),
-  #                           nrow = length(cfallGSWP3_W5E5[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   cfweimeanGSWP3_W5E5 <- apply(cfallGSWP3_W5E5, 1, custom_weighted_mean) 
   
   cfweimean <- data.frame(
@@ -130,12 +99,6 @@ calculate_wmean_observed <- function() {
   obs6 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_35001_42000.rds")
   obs7 <- readRDS("data/obsclim20CRv3-ERA5_2023/outlist_day40_42001_48503.rds")
   obsall <- cbind(obs1, obs2, obs3, obs4, obs5, obs6, obs7)
-  #obsallweimean <- apply(
-  #  obsall * matrix(rep(simdat$repha, length(obsall[, 1])),
-  #                  nrow = length(obsall[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   obsallweimean <- apply(obsall, 1, custom_weighted_mean)
   
   
@@ -147,12 +110,6 @@ calculate_wmean_observed <- function() {
   obsCRv3_W5E5_6 <- readRDS("data/obsclim20CRv3-W5E5/outlist_day40_35001_42000.rds")
   obsCRv3_W5E5_7 <- readRDS("data/obsclim20CRv3-W5E5/outlist_day40_42001_48503.rds")
   obsallCRv3_W5E5 <- cbind(obsCRv3_W5E5_1, obsCRv3_W5E5_2, obsCRv3_W5E5_3, obsCRv3_W5E5_4, obsCRv3_W5E5_5, obsCRv3_W5E5_6, obsCRv3_W5E5_7)
-  #obsweimeanCRv3_W5E5 <- apply(
-  #  obsallCRv3_W5E5 * matrix(rep(simdat$repha, length(obsallCRv3_W5E5[, 1])),
-  #                           nrow = length(obsallCRv3_W5E5[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   obsweimeanCRv3_W5E5 <- apply(obsallCRv3_W5E5, 1, custom_weighted_mean)
   
   
@@ -164,12 +121,6 @@ calculate_wmean_observed <- function() {
   obsCRv3_6 <- readRDS("data/obsclim20CRv3/outlist_day40_35001_42000.rds")
   obsCRv3_7 <- readRDS("data/obsclim20CRv3/outlist_day40_42001_48503.rds")
   obsallCRv3 <- cbind(obsCRv3_1, obsCRv3_2, obsCRv3_3, obsCRv3_4, obsCRv3_5, obsCRv3_6, obsCRv3_7)
-  #obsweimeanCRv3 <- apply(
-  #  obsallCRv3 * matrix(rep(simdat$repha, length(obsallCRv3[, 1])),
-  #                      nrow = length(obsallCRv3[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   obsweimeanCRv3 <- apply(obsallCRv3, 1, custom_weighted_mean)
   
   obsGSWP3_W5E5_1 <- readRDS("data/obsclimGSWP3-W5E5/outlist_day40_1_7000.rds")
@@ -180,12 +131,6 @@ calculate_wmean_observed <- function() {
   obsGSWP3_W5E5_6 <- readRDS("data/obsclimGSWP3-W5E5/outlist_day40_35001_42000.rds")
   obsGSWP3_W5E5_7 <- readRDS("data/obsclimGSWP3-W5E5/outlist_day40_42001_48503.rds")
   obsallGSWP3_W5E5 <- cbind(obsGSWP3_W5E5_1, obsGSWP3_W5E5_2, obsGSWP3_W5E5_3, obsGSWP3_W5E5_4, obsGSWP3_W5E5_5, obsGSWP3_W5E5_6, obsGSWP3_W5E5_7)
-  #obsweimeanGSWP3_W5E5 <- apply(
-  #  obsallGSWP3_W5E5 * matrix(rep(simdat$repha, length(obsallGSWP3_W5E5[, 1])),
-  #                            nrow = length(obsallGSWP3_W5E5[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   obsweimeanGSWP3_W5E5 <- apply(obsallGSWP3_W5E5, 1, custom_weighted_mean)
   
   obsweimean <- data.frame(
@@ -203,7 +148,7 @@ calculate_wmean_dwd <- function() {
   simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
   simdat <- simdat[order(simdat$id2), ]
   
-  # loading DWD days (number days below 40% NFK)bwi3run/outlist_dwd6122_day40_",quv[i],".rds"
+  # loading DWD days (number days below 40% NFK)
   dwd1 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_1_7000.rds")
   dwd2 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_7001_14000.rds")
   dwd3 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_14001_21000.rds")
@@ -212,16 +157,7 @@ calculate_wmean_dwd <- function() {
   dwd6 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_35001_42000.rds")
   dwd7 <- readRDS("data/dwd6123_bwi3_corrected/outlist_day40_42001_48503.rds")
   dwdall <- cbind(dwd1, dwd2, dwd3, dwd4, dwd5, dwd6, dwd7)
-  
-  #weimean <- apply(
-  #  dwdall * matrix(rep(simdat$repha, length(dwdall[, 1])),
-  #                  nrow = length(dwdall[, 1]), byrow = T),
-  #  1,
-  #  sum,
-  #  na.rm = T) / sum(simdat$repha)
   weimean <- apply(dwdall, 1, custom_weighted_mean)
-  
-  
   dwdweimean <- data.frame(value=weimean)
   
   return (dwdweimean)
@@ -257,13 +193,16 @@ write_to_rds <- function(obs, cf, dwd, attribution) {
   saveRDS(attribution, "plot_input/attribution_weighted_mean.rds")
 }
 
-read_ssp_data <- function() {
+read_ssp_data <- function(conversion=FALSE) {
   models <- c("gfdl", "ipsl", "mpi", "mri", "uke")
-  
   # SSP126
   ssp126_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
-    path <- paste0("data/ssp126_",model,"/")
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp126_",model,"/")
+    } else {
+      path <- paste0("data/ssp126_",model,"/")
+    }
     data <- get_data(path, "outlist_day40_")
     ssp126_data[[model]] <- data
   }
@@ -271,15 +210,23 @@ read_ssp_data <- function() {
   # SSP245
   ssp245_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
-    path <- paste0("data/ssp245_",model,"/")
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp245_",model,"/")
+    } else {
+      path <- paste0("data/ssp245_",model,"/")
+    }
     data <- get_data(path, "outlist_day40_")
     ssp245_data[[model]] <- data
   }
-  
+
   # SSP370
   ssp370_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
-    path <- paste0("data/ssp370_",model,"/")
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp370_",model,"/")
+    } else {
+      path <- paste0("data/ssp370_",model,"/")
+    }
     data <- get_data(path, "outlist_day40_")
     ssp370_data[[model]] <- data
   }
@@ -287,12 +234,16 @@ read_ssp_data <- function() {
   # SSP585
   ssp585_data <- data.frame(matrix(ncol=5,nrow=85, dimnames=list(NULL, models)))
   for (model in models) {
-    path <- paste0("data/ssp585_",model,"/")
+    if (conversion) {
+      path <- paste0("data/conversion_scenarios/ssp585_",model,"/")
+    } else {
+      path <- paste0("data/ssp585_",model,"/")
+    }
     data <- get_data(path, "outlist_day40_")
     ssp585_data[[model]] <- data
   }
   
-  ssp_data <- list("ssp126"=ssp126_data, 
+  ssp_data <- list("ssp126"=ssp126_data,
                    "ssp245"=ssp245_data,
                    "ssp370"=ssp370_data,
                    "ssp585"=ssp585_data)
@@ -300,12 +251,21 @@ read_ssp_data <- function() {
 }
 
 
-read_hist <- function() {
-  hist_gfdl <- get_data("data/hist_gfdl/","outlist_day40_")
-  hist_ipsl <- get_data("data/hist_ipsl/","outlist_day40_")
-  hist_mri <- get_data("data/hist_mri/","outlist_day40_")
-  hist_mpi <- get_data("data/hist_mpi/","outlist_day40_")
-  hist_uke <- get_data("data/hist_uke/","outlist_day40_")
+read_hist <- function(conversion=FALSE) {
+  if (conversion) {
+    hist_gfdl <- get_data("data/conversion_scenarios/historical_gfdl/","outlist_day40_")
+    hist_ipsl <- get_data("data/conversion_scenarios/historical_ipsl/","outlist_day40_")
+    hist_mri <- get_data("data/conversion_scenarios/historical_mri/","outlist_day40_")
+    hist_mpi <- get_data("data/conversion_scenarios/historical_mpi/","outlist_day40_")
+    hist_uke <- get_data("data/conversion_scenarios/historical_uke/","outlist_day40_")
+  } else {
+    hist_gfdl <- get_data("data/hist_gfdl/","outlist_day40_")
+    hist_ipsl <- get_data("data/hist_ipsl/","outlist_day40_")
+    hist_mri <- get_data("data/hist_mri/","outlist_day40_")
+    hist_mpi <- get_data("data/hist_mpi/","outlist_day40_")
+    hist_uke <- get_data("data/hist_uke/","outlist_day40_")
+  }
+  
   
   # make df with timeseries
   hist_data <- data.frame(hist_gfdl, hist_ipsl, hist_mpi, hist_mri, hist_uke)
@@ -317,11 +277,10 @@ read_hist <- function() {
 }
 
 make_new_wscenday <- function(hist_data, ssp_data) {
-  
   all_data <- hist_data[,1:5]
   nr_of_nans <- length(hist_data[[1]])-length(ssp_data[[1]][[1]])
   
-  extension <- rep(NA,nr_of_nans)
+  extension <- rep(NA,nr_of_nans) #to make timeseries of equal length
   
   for (i in seq(1, length(ssp_data))) {
     ssp_data_long <- lapply(ssp_data[[i]], c, extension)
@@ -332,4 +291,23 @@ make_new_wscenday <- function(hist_data, ssp_data) {
 }
 
 
+make_new_wscenday_conversion <- function(hist_data, ssp_data) {
+  
+  all_data <- cbind(ssp_data[[1]], ssp_data[[2]], ssp_data[[3]], ssp_data[[4]])
+  
+  return(t(all_data))
+}
+
+
+find_driest_years <- function(dwdall) {
+  maxes <- matrix(NA, nrow = ncol(dwdall), ncol = 2)
+  maxes[,1] <- seq_len(length(dwdall[1,]))
+  for (j in 1:ncol(dwdall)) {
+    maxes[j,2]  <- ifelse(!all(is.na(dwdall[,j])), which.max(dwdall[,j]), NA)
+  }
+  maxes[,2] <- maxes[,2] + 1960
+  colnames(maxes) <- c("traeck", "max_year_Dpaw40")
+  
+  return(maxes)
+}
 
