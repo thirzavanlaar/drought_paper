@@ -208,7 +208,7 @@ p_somo <- ggplot() +
   geom_spatraster(data = copysomo_rds, aes(fill = lyr.1)) +
   labs(fill = "Soil water [mm]") +
   theme_classic(base_size = 2) + 
-  ggtitle("SOMOml") +
+  ggtitle("SoMo.ml") +
   scale_fill_gradientn(colours=map_colors,na.value = NA, limits = c(0, 250)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         legend.key.size = unit(1.5, "cm"),
@@ -267,6 +267,8 @@ dev.off()
 ### Correlation plots ###
 #########################
 
+print('till here?')
+
 #colors_correlation <- rev(c("#009933","#339933","#669933","#999933","#CC9933","#FF9933"))
 colors_correlation <- rev(c("#339933","#669933","#999933","#CC9933","#FF9933"))
 
@@ -276,13 +278,13 @@ correlation_4c_somo <- readRDS("plot_input/correlation_4c_somo.rds")
 reg4csomo <- copysomo_rds
 values(reg4csomo) <- t(correlation_4c_somo)
 
-#plot(reg4csomo,col=rev(tim.colors()))
+plot(reg4csomo)
 
 p_4csomo <- ggplot() +
   geom_spatraster(data = reg4csomo, aes(fill = lyr.1)) +
   labs(fill = expression(R^2),"R^2") +
   theme_classic(base_size = 2) + 
-  ggtitle("4C vs SoMo") +
+  ggtitle("4C vs SoMo.ml") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
   #scale_fill_gradientn(colours=colors_correlation,na.value = NA, limits = c(0, 1)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 

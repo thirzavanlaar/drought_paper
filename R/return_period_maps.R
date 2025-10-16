@@ -14,7 +14,7 @@ compute_data_for_map_rp <- function(scenario, b3_ecke_raum, threshold_2018, shp_
   data_avg <- as.data.frame(data_avg)
   
   # Average per Wuchsgebiet
-  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  repha <- read.csv("data/repha_new.csv")
   standid_wb_repha <- merge(repha, b3_ecke_raum, by.x = "standid_old", by.y = "traeck", all.x = TRUE)
   all_wb <- sort(unique(standid_wb_repha$Wb))
   

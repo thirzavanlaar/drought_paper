@@ -22,7 +22,8 @@ tar_option_set(
                "ncdf4",
                "raster",
                "fields",
-               "sp")
+               "sp",
+               "reshape2")
   # format = "qs", # Optionally set the default storage format. qs is fast.
   #
   # Pipelines that take a long time to run may benefit from
@@ -63,7 +64,6 @@ tar_source("R/distribution_comparison.R")
 tar_source("R/historical_return_periods.R")
 tar_source("R/preprocessing_maps.R")
 tar_source("R/create_map.R")
-tar_source("R/panels_figure1.R")
 tar_source("R/create_tables.R")
 
 
@@ -109,8 +109,9 @@ tar_plan(
   ssp_data = read_ssp_data(conversion=FALSE),
   ssp_data_conversion = read_ssp_data(conversion=TRUE),
   hist_data = read_hist(),
+  hist_data_conversion = read_hist(conversion=TRUE),
   wscenday = make_new_wscenday(hist_data, ssp_data), 
-  wscenday_conversion = make_new_wscenday_conversion(ssp_data_conversion), 
+  wscenday_conversion = make_new_wscenday(hist_data_conversion, ssp_data_conversion), 
   #tar_file_read(wscenday, "data/wscenday_fig3_new.rds", readRDS(!!.x)),
   
   Ihist = which(seq(1901, 2022) %in% seq(2014, by = -1, length.out = 114)),
@@ -143,23 +144,28 @@ tar_plan(
       setNames(sim_names), distribution='weibull'
   ),
   ### for conversion scenarios
-  return_periods_ssp26_conversion = calculate_return_periods(
-    t(wscenday_conversion[1:5, Issp]) %>%
+  return_periods_hist_conversion = calculate_return_periods(
+    t(wscenday_conversion[1:5, Ihist]) %>% # should be wscenday_conversion
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
-  return_periods_ssp45_conversion = calculate_return_periods(
+  return_periods_ssp26_conversion = calculate_return_periods(
     t(wscenday_conversion[6:10, Issp]) %>%
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
-  return_periods_ssp70_conversion = calculate_return_periods(
+  return_periods_ssp45_conversion = calculate_return_periods(
     t(wscenday_conversion[11:15, Issp]) %>%
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
-  return_periods_ssp85_conversion = calculate_return_periods(
+  return_periods_ssp70_conversion = calculate_return_periods(
     t(wscenday_conversion[16:20, Issp]) %>%
+      data.frame() %>%
+      setNames(sim_names), distribution='weibull'
+  ),
+  return_periods_ssp85_conversion = calculate_return_periods(
+    t(wscenday_conversion[21:25, Issp]) %>%
       data.frame() %>%
       setNames(sim_names), distribution='weibull'
   ),
@@ -233,6 +239,21 @@ tar_plan(
     "ssp45"=return_periods_ssp45,
     "ssp70"=return_periods_ssp70,
     "ssp85"=return_periods_ssp85
+  ), rp_dwd_max),
+  
+  table2_rp_conversion = create_table2_rp(datasets=list(
+    "historical"=return_periods_hist_conversion,
+    "ssp26"=return_periods_ssp26_conversion,
+    "ssp45"=return_periods_ssp45_conversion,
+    "ssp70"=return_periods_ssp70_conversion,
+    "ssp85"=return_periods_ssp85_conversion
+  ), max_events[['dwd']]),
+  table2_rl_conversion = create_table2_rl(datasets=list(
+    "historical"=return_periods_hist_conversion,
+    "ssp26"=return_periods_ssp26_conversion,
+    "ssp45"=return_periods_ssp45_conversion,
+    "ssp70"=return_periods_ssp70_conversion,
+    "ssp85"=return_periods_ssp85_conversion
   ), rp_dwd_max),
 
   ################

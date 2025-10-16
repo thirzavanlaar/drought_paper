@@ -251,12 +251,21 @@ read_ssp_data <- function(conversion=FALSE) {
 }
 
 
-read_hist <- function() {
-  hist_gfdl <- get_data("data/hist_gfdl/","outlist_day40_")
-  hist_ipsl <- get_data("data/hist_ipsl/","outlist_day40_")
-  hist_mri <- get_data("data/hist_mri/","outlist_day40_")
-  hist_mpi <- get_data("data/hist_mpi/","outlist_day40_")
-  hist_uke <- get_data("data/hist_uke/","outlist_day40_")
+read_hist <- function(conversion=FALSE) {
+  if (conversion) {
+    hist_gfdl <- get_data("data/conversion_scenarios/historical_gfdl/","outlist_day40_")
+    hist_ipsl <- get_data("data/conversion_scenarios/historical_ipsl/","outlist_day40_")
+    hist_mri <- get_data("data/conversion_scenarios/historical_mri/","outlist_day40_")
+    hist_mpi <- get_data("data/conversion_scenarios/historical_mpi/","outlist_day40_")
+    hist_uke <- get_data("data/conversion_scenarios/historical_uke/","outlist_day40_")
+  } else {
+    hist_gfdl <- get_data("data/hist_gfdl/","outlist_day40_")
+    hist_ipsl <- get_data("data/hist_ipsl/","outlist_day40_")
+    hist_mri <- get_data("data/hist_mri/","outlist_day40_")
+    hist_mpi <- get_data("data/hist_mpi/","outlist_day40_")
+    hist_uke <- get_data("data/hist_uke/","outlist_day40_")
+  }
+  
   
   # make df with timeseries
   hist_data <- data.frame(hist_gfdl, hist_ipsl, hist_mpi, hist_mri, hist_uke)
@@ -268,7 +277,6 @@ read_hist <- function() {
 }
 
 make_new_wscenday <- function(hist_data, ssp_data) {
-  
   all_data <- hist_data[,1:5]
   nr_of_nans <- length(hist_data[[1]])-length(ssp_data[[1]][[1]])
   
@@ -283,7 +291,7 @@ make_new_wscenday <- function(hist_data, ssp_data) {
 }
 
 
-make_new_wscenday_conversion <- function(ssp_data) {
+make_new_wscenday_conversion <- function(hist_data, ssp_data) {
   
   all_data <- cbind(ssp_data[[1]], ssp_data[[2]], ssp_data[[3]], ssp_data[[4]])
   

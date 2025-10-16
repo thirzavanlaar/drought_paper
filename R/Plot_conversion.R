@@ -1,6 +1,7 @@
 library(ggplot2)
 library(cowplot)
 library(reshape2)
+library(targets)
 
 col2alpha <- function(col, alpha) {
   col_rgb <- col2rgb(col)/255
@@ -26,14 +27,15 @@ draw_key_polygon3 <- function(data, params, size) {
 
 ####
 # read data
-timeseries_combination_fast <- tar_read(timeseries_combination_fast)
-timeseries_combination_slow <- tar_read(timeseries_combination_slow)
-timeseries_pine_fast <- tar_read(timeseries_pine_fast)
-timeseries_pine_slow <- tar_read(timeseries_pine_slow)
-timeseries_spruce_fast <- tar_read(timeseries_spruce_fast)
-timeseries_spruce_slow <- tar_read(timeseries_spruce_slow)
+timeseries_combination_fast <- tar_read(timeseries_combination_fast, store = "conversion")
+timeseries_combination_slow <- tar_read(timeseries_combination_slow, store = "conversion")
+timeseries_pine_fast <- tar_read(timeseries_pine_fast, store = "conversion")
+timeseries_pine_slow <- tar_read(timeseries_pine_slow, store = "conversion")
+timeseries_spruce_fast <- tar_read(timeseries_spruce_fast, store = "conversion")
+timeseries_spruce_slow <- tar_read(timeseries_spruce_slow, store = "conversion")
 
-dwd_original <- results_conversion$avg_dpaw40[results_conversion$scenario=="dwd_23_corrected"]
+dwd_original <- tar_read(threshold_2018, store="main")
+#dwd_original <- results_conversion$avg_dpaw40[results_conversion$scenario=="dwd_23_corrected"]
 fast_pinespruce <- c(dwd_original, timeseries_combination_fast)
 slow_pinespruce <- c(dwd_original, timeseries_combination_slow)
 fast_pine <- c(dwd_original, timeseries_pine_fast)
