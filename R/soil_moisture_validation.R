@@ -28,7 +28,7 @@ mirror<-function (x) #Mirrors a matrix upside-down.
 
 read_somo <- function() {
   #daily soil moisture (0-10, 10-30, and 30-50 cm depths)
-  somo_l1<-readRDS("soildata/test_layer1_ger.rds") # Where do these come from?? #TODO
+  somo_l1<-readRDS("soildata/test_layer1_ger.rds")
   somo_l2<-readRDS("soildata/test_layer2_ger.rds")
   somo_l3<-readRDS("soildata/test_layer3_ger.rds")
   
@@ -116,7 +116,6 @@ read_4c_soilmoisture <- function(climsoil) {
 
 read_grace <- function() {
   ## Lade GRACE Zeitserien
-  #perc.grace<-readRDS("soildata/grace_2003_2020_GER.rds") # where does this one come from!?!?
   perc.grace <- readRDS("soildata/grace_2003_2020_GER_v3.rds") # from build_grace_df.R (on cluster)
   
   mean.pgrace <- apply(perc.grace,c(1),mean,na.rm=T)
@@ -340,7 +339,7 @@ get_dis4c <- function(climsoil) {
 }
 
 make_tssomo <- function(ts_somo_4c_empty) { 
-  somo_l1<-readRDS("soildata/test_layer1_ger.rds") # Where do these come from?? #TODO
+  somo_l1<-readRDS("soildata/test_layer1_ger.rds")
   somo_l2<-readRDS("soildata/test_layer2_ger.rds")
   somo_l3<-readRDS("soildata/test_layer3_ger.rds")
   
