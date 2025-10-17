@@ -1,5 +1,5 @@
 custom_weighted_mean_mm <- function(row, idxs) {
-  repha <- read.csv("figures_recreation_max/data/input_data/repha_new.csv")
+  repha <- read.csv("data/repha_new.csv")
   result <- weighted.mean(row, repha$repha[idxs], na.rm=T)
 }
 
