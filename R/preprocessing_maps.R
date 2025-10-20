@@ -27,82 +27,60 @@ create_map_dwd <- function() {
 }
 
 
-create_map_obsclim <- function() {
+create_map_obsclim <- function(modelname) {
   #models <- c("20CRv3", "20CRv3-ERA5", "20CRv3-W5E5", "GSWP3-W5E5")
-  models <- c("20CRv3-ERA5_2023")
-  
-  
-  #obsclim 
   obsclim_data <- list()
   
-  for (m in 1:length(models)) {
-    
-    obsclim_list <- list.files(paste0("data/obsclim", models[m]), full.names =TRUE)
-    obsclim_list <- str_sort(obsclim_list, numeric = TRUE)
-    
-    files.list <- list()
-    
-    for (i in 1:length(obsclim_list)) {
-      raw <- as.data.frame(readRDS(obsclim_list[i]))
-      indeces_only2018 <- which(1901:2023 %in% c(2018))
-      subset_raw <- raw[indeces_only2018,] # to get average over 2015-2019 (was 118:122)
-      subset_raw_num <- subset_raw[sapply(subset_raw, is.numeric)]
-      raw <- as.data.frame(colMeans(subset_raw_num, na.rm=TRUE))
-      raw <- t(raw)
-      colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
-      raw <- t(raw)
-      raw <- data.frame(names = row.names(raw), raw)
-      colnames(raw) <- c("names", "X118")
-      files.list[[i]] <-raw
-    }
-    
-    files.list <- ldply(files.list)
-    files.list$model <- models[m]
-    obsclim_data[[m]] <- files.list
-  }
-  obsclim_data <- ldply(obsclim_data)
-  obsclim_mean <- obsclim_data %>% 
-    group_by(names) %>% 
-    dplyr::summarise(mean_Dpaw = mean(X118, na.rm = TRUE))
+  obsclim_list <- list.files(paste0("data/obsclim", modelname), full.names =TRUE)
+  obsclim_list <- str_sort(obsclim_list, numeric = TRUE)
   
-  return(obsclim_mean)
+  files.list <- list()
+  for (i in 1:length(obsclim_list)) {
+    raw <- as.data.frame(readRDS(obsclim_list[i]))
+    indeces_only2018 <- which(1901:2023 %in% c(2018))
+    subset_raw <- raw[indeces_only2018,] # to get average over 2015-2019 (was 118:122)
+    subset_raw_num <- subset_raw[sapply(subset_raw, is.numeric)]
+    raw <- as.data.frame(colMeans(subset_raw_num, na.rm=TRUE))
+    raw <- t(raw)
+    colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
+    raw <- t(raw)
+    raw <- data.frame(names = row.names(raw), raw)
+    colnames(raw) <- c("names", "X118")
+    files.list[[i]] <-raw
+  }
+  
+  files.list <- ldply(files.list)
+  obsclim_data <- files.list
+ 
+  return(obsclim_data)
 }
 
 
-create_map_counterclim <- function() {
+create_map_counterclim <- function(modelname) {
   #models <- c("20CRv3", "20CRv3-ERA5", "20CRv3-W5E5", "GSWP3-W5E5")
-  models <- c("20CRv3-ERA5_2023")
-  counterclim_data <- list()
-  for (m in 1:length(models)) {
-    counterclim_list <- list.files(paste0("data/counterclim", models[m]), full.names =TRUE)
-    counterclim_list <- str_sort(counterclim_list, numeric = TRUE)
-    print(counterclim_list)
-    files.list <- list()
-    for (i in 1:length(counterclim_list)) {
-      raw <- as.data.frame(readRDS(counterclim_list[i]))
-      indeces_only2018 <- which(1901:2023 %in% c(2018))
-      subset_raw <- raw[indeces_only2018,] # to get average over 2018-2022 (was 118:122)
-      raw <- as.data.frame(colMeans(subset_raw[sapply(subset_raw, is.numeric)]))
-      raw <- t(raw)
-      colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
-      raw <- t(raw)
-      raw <- data.frame(names = row.names(raw), raw)
-      colnames(raw) <- c("names", "X118")
-      files.list[[i]] <-raw
-    }
-    
-    files.list <- ldply(files.list)
-    files.list$model <- models[m]
-    counterclim_data[[m]] <- files.list
+  #counterclim_data <- list()
+  
+  counterclim_list <- list.files(paste0("data/counterclim", modelname), full.names =TRUE)
+  counterclim_list <- str_sort(counterclim_list, numeric = TRUE)
+  print(counterclim_list)
+  files.list <- list()
+  for (i in 1:length(counterclim_list)) {
+    raw <- as.data.frame(readRDS(counterclim_list[i]))
+    indeces_only2018 <- which(1901:2023 %in% c(2018))
+    subset_raw <- raw[indeces_only2018,] 
+    raw <- as.data.frame(colMeans(subset_raw[sapply(subset_raw, is.numeric)]))
+    raw <- t(raw)
+    colnames(raw) <- seq(1+7000*(i-1),length(raw)+7000*(i-1),1)
+    raw <- t(raw)
+    raw <- data.frame(names = row.names(raw), raw)
+    colnames(raw) <- c("names", "X118")
+    files.list[[i]] <-raw
   }
   
-  counterclim_data <- ldply(counterclim_data)
-  counterclim_mean <- counterclim_data %>% 
-    group_by(names) %>% 
-    dplyr::summarise(mean_Dpaw = mean(X118, na.rm = TRUE))
+  files.list <- ldply(files.list)
+  counterclim_data <- files.list
   
-  return(counterclim_mean)
-  #return(counterclim_data)
+  return(counterclim_data)
 }
 
 create_map_attribution <- function(obsclim_mean, counterclim_mean) {

@@ -266,8 +266,8 @@ tar_plan(
   save_data_fig1 = write_to_rds(obs_min_max, cf_min_max, dwd_weighted_mean, attribution_weighted_mean),
   # Create dataframes for maps
   input_map_dwd = create_map_dwd(),
-  input_map_obsclim = create_map_obsclim(),
-  input_map_counterclim = create_map_counterclim(),
+  input_map_obsclim = create_map_obsclim("20CRv3-ERA5_2023"),
+  input_map_counterclim = create_map_counterclim("20CRv3-ERA5_2023"),
   input_map_attribution = create_map_attribution(input_map_obsclim, input_map_counterclim),
   # Create maps out of dataframes
   b3_ecke_raum = calculate_b3_ecke_raum(),
@@ -289,8 +289,35 @@ tar_plan(
                var_to_merge="names",
                var_out="diff",
                store_data=TRUE,
-               filename="plot_input/map_attribution.rds")), #TODO remove filename as input?
+               filename="plot_input/map_attribution.rds")), 
   # now run Plot_fig1.R separately
+  ########
+  #### Attribution figures in supporting material ####
+  #######
+  input_map_obsclim_20CRv3W5E5 = create_map_obsclim("20CRv3-W5E5"),
+  input_map_counterclim_20CRv3W5E5 = create_map_counterclim("20CRv3-W5E5"),
+  input_map_attribution_20CRv3W5E5 = create_map_attribution(input_map_obsclim_20CRv3W5E5, input_map_counterclim_20CRv3W5E5),
+  tar_target(map_attribution_20CRv3W5E5,
+             create_map_object(
+               input_data=input_map_attribution_20CRv3W5E5,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="names",
+               var_out="diff",
+               store_data=TRUE,
+               filename="plot_input/map_20CRv3-W5E5.rds")), 
+  input_map_obsclim_GSWP3W5E5 = create_map_obsclim("GSWP3-W5E5"),
+  input_map_counterclim_GSWP3W5E5 = create_map_counterclim("GSWP3-W5E5"),
+  input_map_attribution_GSWP3W5E5 = create_map_attribution(input_map_obsclim_GSWP3W5E5, input_map_counterclim_GSWP3W5E5),
+  tar_target(map_attribution_GSWP3W5E5,
+             create_map_object(
+               input_data=input_map_attribution_GSWP3W5E5,
+               b3_ecke_raum=b3_ecke_raum,
+               shp_growth_area=shp_growth_area,
+               var_to_merge="names",
+               var_out="diff",
+               store_data=TRUE,
+               filename="plot_input/map_GSWP3-W5E5.rds")), 
   
   # make map with driest years
   driest_input = get_data("data/dwd6123_bwi3_corrected/", "outlist_day40_", spatial_average=FALSE),

@@ -133,21 +133,21 @@ lines(x_axis[1:122],attribution_data$runmean[1:122],lwd=1.0,col='black',lty=2)
 lines(x_axis[118:122],rep(attribution_data$runmean_era5[122],5),lwd=2.0,col="#2B661A")
 
 lines(x_axis,rep(attribution_data$avg[which(1901:2023 %in% c(2018))], 123),lty=2,col='grey50')
-print(attribution_data$avg[which(1901:2023 %in% c(2018))])
+#print(attribution_data$avg[which(1901:2023 %in% c(2018))])
 abline(v=c(2018),lty=2,col='grey50')
 points(c(2018),attribution_data$avg[which(1901:2023 %in% c(2018))],pch=19,col=mycols["orange"])
 #text(2018,25,"2018",pos=2,cex=0.9)
 text(1905,16.0,"18 days",pos=3,cex=0.9)
 
 lines(x_axis,rep(attribution_data$avg[which(1901:2023 %in% c(2003))], 123),lty=2,col='grey50')
-print(attribution_data$avg[which(1901:2023 %in% c(2003))])
+#print(attribution_data$avg[which(1901:2023 %in% c(2003))])
 abline(v=c(2003),lty=2,col='grey50')
 points(c(2003),attribution_data$avg[which(1901:2023 %in% c(2003))],pch=19,col=mycols["orange"])
 #text(2003,25,"2003",pos=2,cex=0.9)
 text(1905,12.6,"15 days",pos=3,cex=0.9) 
 
 lines(x_axis,rep(attribution_data$avg[which(1901:2023 %in% c(1976))], 123),lty=2,col='grey50')
-print(attribution_data$avg[which(1901:2023 %in% c(1976))])
+#print(attribution_data$avg[which(1901:2023 %in% c(1976))])
 abline(v=c(1976),lty=2,col='grey50')
 points(c(1976),attribution_data$avg[which(1901:2023 %in% c(1976))],pch=19,col=mycols["orange"])
 #text(1976,25,"1976",pos=2,cex=0.9)
@@ -288,30 +288,9 @@ pd <- ggplot(data = shp_growth_area_mergeddata_att)+
                             unit = "cm"))  
 pd
 
-
-
-#mtext(2, text = expression(" "^14*C*"-glyphosate line1"), line = 3)
-
-#mtext(2, text = "line2", line = 2)
-
 ###########################
 ### All panels together ###
 ###########################
-
-#final_figure <- plot_grid(pa, pb, pc, pd,
-#                          labels = 'AUTO',
-#                          hjust = 0, vjust = 1, 
-#                          align = "h",
-#                          rel_widths = c(1.3,0.7,1.3,0.7),
-#                          rel_heights = c(4,4,7,7))
-#cowplot::save_plot("_targets/user/figures/figure1.png", final_figure, base_height = 7.8, base_width = 11)
-
-
-#png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
-#plot_grid(pa, pb, pc, pd,
-#          labels = 'AUTO',
-#          hjust = 0, vjust = 1, rel_widths = c(1.3,0.7,1.3,0.7))
-#dev.off()
 
 png("_targets/user/figures/figure1.png",width=30,height=20,units="cm",res=300)
 plot_grid(pa_new, pb, pc_new, pd,
@@ -321,25 +300,8 @@ dev.off()
 
 
 
-###########################
-### All panels together ###
-###########################
 
 
-
-##########
-
-# try from here:
-# pa_new2 <- pa_new + theme(axis.text.x = element_blank(),
-#                           axis.ticks.x = element_blank(),
-#                           axis.title.x = element_blank() )
-# 
-# 
-# p_total <- (pa_new2 + theme(plot.margin = unit(c(0,30,0,0), "pt")) + pb + theme(plot.margin = unit(c(0,30,0,0), "pt"))) /
-#   (pc_new + theme(plot.margin = unit(c(0,0,0,30), "pt")) + pd + theme(plot.margin = unit(c(0,0,0,30), "pt")))
-# 
-# #p_total + patchwork::plot_annotation(tag_levels = "a")
-# p_total
 
 
 
