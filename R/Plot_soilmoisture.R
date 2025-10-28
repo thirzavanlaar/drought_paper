@@ -5,6 +5,7 @@ library(tidyterra)
 library(terra)
 library(dplyr)
 library(reshape2)
+library(RColorBrewer)
 
 col2alpha <- function(col, alpha) {
   col_rgb <- col2rgb(col)/255
@@ -30,15 +31,15 @@ data_yearly <- zmin_yearly
 data_yearly$time <- datetime_year
 data_yearly_plot <- melt(data_yearly, id="time")
 
-label4csomo_yearly <- format(paste0("4C-SoMo.ml: ",format(cor_4c_somo_yearly, digits=2)), width=19, justify="l")
+label4csomo_yearly <- format(paste0("4C-SoMo.ml-EU: ",format(cor_4c_somo_yearly, digits=2)), width=19, justify="l")
 label4cgrace_yearly <- format(paste0("4C-GRACE: ", format(cor_4c_grace_yearly, digits=2)), width=19, justify="l")
-labelsomograce_yearly <- format(paste0("SoMo.ml-GRACE: ", format(cor_somo_grace_yearly, digits=2)), width=19, justify="l")
+labelsomograce_yearly <- format(paste0("SoMo.ml-EU-GRACE: ", format(cor_somo_grace_yearly, digits=2)), width=19, justify="l")
 
 pa_new <- ggplot() +
   geom_line(data=data_yearly_plot, aes(x=time, y=value, group=variable, color=variable)) +
   scale_color_manual(name = "legend",
                      values=c(col2alpha(mycols["orange"],1),col2alpha(mycols["green"],1), col2alpha(mycols["darkblue"],1)),
-                     labels=c("GRACE","SoMo.ml", "4C")) +
+                     labels=c("GRACE","SoMo.ml-EU", "4C")) +
   geom_vline(xintercept = as.Date("2018-01-01"), linetype="dashed", color = "grey50", linewidth=0.2) +
   annotate("text", x=as.Date("2017-01-01"), y=0.1, label="2018") +
   annotate("text", x=as.Date("2012-01-01"), y=-2.6, label="Correlation coefficient", fontface = "bold") +
@@ -70,9 +71,9 @@ cor_4c_grace_daily <- cor(zmin_daily_short$GRACE, zmin_daily_short$X4C)
 cor_somo_grace_daily <- cor(zmin_daily_short$SoMo.ml, zmin_daily_short$GRACE)
 cor_4c_somo_daily <- cor(zmin_daily$SoMo.ml, zmin_daily$X4C)
 
-label4csomo_daily <- format(paste0("4C-SoMo.ml: ",format(cor_4c_somo_daily, digits=2)), width=19, justify="l")
+label4csomo_daily <- format(paste0("4C-SoMo.ml-EU: ",format(cor_4c_somo_daily, digits=2)), width=19, justify="l")
 label4cgrace_daily <- format(paste0("4C-GRACE: ", format(cor_4c_grace_daily, digits=2)), width=19, justify="l")
-labelsomograce_daily <- format(paste0("SoMo.ml-GRACE: ", format(cor_somo_grace_daily, digits=2)), width=19, justify="l")
+labelsomograce_daily <- format(paste0("SoMo.ml-EU-GRACE: ", format(cor_somo_grace_daily, digits=2)), width=19, justify="l")
 
 
 pb_new <- ggplot() +
@@ -80,7 +81,7 @@ pb_new <- ggplot() +
   geom_line(data=data_daily_plot, aes(x=time, y=value, group=variable, color=variable)) +
   scale_color_manual(name = "legend",
                      values=c(col2alpha(mycols["green"],1), col2alpha(mycols["darkblue"],1),col2alpha(mycols["orange"],1)),
-                     labels=c("SoMo.ml", "4C","GRACE")) +
+                     labels=c("SoMo.ml-EU", "4C","GRACE")) +
   geom_vline(xintercept = as.Date("2018-08-30"), linetype="dashed", color = "grey50", linewidth=0.2) +
   annotate("text", x=as.Date("2017-09-01"), y=2.8, label="2018") +
   annotate("text", x=as.Date("2012-01-01"), y=-2.3, label="Correlation coefficient", fontface = "bold") +
@@ -119,7 +120,7 @@ values(copygrace_rds)[!is.na(values(mask2_rds))] <- values(x.grace_rds)[!is.na(v
 
 p_grace <- ggplot() +
   geom_spatraster(data = copygrace_rds, aes(fill = lyr.1)) +
-  labs(fill = "Percentile [%]") +
+  labs(fill = " Percentile [%]   ") +
   theme_classic(base_size = 2) + 
   ggtitle("GRACE") +
   scale_fill_gradientn(colours=map_colors,na.value = NA) +
@@ -146,12 +147,13 @@ mask_rds <- rasterize(gerpolyWGS,x.somo_rds)
 copysomo_rds<-x.somo_rds
 values(copysomo_rds)<-NA
 values(copysomo_rds)[!is.na(values(mask_rds))] <- values(x.somo_rds)[!is.na(values(mask_rds))]
+legendtitle <- expression(atop("Soil moisture", "[mm]"))
 
 p_somo <- ggplot() +
   geom_spatraster(data = copysomo_rds, aes(fill = lyr.1)) +
-  labs(fill = "Soil water [mm]") +
+  labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
-  ggtitle("SoMo.ml") +
+  ggtitle("SoMo.ml-EU") +
   scale_fill_gradientn(colours=map_colors,na.value = NA, limits = c(0, 250)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         legend.key.size = unit(1.5, "cm"),
@@ -175,10 +177,12 @@ out <- rasterize(x.4c, x.somo_rds, "value", fun = mean, na.rm=TRUE)
 copyout<-out
 values(copyout)<-NA
 values(copyout)[!is.na(values(mask_rds))] <- values(out)[!is.na(values(mask_rds))]
+legendtitle <- expression(atop("Soil moisture", "[mm]"))
 
 p_4c <- ggplot() +
   geom_spatraster(data = copyout, aes(fill = mean)) +
-  labs(fill = "Soil water [mm]") +
+  #labs(fill = "Soil moisture [mm]") +
+  labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
   ggtitle("4C") +
   scale_fill_gradientn(colours=map_colors,na.value = NA, limits = c(0, 250)) +
@@ -219,7 +223,7 @@ p_4csomo <- ggplot() +
   geom_spatraster(data = reg4csomo, aes(fill = lyr.1)) +
   labs(fill = "Pearson") +
   theme_classic(base_size = 2) + 
-  ggtitle("4C vs SoMo.ml") +
+  ggtitle("4C vs SoMo.ml-EU") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         legend.key.size = unit(1.5, "cm"),
@@ -279,7 +283,7 @@ p_somograce <- ggplot() +
   geom_spatraster(data = copygrace4, aes(fill = lyr.1)) +
   labs(fill = "Pearson") +
   theme_classic(base_size = 2) + 
-  ggtitle("SoMo.ml vs GRACE") +
+  ggtitle("        SoMo.ml-EU vs GRACE") +
   scale_fill_gradientn(colours = rev(terrain.colors(7)), na.value = NA, limits = c(0, 1)) +
   #scale_fill_gradientn(colours=colors_correlation,na.value = NA, limits = c(0, 1)) +
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
