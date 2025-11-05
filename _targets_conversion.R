@@ -28,9 +28,9 @@ tar_source("R/data_preprocessing.R")
 
 # Target list.
 tar_plan(
-  #################
-  ### Figure 5 ####
-  #################
+  ###################
+  ### Conversion ####
+  ###################
   
   simdat = get_simdat(), # or is this double with another targets file?
   wehamdata = get_weham(),
