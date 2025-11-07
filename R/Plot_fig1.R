@@ -83,19 +83,24 @@ positions_points <- data.frame(
   y = c(dwd_data_23$dwd[which(1961:2021 %in% c(1976, 2003, 2018))])
 )
 
+blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
+greens_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
+other_cols <- c("#fb607f","#f2c649","#ff7f0e","#ff3300")
+
+
 pa_new <- ggplot() +
   geom_polygon(data=positions_obs, aes(x = x, y = y1, fill="range counterfactual")) +
   geom_polygon(data=positions_obs, aes(x = x, y = y2, fill="range factual")) +
   geom_line(data=dwd_data_23, aes(x=year, y=dwd, linetype="longdash")) +
   scale_fill_manual(name="legend",
-                     values = c(col2alpha(mycols['lightblue'], 0.5), col2alpha(mycols['darkblue'], 0.5)),
+                     values = c(col2alpha(greens_plot[3], 0.5), col2alpha(blues_plot[3], 0.5)),
                      labels = c("range counterfactual","range factual")) +
   scale_linetype_manual(name = "legend",
                        values=c("longdash"),
                        labels=c("DWD")) +
   # extras
   geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
-  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
+  geom_point(data=positions_points, aes(x=x, y=y),colour=other_cols[3],size=2) +
   annotate("text", x=1971, y=150, label="1976") +
   annotate("text", x=1998, y=150, label="2003") +
   annotate("text", x=2013, y=150, label="2018") +
@@ -180,7 +185,7 @@ pc_new <- ggplot() +
   geom_polygon(data=positions, aes(x = x, y = y, fill="range factual-counterfactual")) +
   geom_line(data=attribution_for_plot, aes(x=year, y=value, group=variable, color=variable, linetype=variable, size=variable)) +
   scale_fill_manual(name="legend",
-                    values = c(col2alpha(mycols['green'], 0.5)),
+                    values = c(col2alpha(other_cols[2], 0.5)),
                     labels = c("range 5-year running mean")) +
   scale_color_manual(name = "legend",
                      values=c("grey50","black"),
@@ -197,7 +202,7 @@ pc_new <- ggplot() +
   annotate("text", x=1900, y=19.8, label="18 days") +
   annotate("text", x=1900, y=16.7, label="15 days") +
   annotate("text", x=1900, y=8.3, label="7 days") +
-  geom_point(data=positions_points, aes(x=x, y=y),colour=mycols["orange"],size=2) +
+  geom_point(data=positions_points, aes(x=x, y=y),colour=other_cols[3],size=2) +
   # labels and legend
   labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
   xlim(c(1900, 2023)) +
