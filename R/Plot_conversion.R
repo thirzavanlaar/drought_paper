@@ -87,14 +87,23 @@ shp_fast_pinespruce <- readRDS("plot_input/map_fast_pinespruce.rds")
 shp_fast_spruce <- readRDS("plot_input/map_fast_spruce.rds")
 shp_fast_pine <- readRDS("plot_input/map_fast_pine.rds")
 
+shp_fast_pinespruce$contribution <- shp_fast_pinespruce$contribution*100
+shp_fast_spruce$contribution <- shp_fast_spruce$contribution*100.0
+shp_fast_pine$contribution <- shp_fast_pine$contribution*100.0
+
+shp_fast_pinespruce$contribution[shp_fast_pinespruce$contribution==0.00] <- 0.001
+shp_fast_spruce$contribution[shp_fast_spruce$contribution==0.00] <- 0.001
+shp_fast_pine$contribution[shp_fast_pine$contribution==0.00] <- 0.001
+
+
 colours_for_plot <- c('#feedde','#fdd0a2','#fdae6b','#fd8d3c','#f16913','#d94801','#8c2d04')
 legendtitle <- "Spruce [%]"
 
 fs_legend <- ggplot(data = shp_fast_spruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
-  scale_fill_stepsn(colours = c('grey',colours_for_plot[2:6]),
-                    limits = c(-0.25, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+  scale_fill_stepsn(colours = colours_for_plot[2:6],
+                    limits = c(0, 100),
+                    breaks = c(0, 25, 50, 75, 100),
                     na.value = 'grey') +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
@@ -121,8 +130,8 @@ legendtitle <- "Pine [%]"
 fp_legend <- ggplot(data = shp_fast_pine)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
   scale_fill_stepsn(colours = c('grey',colours_for_plot[2:6]),
-                    limits = c(-0.25, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    limits = c(-25, 100.0),
+                    breaks = c(-25, 0.0, 25, 50, 75, 100),
                     na.value = 'grey') +
   labs(fill = legendtitle, title = "Ambitious rate") +
   theme_classic(base_size = 2) + 
@@ -130,13 +139,14 @@ fp_legend <- ggplot(data = shp_fast_pine)+
         legend.key.size = unit(1.5, "cm"),
         legend.key = element_rect(color = NA, fill = NA),
         legend.title=element_text(size=12, margin = margin(b = 15, unit = "pt")),
+        
         legend.key.height= unit(0.5, 'cm'),
         legend.key.width= unit(1, 'cm'),
         axis.line=element_blank(),
         axis.text.x=element_blank(),
         axis.text.y=element_blank(),
         axis.ticks=element_blank(),
-        plot.title = element_text(size=16),
+        plot.title = element_text(size=16, hjust=0.5),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
                              b = 0,  # Bottom margin
@@ -151,8 +161,8 @@ legendtitle <- "Combined [%]"
 fc_legend <- ggplot(data = shp_fast_pinespruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-0.25, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    limits = c(-25, 100),
+                    breaks = c(-25, 0, 25, 50, 75, 100),
                     na.value = 'grey') +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
@@ -180,14 +190,22 @@ shp_slow_pinespruce <- readRDS("plot_input/map_slow_pinespruce.rds")
 shp_slow_spruce <- readRDS("plot_input/map_slow_spruce.rds")
 shp_slow_pine <- readRDS("plot_input/map_slow_pine.rds")
 
+shp_slow_pinespruce$contribution <- shp_slow_pinespruce$contribution*100.0
+shp_slow_spruce$contribution <- shp_slow_spruce$contribution*100.0
+shp_slow_pine$contribution <- shp_slow_pine$contribution*100.0
+
+shp_slow_pinespruce$contribution[shp_slow_pinespruce$contribution==0.00] <- 0.001
+shp_slow_spruce$contribution[shp_slow_spruce$contribution==0.00] <- 0.001
+shp_slow_pine$contribution[shp_slow_pine$contribution==0.00] <- 0.001
+
 colours_for_plot <- c('#feedde','#fdd0a2','#fdae6b','#fd8d3c','#f16913','#d94801','#8c2d04')
 legendtitle <- "Spruce [%]"
 
 ss_legend <- ggplot(data = shp_slow_spruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
-  scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-0.25, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+  scale_fill_stepsn(colours = colours_for_plot[2:6],
+                    limits = c(0, 100),
+                    breaks = c(0, 25, 50, 75, 100),
                     na.value = 'grey') +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
@@ -213,8 +231,8 @@ legendtitle <- "Pine [%]"
 sp_legend <- ggplot(data = shp_slow_pine)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-0.25, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    limits = c(-25, 100),
+                    breaks = c(-25, 0, 25, 50, 75, 100),
                     na.value = 'grey') +
   labs(fill = legendtitle, title="Current rate") +
   theme_classic(base_size = 2) + 
@@ -228,7 +246,7 @@ sp_legend <- ggplot(data = shp_slow_pine)+
         axis.text.x=element_blank(),
         axis.text.y=element_blank(),
         axis.ticks=element_blank(),
-        plot.title = element_text(size=16),
+        plot.title = element_text(size=16, hjust=0.5),
         plot.margin = margin(t = 0,  # Top margin
                              r = 0,  # Right margin
                              b = 0,  # Bottom margin
@@ -241,8 +259,8 @@ legendtitle <- "Combined [%]"
 sc_legend <- ggplot(data = shp_slow_pinespruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
-                    limits = c(-0.25, 1), 
-                    breaks = c(-0.25, 0, 0.25, 0.5, 0.75, 1.0),
+                    limits = c(-25, 100),
+                    breaks = c(-25, 0, 25, 50, 75, 100),
                     na.value = 'grey') +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
@@ -272,7 +290,7 @@ prow_spruce <- plot_grid(
   align = 'vh',
   nrow = 1
 )
-row_spruce <- plot_grid(prow_spruce, legend_spruce, rel_widths = c(3, 0.5))
+row_spruce <- plot_grid(prow_spruce, legend_spruce, rel_widths = c(3, 0.7))
 
 legend_pine <- get_legend(fp_legend)
 prow_pine <- plot_grid(
@@ -280,7 +298,7 @@ prow_pine <- plot_grid(
   align = 'vh',
   nrow = 1
 )
-row_pine <- plot_grid(prow_pine, legend_pine, rel_widths = c(3, 0.5))
+row_pine <- plot_grid(prow_pine, legend_pine, rel_widths = c(3, 0.7))
 
 legend_combination <- get_legend(fc_legend)
 prow_combination <- plot_grid(
@@ -288,7 +306,7 @@ prow_combination <- plot_grid(
   align = 'vh',
   nrow = 1
 )
-row_combination <- plot_grid(prow_combination, legend_combination, rel_widths = c(3,0.5))
+row_combination <- plot_grid(prow_combination, legend_combination, rel_widths = c(3,0.7))
 allmaps <- plot_grid(row_pine, row_spruce, row_combination, nrow=3, align = 'vh')
 
 png("_targets/user/figures/figure5_complete.png",width=30,height=20,units="cm",res=300)
