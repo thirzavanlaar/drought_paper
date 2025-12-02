@@ -99,6 +99,7 @@ shp_fast_pine$contribution[shp_fast_pine$contribution==0.00] <- 0.001
 colours_for_plot <- c('#feedde','#fdd0a2','#fdae6b','#fd8d3c','#f16913','#d94801','#8c2d04')
 legendtitle <- "Spruce [%]"
 
+
 fs_legend <- ggplot(data = shp_fast_spruce)+
   geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
   scale_fill_stepsn(colours = colours_for_plot[2:6],
@@ -124,6 +125,12 @@ fs_legend <- ggplot(data = shp_fast_spruce)+
                              unit = "cm"))  
 fs <- fs_legend + theme(legend.position = "none")
 fs_legend
+
+
+
+
+
+
 
 colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
 legendtitle <- "Pine [%]"
