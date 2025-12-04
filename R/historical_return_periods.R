@@ -416,7 +416,8 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
     geom_point(data=positions_points_hist, aes(x=x, y=y),colour=other_cols[3],size=4) +
     geom_text(inherit.aes=FALSE, aes(x=0,y=240,label="b"),size=6) +
     # # labels and legend
-    labs(x = "Return period [year]", y= "") +
+    #labs(x = "Return period [year]", y= "") +
+    labs(x = "Return period [year]", y= expression(paste(italic(D[paw40])," [days/year]"))) +
     xlim(c(0, 800)) + 
     ylim(c(0, 250)) +
     guides(fill = guide_legend(position="inside"),
@@ -426,7 +427,7 @@ plot_scenario_return_periods <- function(datasets, dwd, max_events, filename) {
     theme_classic(base_size = 20) +
     theme(legend.position.inside = c(0.68, 0.24),legend.title=element_blank(), legend.spacing= unit(-0.4,'cm'),
           legend.background = element_rect(fill='transparent'),
-          axis.line.y=element_blank(),axis.text.y = element_blank(),axis.ticks.y = element_blank(),
+          #axis.line.y=element_blank(),axis.text.y = element_blank(),axis.ticks.y = element_blank(),
           plot.tag = element_text(),
           plot.margin=unit(c(0,0,0,0), 'cm'))
   return(pb)
@@ -607,7 +608,8 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
     geom_point(data=positions_points, aes(x=x, y=y),colour="black",size=4) +
     geom_text(inherit.aes=FALSE, aes(x=0,y=240,label="c"),size=6) +
     # # labels and legend
-    labs(x = "Return period [year]", y= NULL) +
+    #labs(x = "Return period [year]", y= NULL) +
+    labs(x = "Return period [year]", y= expression(paste(italic(D[paw40])," [days/year]"))) +
     xlim(c(0, 800)) + 
     ylim(c(0, 250)) +
     guides(fill = guide_legend(position="inside"),
@@ -617,7 +619,7 @@ plot_scenario_return_periods_conversion <- function(datasets, dwd, max_events, f
     theme_classic(base_size = 20) +
     theme(legend.position.inside = c(0.65, 0.21),legend.title=element_blank(), legend.spacing= unit(-0.4,'cm'),
           legend.background = element_rect(fill='transparent'),
-          axis.line.y=element_blank(),axis.text.y = element_blank(),axis.ticks.y = element_blank(),
+          #axis.line.y=element_blank(),axis.text.y = element_blank(),axis.ticks.y = element_blank(),
           #axis.ticks.length.y = unit(0, "mm"),
           plot.tag = element_text("c"),
           plot.margin=unit(c(0,0,0,0.5), 'cm'))
