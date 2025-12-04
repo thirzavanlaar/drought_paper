@@ -2,6 +2,7 @@ library(ggplot2)
 library(cowplot)
 library(reshape2)
 library(targets)
+library(ggpattern)
 
 col2alpha <- function(col, alpha) {
   col_rgb <- col2rgb(col)/255
@@ -197,6 +198,9 @@ shp_slow_pinespruce <- readRDS("plot_input/map_slow_pinespruce.rds")
 shp_slow_spruce <- readRDS("plot_input/map_slow_spruce.rds")
 shp_slow_pine <- readRDS("plot_input/map_slow_pine.rds")
 
+shp_slow_spruce$pattern <- 'A'
+shp_slow_spruce$pattern[shp_slow_spruce$contribution==0.00] <- 'B'
+
 shp_slow_pinespruce$contribution <- shp_slow_pinespruce$contribution*100.0
 shp_slow_spruce$contribution <- shp_slow_spruce$contribution*100.0
 shp_slow_pine$contribution <- shp_slow_pine$contribution*100.0
@@ -208,12 +212,16 @@ shp_slow_pine$contribution[shp_slow_pine$contribution==0.00] <- 0.001
 colours_for_plot <- c('#feedde','#fdd0a2','#fdae6b','#fd8d3c','#f16913','#d94801','#8c2d04')
 legendtitle <- "Spruce [%]"
 
+
 ss_legend <- ggplot(data = shp_slow_spruce)+
-  geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
+  geom_sf_pattern(aes(fill = contribution, pattern = pattern), key_glyph = "polygon3", size=0.2, pattern_fill='black', pattern_density=0.1)+ 
+  #geom_sf_pattern() +
   scale_fill_stepsn(colours = colours_for_plot[2:6],
                     limits = c(0, 100),
                     breaks = c(0, 25, 50, 75, 100),
                     na.value = 'grey') +
+  scale_pattern_manual(values = c('none', 'crosshatch')) +
+  #scale_pattern_fill_continuous('red') +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -232,6 +240,7 @@ ss_legend <- ggplot(data = shp_slow_spruce)+
                              l = 0,  # Left margin
                              unit = "cm"))  
 ss <- ss_legend + theme(legend.position = "none")
+ss
 
 colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
 legendtitle <- "Pine [%]"
