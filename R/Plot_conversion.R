@@ -88,6 +88,14 @@ shp_fast_pinespruce <- readRDS("plot_input/map_fast_pinespruce.rds")
 shp_fast_spruce <- readRDS("plot_input/map_fast_spruce.rds")
 shp_fast_pine <- readRDS("plot_input/map_fast_pine.rds")
 
+shp_fast_spruce$pattern <- 'A'
+shp_fast_spruce$pattern[shp_fast_spruce$contribution==0.00] <- 'B'
+shp_fast_pine$pattern <- 'A'
+shp_fast_pine$pattern[shp_fast_pine$contribution==0.00] <- 'B'
+shp_fast_pinespruce$pattern <- 'A'
+shp_fast_pinespruce$pattern[shp_fast_pinespruce$contribution==0.00] <- 'B'
+
+
 shp_fast_pinespruce$contribution <- shp_fast_pinespruce$contribution*100
 shp_fast_spruce$contribution <- shp_fast_spruce$contribution*100.0
 shp_fast_pine$contribution <- shp_fast_pine$contribution*100.0
@@ -102,11 +110,12 @@ legendtitle <- "Spruce [%]"
 
 
 fs_legend <- ggplot(data = shp_fast_spruce)+
-  geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
+  geom_sf_pattern(aes(fill = contribution, pattern = pattern), key_glyph = "polygon3", size=0.2, pattern_fill='black', pattern_density=0.1)+ 
   scale_fill_stepsn(colours = colours_for_plot[2:6],
                     limits = c(0, 100),
                     breaks = c(0, 25, 50, 75, 100),
                     na.value = 'grey') +
+  scale_pattern_manual(values = c('none', 'crosshatch')) +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -136,11 +145,12 @@ fs_legend
 colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
 legendtitle <- "Pine [%]"
 fp_legend <- ggplot(data = shp_fast_pine)+
-  geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
+  geom_sf_pattern(aes(fill = contribution, pattern = pattern), key_glyph = "polygon3", size=0.2, pattern_fill='black', pattern_density=0.1)+ 
   scale_fill_stepsn(colours = c('grey',colours_for_plot[2:6]),
                     limits = c(-25, 100.0),
                     breaks = c(-25, 0.0, 25, 50, 75, 100),
                     na.value = 'grey') +
+  scale_pattern_manual(values = c('none', 'crosshatch')) +
   labs(fill = legendtitle, title = "Ambitious rate") +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -167,13 +177,16 @@ fp_legend
 colours_for_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
 legendtitle <- "Combined [%]"
 fc_legend <- ggplot(data = shp_fast_pinespruce)+
-  geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
+  geom_sf_pattern(aes(fill = contribution, pattern = pattern), key_glyph = "polygon3", size=0.2, pattern_fill='black', pattern_density=0.1)+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-25, 100),
                     breaks = c(-25, 0, 25, 50, 75, 100),
                     na.value = 'grey') +
+  scale_pattern_manual(name = legendtitle, values = c('none', 'crosshatch'), labels="no conversion") +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
+  #guides(fill = guide_legend(order=1),
+  #       pattern = guide_legend(order=2))+
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
         legend.key.size = unit(1.5, "cm"),
         legend.key = element_rect(color = NA, fill = NA),
@@ -200,6 +213,10 @@ shp_slow_pine <- readRDS("plot_input/map_slow_pine.rds")
 
 shp_slow_spruce$pattern <- 'A'
 shp_slow_spruce$pattern[shp_slow_spruce$contribution==0.00] <- 'B'
+shp_slow_pine$pattern <- 'A'
+shp_slow_pine$pattern[shp_slow_pine$contribution==0.00] <- 'B'
+shp_slow_pinespruce$pattern <- 'A'
+shp_slow_pinespruce$pattern[shp_slow_pinespruce$contribution==0.00] <- 'B'
 
 shp_slow_pinespruce$contribution <- shp_slow_pinespruce$contribution*100.0
 shp_slow_spruce$contribution <- shp_slow_spruce$contribution*100.0
@@ -215,13 +232,11 @@ legendtitle <- "Spruce [%]"
 
 ss_legend <- ggplot(data = shp_slow_spruce)+
   geom_sf_pattern(aes(fill = contribution, pattern = pattern), key_glyph = "polygon3", size=0.2, pattern_fill='black', pattern_density=0.1)+ 
-  #geom_sf_pattern() +
   scale_fill_stepsn(colours = colours_for_plot[2:6],
                     limits = c(0, 100),
                     breaks = c(0, 25, 50, 75, 100),
                     na.value = 'grey') +
   scale_pattern_manual(values = c('none', 'crosshatch')) +
-  #scale_pattern_fill_continuous('red') +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -245,11 +260,12 @@ ss
 colours_for_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
 legendtitle <- "Pine [%]"
 sp_legend <- ggplot(data = shp_slow_pine)+
-  geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
+  geom_sf_pattern(aes(fill = contribution, pattern = pattern), key_glyph = "polygon3", size=0.2, pattern_fill='black', pattern_density=0.1)+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-25, 100),
                     breaks = c(-25, 0, 25, 50, 75, 100),
                     na.value = 'grey') +
+  scale_pattern_manual(values = c('none', 'crosshatch')) +
   labs(fill = legendtitle, title="Current rate") +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
@@ -273,11 +289,12 @@ sp <- sp_legend + theme(legend.position = "none")
 colours_for_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")
 legendtitle <- "Combined [%]"
 sc_legend <- ggplot(data = shp_slow_pinespruce)+
-  geom_sf(aes(fill = contribution), key_glyph = "polygon3", size=0.2)+ 
+  geom_sf_pattern(aes(fill = contribution, pattern = pattern), key_glyph = "polygon3", size=0.2, pattern_fill='black', pattern_density=0.1)+ 
   scale_fill_stepsn(colours = c("grey",colours_for_plot[2:6]),
                     limits = c(-25, 100),
                     breaks = c(-25, 0, 25, 50, 75, 100),
                     na.value = 'grey') +
+  scale_pattern_manual(values = c('none', 'crosshatch')) +
   labs(fill = legendtitle) +
   theme_classic(base_size = 2) + 
   theme(legend.text = element_text(size = 12, colour = "black",margin = margin(l = 10, unit = "pt")), 
