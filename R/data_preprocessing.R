@@ -144,7 +144,7 @@ calculate_wmean_observed <- function() {
 }
 
 calculate_wmean_dwd <- function() {
-  
+  print('new?')
   simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
   simdat <- simdat[order(simdat$id2), ]
   

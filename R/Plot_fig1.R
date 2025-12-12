@@ -39,12 +39,12 @@ counterclim_time <- readRDS("plot_input/cf_min_max.rds")
 dwdweimean_23 <- readRDS("plot_input/dwd_weighted_mean.rds")
 
 
-dwd_data_23 <- cbind(1961:2023,dwdweimean_23)
+dwd_data_23 <- cbind(1961:2019,dwdweimean_23$value[1:59])
 colnames(dwd_data_23) <- c('year', 'dwd')
 
 
 mycols <- c(lightblue = "#64B5F6", blue = '#2196F3', darkblue='#1976D2', orange = "#ff7f0e", green = "#57C254")
-x_axis <- 1901:2023
+x_axis <- 1901:2019
 
 par(mar=c(4.8,5,0.25,0))
 #par(mar=c(3,5,0,0))
@@ -54,10 +54,10 @@ plot(1901:2023,1901:2023,type="n",ylim=c(0,160),xlab="",ylab=expression(paste(it
 #axis(1)
 axis(2)
 
-polygon(c(x_axis, rev(x_axis)), c(counterclim_time$maximum, rev(counterclim_time$minimum)),lty=0,density = -1,col = col2alpha(mycols['lightblue'], 0.5))
-polygon(c(x_axis, rev(x_axis)), c(obsclim_time$maximum, rev(obsclim_time$minimum)),lty=0,col = col2alpha(mycols['darkblue'], 0.5))
+#polygon(c(x_axis, rev(x_axis)), c(counterclim_time$maximum, rev(counterclim_time$minimum)),lty=0,density = -1,col = col2alpha(mycols['lightblue'], 0.5))
+#polygon(c(x_axis, rev(x_axis)), c(obsclim_time$maximum, rev(obsclim_time$minimum)),lty=0,col = col2alpha(mycols['darkblue'], 0.5))
 #lines(1961:2022,dwdweimean,lwd=1.5,col="black",lty=2)
-lines(1961:2023,dwd_data_23$dwd,lwd=1.5,col="black",lty=2)
+#lines(1961:2023,dwd_data_23$dwd,lwd=1.5,col="black",lty=2)
 
 abline(v=c(2018),lty=2,col='grey50')
 text(2018,147,"2018",pos=2,cex=0.9)
@@ -74,13 +74,14 @@ legend(1900,150,c("range factual","range counterfactual","obs-DWD"),pch=c(15,15,
 pa <- recordPlot()
 
 positions_obs <- data.frame(
-  x = c(x_axis, rev(x_axis)),
-  y1 = c(counterclim_time$maximum, rev(counterclim_time$minimum)),
-  y2 = c(obsclim_time$maximum, rev(obsclim_time$minimum))
+  x = c(x_axis[1:119], rev(x_axis[1:119])),
+  y1 = c(counterclim_time$maximum[1:119], rev(counterclim_time$minimum[1:119])),
+  y2 = c(obsclim_time$maximum[1:119], rev(obsclim_time$minimum[1:119]))
 )
+
 positions_points <- data.frame(
   x = c(1976, 2003, 2018),
-  y = c(dwd_data_23$dwd[which(1961:2021 %in% c(1976, 2003, 2018))])
+  y = c(dwd_data_23[which(1961:2021 %in% c(1976, 2003, 2018)),2])
 )
 
 blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
@@ -106,7 +107,7 @@ pa_new <- ggplot() +
   annotate("text", x=2013, y=150, label="2018") +
   # labels and legend
   labs(x = "", y= expression(paste(italic(D[paw40])," [days/year]"))) +
-  xlim(c(1900, 2023)) +
+  xlim(c(1900, 2019)) +
   guides(fill = guide_legend(position="inside", order=1),
         linetype = guide_legend(position="inside", order=2))+
   theme_classic() +
@@ -165,9 +166,7 @@ pc <- recordPlot()
 
 
 attribution_data$year <- seq(1901,2023)
-attribution_for_plot <- melt(select(attribution_data, c(year, avg, runmean)), id="year")
-
-
+attribution_for_plot <- melt(select(attribution_data[1:119,], c(year, avg, runmean)), id="year")
 
 positions <- data.frame(
   x = c(x_axis[1:119], rev(x_axis[1:119])),
@@ -178,8 +177,6 @@ positions_points <- data.frame(
   x = c(1976, 2003, 2018),
   y = c(attribution_data$avg[which(1901:2023 %in% c(1976, 2003, 2018))])
 )
-
-
 
 pc_new <- ggplot() +
   geom_polygon(data=positions, aes(x = x, y = y, fill="range factual-counterfactual")) +
@@ -199,16 +196,18 @@ pc_new <- ggplot() +
   # extras
   geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
   geom_hline(yintercept = positions_points$y, linetype="dashed", color = "grey50", size=0.2) +
-  annotate("text", x=1900, y=19.8, label="18 days") +
-  annotate("text", x=1900, y=16.7, label="15 days") +
-  annotate("text", x=1900, y=8.3, label="7 days") +
+  annotate("text", x=1901, y=17.3, label="18 days") +
+  annotate("text", x=1901, y=20.0, label="19 days") + #15 for avg
+  annotate("text", x=1901, y=7.9, label="9 days") +
   geom_point(data=positions_points, aes(x=x, y=y),colour=other_cols[3],size=2) +
   # labels and legend
   labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
-  xlim(c(1900, 2023)) +
+  xlim(c(1900, 2019)) +
   guides(fill = guide_legend(position="inside"),
          colour = guide_legend(position="inside"),
          linetype = guide_legend(position="inside")) +
+  #guides(fill = guide_legend(order=1),
+  #       pattern = guide_legend(order=2))+
   theme_classic() +
   theme(legend.position.inside = c(0.17, 0.9),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
         plot.tag = element_text(),
