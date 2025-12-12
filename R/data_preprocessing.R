@@ -76,7 +76,7 @@ calculate_wmean_counterfactuals <- function() {
   cfweimean <- data.frame(
     era5 = cfallweimean,
     CRv3_W5E5 = c(cfweimeanCRv3_W5E5, NA, NA, NA, NA),
-    #CRv3 = c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA, NA, NA),
+    CRv3 = c(cfweimeanCRv3, NA, NA, NA, NA, NA, NA, NA, NA),
     GSWP3_W5E5 = c(cfweimeanGSWP3_W5E5, NA, NA, NA, NA)
   )
   
@@ -136,7 +136,7 @@ calculate_wmean_observed <- function() {
   obsweimean <- data.frame(
     era5 = obsallweimean,
     CRv3_W5E5 = c(obsweimeanCRv3_W5E5, NA, NA, NA, NA),
-    #CRv3 = c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA, NA, NA),
+    CRv3 = c(obsweimeanCRv3, NA, NA, NA, NA, NA, NA, NA, NA),
     GSWP3_W5E5 = c(obsweimeanGSWP3_W5E5, NA, NA, NA, NA)
   )
   
@@ -144,7 +144,7 @@ calculate_wmean_observed <- function() {
 }
 
 calculate_wmean_dwd <- function() {
-  
+  print('new?')
   simdat <- read.table("data/climsoil_dwd6121_4180_bwi3.txt", header = T, sep = ";")
   simdat <- simdat[order(simdat$id2), ]
   

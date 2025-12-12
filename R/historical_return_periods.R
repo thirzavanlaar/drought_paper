@@ -1,6 +1,6 @@
 
 calculate_return_periods <- function(dataset, distribution='gamma') {
-  
+  print('all again :)')
   return_levels <- seq(1, 365)
   
   if (dim(dataset)[2] > 1) {
@@ -68,7 +68,6 @@ get_return_period_extreme_dwd <- function(dwd, max_events) {
 
 
 plot_return_periods <- function(dwd, cf, obs, max_events, filename) {
-  
   return_levels <- seq(1, 365)
   blues_plot <- c("#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594")
   greens_plot <- c("#D5F5D0", "#97DB95", "#57C254", "#51A845", "#3E802C", "#2B661A", "#0B3304")

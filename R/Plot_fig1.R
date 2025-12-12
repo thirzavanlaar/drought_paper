@@ -175,7 +175,7 @@ positions <- data.frame(
 
 positions_points <- data.frame(
   x = c(1976, 2003, 2018),
-  y = c(attribution_data$runmean[which(1901:2023 %in% c(1976, 2003, 2018))])
+  y = c(attribution_data$avg[which(1901:2023 %in% c(1976, 2003, 2018))])
 )
 
 pc_new <- ggplot() +
@@ -196,9 +196,9 @@ pc_new <- ggplot() +
   # extras
   geom_vline(xintercept = positions_points$x, linetype="dashed", color = "grey50", size=0.2) +
   geom_hline(yintercept = positions_points$y, linetype="dashed", color = "grey50", size=0.2) +
-  annotate("text", x=1901, y=19.3, label="18 days") +
-  annotate("text", x=1901, y=13.7, label="12 days") + #15 for avg
-  annotate("text", x=1901, y=7.9, label="7 days") +
+  annotate("text", x=1901, y=17.3, label="18 days") +
+  annotate("text", x=1901, y=20.0, label="19 days") + #15 for avg
+  annotate("text", x=1901, y=7.9, label="9 days") +
   geom_point(data=positions_points, aes(x=x, y=y),colour=other_cols[3],size=2) +
   # labels and legend
   labs(x = "", y= expression(paste("Attributed ",italic(D[paw40])," [days/year]"))) +
