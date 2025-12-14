@@ -114,7 +114,7 @@ pa <- ggplot(df_pab) +
         axis.text=element_text(size=12),
         axis.title=element_text(size=12),
         #axis.line.x=element_blank(),axis.text.x = element_blank(),axis.ticks.x = element_blank(),
-        axis.text.x = element_blank(),
+        axis.text.x = element_blank(),axis.ticks.x = element_blank(),
         plot.margin=unit(c(0,0,0,0), 'cm'))
 pa
 
@@ -136,7 +136,7 @@ pb <- ggplot(df_total) +
         axis.title=element_text(size=12),
         legend.text = element_text(size = 12, colour = "black"),
         #axis.line.x=element_blank(),axis.text.x = element_blank(),axis.ticks.x = element_blank(),
-        axis.text.x = element_blank(),
+        axis.text.x = element_blank(),axis.ticks.x = element_blank(),
         plot.margin=unit(c(0,0,0,0), 'cm'))
 pb
 
@@ -152,7 +152,7 @@ pc <- ggplot(df_pab) +
   theme(legend.position="none",
         axis.text=element_text(size=12),
         axis.title=element_text(size=12),
-        axis.line.x=element_blank(),axis.ticks.x = element_blank(),
+        #axis.line.x=element_blank(),axis.ticks.x = element_blank(),
         plot.margin=unit(c(0,0,0,0), 'cm'))
 pc
 

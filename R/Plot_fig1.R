@@ -111,9 +111,12 @@ pa_new <- ggplot() +
   guides(fill = guide_legend(position="inside", order=1),
         linetype = guide_legend(position="inside", order=2))+
   theme_classic() +
-  theme(legend.position.inside = c(0.13, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+  theme(legend.position.inside = c(0.18, 0.8),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+        legend.text = element_text(size = 12),
         axis.line.x=element_blank(),axis.text.x = element_blank(),axis.ticks.x = element_blank(),
         plot.tag = element_text(),
+        axis.text=element_text(size=12),
+        axis.title=element_text(size=12),
         plot.margin=unit(c(0,0,0,0.5), 'cm'))
 pa_new
 ###############
@@ -209,8 +212,11 @@ pc_new <- ggplot() +
   #guides(fill = guide_legend(order=1),
   #       pattern = guide_legend(order=2))+
   theme_classic() +
-  theme(legend.position.inside = c(0.17, 0.9),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+  theme(legend.position.inside = c(0.22, 0.9),legend.title=element_blank(), legend.spacing= unit(-0.3,'cm'),
+        legend.text = element_text(size = 12),
         plot.tag = element_text(),
+        axis.text=element_text(size=12),
+        axis.title=element_text(size=12),
         plot.margin=unit(c(0,0,0,0.5), 'cm'))
 pc_new
 
