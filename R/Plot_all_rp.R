@@ -2,6 +2,7 @@ library("gridExtra")
 library(targets)
 library(ggplot2)
 library(cowplot)
+library(ggbreak) 
 
 
 col2alpha <- function(col, alpha) {
@@ -108,6 +109,7 @@ pa <- ggplot(df_pab) +
   geom_hline(yintercept = 136, linetype="dashed", color = "grey50", linewidth=0.2) +
   scale_fill_manual(values = oranges_plot[3]) +
   labs(x = "", y= "Return level [days]") +
+  labs(title="Climate change attribution") +
   ylim(c(0, 160)) +
   theme_classic() +
   theme(legend.position="none",
@@ -115,7 +117,8 @@ pa <- ggplot(df_pab) +
         axis.title=element_text(size=12),
         #axis.line.x=element_blank(),axis.text.x = element_blank(),axis.ticks.x = element_blank(),
         axis.text.x = element_blank(),axis.ticks.x = element_blank(),
-        plot.margin=unit(c(0,0,0,0), 'cm'))
+        plot.title = element_text(size=16, hjust=0.5),
+        plot.margin=unit(c(0,0.9,0,0), 'cm'))
 pa
 
 
@@ -127,6 +130,7 @@ pb <- ggplot(df_total) +
                     labels = c("No conversion", "Conversion")) +
   #labels = c("Conversion", "No Conversion")) +
   labs(x = "", y= "") +
+  labs(title="Future scenarios - conversion attribution") +
   annotate("text", x = I(1.11), y = I(0.82), label="DWD reference level") +
   ylim(c(0, 160)) +
   coord_cartesian(clip = 'off') +
@@ -137,6 +141,7 @@ pb <- ggplot(df_total) +
         legend.text = element_text(size = 12, colour = "black"),
         #axis.line.x=element_blank(),axis.text.x = element_blank(),axis.ticks.x = element_blank(),
         axis.text.x = element_blank(),axis.ticks.x = element_blank(),
+        plot.title = element_text(size=16, hjust=0.5),
         plot.margin=unit(c(0,0,0,0), 'cm'))
 pb
 
@@ -153,7 +158,7 @@ pc <- ggplot(df_pab) +
         axis.text=element_text(size=12),
         axis.title=element_text(size=12),
         #axis.line.x=element_blank(),axis.ticks.x = element_blank(),
-        plot.margin=unit(c(0,0,0,0), 'cm'))
+        plot.margin=unit(c(0,0.9,0,0), 'cm'))
 pc
 
 
@@ -167,13 +172,19 @@ pd <- ggplot(df_total) +
                     breaks = c("No conversion", "Conversion"), 
                     labels = c("No conversion", "Conversion")) +
   labs(x = "", y= "") +
-  annotate("text", x = I(0.155), y = I(0.98), label="19,029") +
-  annotate("text", x = I(0.345), y = I(0.98), label="10,386") +
-  annotate("text", x = I(0.73), y = I(0.98), label="1004") +
-  annotate("text", x = I(1.12), y = I(0.23), label="DWD reference period") +
-  ylim(c(0, 1000)) +
+  annotate("text", x = I(1.12), y = I(0.225), label="DWD reference period") +
+  annotate("text", x = I(0.155), y = I(0.99), label="19,029") +
+  annotate("text", x = I(0.345), y = I(0.99), label="10,386") +
+  annotate("text", x = I(0.73), y = I(0.99), label="1,004") +
+  #scale_y_break(c(1005, 10250), ticklabels=c(10250, 10500)) +
+  #scale_y_break(c(10550, 19000), scales = 0.1, ticklabels=c(19000,19030)) +
+  #scale_y_break(c(10550, 19000, ticklabels=c(19250))) +
+  ylim(c(0, 1060)) +
   coord_cartesian(clip = 'off') +
   theme_classic() +
+  geom_segment(aes(x=I(0.16), y=I(0.87), xend=I(0.16), yend=I(0.95)), arrow = arrow(length = unit(0.2, "cm"), type = "closed")) +
+  geom_segment(aes(x=I(0.35), y=I(0.87), xend=I(0.35), yend=I(0.95)), arrow = arrow(length = unit(0.2, "cm"), type = "closed")) +
+  geom_segment(aes(x=I(0.735), y=I(0.87), xend=I(0.735), yend=I(0.95)), arrow = arrow(length = unit(0.2, "cm"), type = "closed")) +
   theme(legend.title=element_blank(),
         legend.text = element_text(size = 12, colour = "black"),
         axis.text=element_text(size=12),
@@ -185,6 +196,6 @@ pd
 
 png("_targets/user/figures/return_level_period_bar.png",width=30,height=16,units="cm",res=300)
 plot_grid(pa, pb, pc, pd,
-          labels = 'auto', hjust = 0, vjust = 1,
+          labels = 'auto', hjust = 0, vjust = 3,
           align = "hv", axis="l",rel_widths = c(0.5,1.5,0.5,1.5))
 dev.off()
