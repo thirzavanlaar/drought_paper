@@ -126,7 +126,7 @@ read_grace <- function() {
 #########################################################################
 
 date_axes_grace <- function() {
-  lf<-list.files("soildata/grace_data") #TODO these are still the old files!? (different length of time axis)
+  lf<-list.files("soildata/grace_data") 
   lf<-grep("GRACEDADM",lf,value = T)
   dates<-substr(lf,25,32)
   
@@ -240,7 +240,7 @@ make_map_4c <- function(climsoil) {
   datvek <- seq(from=as.Date("2003/01/01"),to=as.Date("2020/12/31"),by="day")
   
   indexlist<-list(seq(1,7000),seq(7001,14000),seq(14001,21000),seq(21001,28000),seq(28001,35000),seq(35001,42000),seq(42001,48503))
-  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020.rds") #TODO replace these with new ones!
+  c4.mm1<-readRDS("soildata/ergeb4c_1_2003_2020.rds") 
   c4.mm2<-readRDS("soildata/ergeb4c_2_2003_2020.rds")
   c4.mm3<-readRDS("soildata/ergeb4c_3_2003_2020.rds")
   c4.mm4<-readRDS("soildata/ergeb4c_4_2003_2020.rds")
@@ -533,7 +533,6 @@ make_reggrace4c <- function(tsgrace, ts4c.grace) {
 }
 
 make_empty_somo_grace <- function(dv.grace, idx_2020) {
-  # TODO is this one different than emtpy 4c grace?
   lonlat_grace<-readRDS("soildata/lonlat_europe.rds") #TODO dont read this one everywhere
   
   lonGRACE<-which(lonlat_grace$lon <15.25 & lonlat_grace$lon>5.75)
