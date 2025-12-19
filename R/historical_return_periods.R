@@ -1,6 +1,5 @@
 
 calculate_return_periods <- function(dataset, distribution='gamma') {
-  print('all again :)')
   return_levels <- seq(1, 365)
   
   if (dim(dataset)[2] > 1) {
