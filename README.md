@@ -1,4 +1,5 @@
 # Attributing extreme forest drought stress to climate change and effects of converting forests in Germany
+<img width="191" height="20" alt="image" src="https://github.com/user-attachments/assets/7a358ffe-790b-42fa-b275-708e686446a8" />
 
 ## Getting started
 
