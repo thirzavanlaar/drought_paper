@@ -1,0 +1,40 @@
+{
+  "upload_type": "software",
+
+  "title": "Attributing extreme forest drought stress to climate change and effects of converting forests in Germany",
+
+  "creators": [
+    {
+      "name": "van Laar, Thirza",
+      "affiliation": "Potsdam Institute for Climate Impact Research",
+      "orcid": "0000-0002-6229-5014"
+    },
+    {
+      "name": "Licón-Saláiz, José",
+      "affiliation": "Potsdam Institute for Climate Impact Research",
+      "orcid": "0000-0002-8733-2256"
+    }
+  ],
+
+  "description": "This is the code used to obtain all results for the manuscript: Attributing extreme forest drought stress to climate change and effects of converting forests in Germany. See the readme file for information on how to run the code.",
+
+  "access_right": "open",
+  
+  "license": "BSD-2-Clause",
+
+  "keywords": ["Potsdam Institute for Climate Impact Research", "PIK", "Software", "PaperCompanion","as-is","RD2 - Climate Resilience", "Attribution", "Adaptation","Climate impacts", "Forest", "Germany", "4C"],
+
+  "communities": [
+    { "identifier": "pikpotsdam" }
+  ],
+
+  "contributors": [
+    {
+      "name": "van Laar, Thirza",
+      "type": "ContactPerson",
+      "affiliation": "https://ror.org/03e8s1d88",
+      "orcid": ""
+    }
+  ]
+  
+}
